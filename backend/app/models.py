@@ -1,0 +1,105 @@
+import uuid
+from datetime import datetime
+from werkzeug.security import generate_password_hash, check_password_hash
+from .extensions import db
+
+ROLES = ("customer", "provider", "admin")
+
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(80), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default="customer")
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    business = db.relationship("Business", backref="owner", uselist=False)
+
+    def set_password(self, pw):
+        self.password_hash = generate_password_hash(pw)
+
+    def check_password(self, pw):
+        return check_password_hash(self.password_hash, pw)
+
+    def to_dict(self):
+        return {"id": self.id, "name": self.name, "email": self.email, "role": self.role,
+                "is_active": self.is_active, "created_at": self.created_at.isoformat()}
+
+
+class Business(db.Model):
+    latitude = db.Column(db.Float, nullable=True)
+    longitude = db.Column(db.Float, nullable=True)
+    id = db.Column(db.Integer, primary_key=True)
+    owner_id = db.Column(db.Integer, db.ForeignKey("user.id"), unique=True, nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    category = db.Column(db.String(50), nullable=False, index=True)
+    city = db.Column(db.String(80), default="")
+    phone = db.Column(db.String(30), default="")
+    description = db.Column(db.Text, default="")
+    capacity = db.Column(db.Integer, default=1, nullable=False)  # parallel bookings per slot
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    services = db.relationship("Service", backref="business", cascade="all, delete-orphan")
+    availability = db.relationship("Availability", backref="business", cascade="all, delete-orphan")
+
+    def to_dict(self, with_services=False):
+        
+        d = {"id": self.id, "name": self.name, "category": self.category, "city": self.city,
+             "phone": self.phone, "description": self.description, "capacity": self.capacity,
+             "is_active": self.is_active, "latitude": self.latitude,
+             "longitude": self.longitude,}
+        if with_services:
+            d["services"] = [s.to_dict() for s in self.services if s.active]
+        return d
+
+
+class Service(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    business_id = db.Column(db.Integer, db.ForeignKey("business.id"), nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    description = db.Column(db.Text, default="")
+    duration_min = db.Column(db.Integer, nullable=False, default=30)
+    price = db.Column(db.Float, nullable=False, default=0)
+    active = db.Column(db.Boolean, default=True, nullable=False)
+
+    def to_dict(self):
+        return {"id": self.id, "business_id": self.business_id, "name": self.name,
+                "description": self.description, "duration_min": self.duration_min,
+                "price": self.price, "active": self.active}
+
+
+class Availability(db.Model):
+    """Weekly recurring working hours. weekday: 0=Monday ... 6=Sunday."""
+    id = db.Column(db.Integer, primary_key=True)
+    business_id = db.Column(db.Integer, db.ForeignKey("business.id"), nullable=False)
+    weekday = db.Column(db.Integer, nullable=False)
+    start_time = db.Column(db.Time, nullable=False)
+    end_time = db.Column(db.Time, nullable=False)
+
+    def to_dict(self):
+        return {"weekday": self.weekday, "start": self.start_time.strftime("%H:%M"),
+                "end": self.end_time.strftime("%H:%M")}
+
+
+class Booking(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    code = db.Column(db.String(36), unique=True, default=lambda: str(uuid.uuid4()))
+    customer_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    business_id = db.Column(db.Integer, db.ForeignKey("business.id"), nullable=False, index=True)
+    service_id = db.Column(db.Integer, db.ForeignKey("service.id"), nullable=False)
+    start_dt = db.Column(db.DateTime, nullable=False, index=True)
+    end_dt = db.Column(db.DateTime, nullable=False)
+    status = db.Column(db.String(20), nullable=False, default="confirmed")  # confirmed|cancelled|completed
+    notes = db.Column(db.String(300), default="")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    customer = db.relationship("User")
+    business = db.relationship("Business")
+    service = db.relationship("Service")
+
+    def to_dict(self):
+        return {"id": self.id, "code": self.code, "status": self.status, "notes": self.notes,
+                "start": self.start_dt.strftime("%Y-%m-%d %H:%M"), "end": self.end_dt.strftime("%Y-%m-%d %H:%M"),
+                "customer": {"id": self.customer.id, "name": self.customer.name, "email": self.customer.email},
+                "business": {"id": self.business.id, "name": self.business.name, "city": self.business.city},
+                "service": {"id": self.service.id, "name": self.service.name, "price": self.service.price,
+                            "duration_min": self.service.duration_min}}

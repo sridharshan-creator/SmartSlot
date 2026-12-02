@@ -1,0 +1,180 @@
+from flask import Blueprint, request, jsonify
+from ..extensions import db
+from ..models import Service, Availability, Booking
+from ..utils import err, clean, roles_required, parse_hhmm
+
+bp = Blueprint("provider", __name__, url_prefix="/api/provider")
+
+
+def _biz(u):
+    return u.business
+
+
+@bp.get("/business")
+@roles_required("provider")
+def get_business(u):
+    return jsonify(_biz(u).to_dict())
+
+
+@bp.put("/business")
+@roles_required("provider")
+def update_business(u):
+    b, d = _biz(u), request.get_json(silent=True) or {}
+    for f, n in (("name", 120), ("category", 50), ("city", 80), ("phone", 30), ("description", 1000)):
+        if f in d:
+            v = clean(d[f], n)
+            if f in ("name", "category") and not v:
+                return err(f"{f} cannot be empty")
+            setattr(b, f, v)
+        for field, minimum, maximum in (
+        ("latitude", -90, 90),
+        ("longitude", -180, 180)
+    ):
+         if field in d:
+            try:
+                value = float(d[field])
+            except (TypeError, ValueError):
+                return err(f"{field} must be a valid number")
+
+            if not minimum <= value <= maximum:
+                return err(f"Invalid {field}")
+
+            setattr(b, field, value)
+         for field, minimum, maximum in (
+                 ("latitude", -90, 90),
+                 ("longitude", -180, 180)
+    ):
+          if field in d:
+            try:
+                value = float(d[field])
+            except (TypeError, ValueError):
+                return err(f"{field} must be a valid number")
+
+            if not minimum <= value <= maximum:
+                return err(f"Invalid {field}")
+
+            setattr(b, field, value)
+    if "capacity" in d:
+        try:
+            cap = int(d["capacity"])
+        except (TypeError, ValueError):
+            return err("capacity must be a number")
+        if not 1 <= cap <= 50:
+            return err("capacity must be between 1 and 50")
+        b.capacity = cap
+    db.session.commit()
+    return jsonify(b.to_dict())
+
+
+def _service_fields(d, s):
+    name = clean(d.get("name"), 120)
+    if not name:
+        return "Service name is required"
+    try:
+        dur, price = int(d.get("duration_min")), float(d.get("price"))
+    except (TypeError, ValueError):
+        return "duration_min and price must be numbers"
+    if not 5 <= dur <= 480 or price < 0:
+        return "Duration must be 5-480 minutes and price cannot be negative"
+    s.name, s.duration_min, s.price = name, dur, price
+    s.description = clean(d.get("description"), 500)
+    return None
+
+
+@bp.get("/services")
+@roles_required("provider")
+def list_services(u):
+    return jsonify([s.to_dict() for s in _biz(u).services])
+
+
+@bp.post("/services")
+@roles_required("provider")
+def add_service(u):
+    s = Service(business_id=_biz(u).id)
+    e = _service_fields(request.get_json(silent=True) or {}, s)
+    if e:
+        return err(e)
+    db.session.add(s)
+    db.session.commit()
+    return jsonify(s.to_dict()), 201
+
+
+def _own_service(u, sid):
+    s = Service.query.get(sid)
+    return s if s and s.business_id == _biz(u).id else None
+
+
+@bp.put("/services/<int:sid>")
+@roles_required("provider")
+def edit_service(u, sid):
+    s = _own_service(u, sid)
+    if not s:
+        return err("Service not found", 404)
+    e = _service_fields(request.get_json(silent=True) or {}, s)
+    if e:
+        return err(e)
+    db.session.commit()
+    return jsonify(s.to_dict())
+
+
+@bp.delete("/services/<int:sid>")
+@roles_required("provider")
+def delete_service(u, sid):
+    s = _own_service(u, sid)
+    if not s:
+        return err("Service not found", 404)
+    s.active = False  # soft delete keeps past bookings intact
+    db.session.commit()
+    return jsonify(ok=True)
+
+
+@bp.get("/availability")
+@roles_required("provider")
+def get_availability(u):
+    rows = sorted(_biz(u).availability, key=lambda r: (r.weekday, r.start_time))
+    return jsonify([r.to_dict() for r in rows])
+
+
+@bp.put("/availability")
+@roles_required("provider")
+def set_availability(u):
+    rules = request.get_json(silent=True)
+    if not isinstance(rules, list) or len(rules) > 50:
+        return err("Send a list of {weekday,start,end} rules")
+    parsed = []
+    for r in rules:
+        try:
+            wd, st, en = int(r["weekday"]), parse_hhmm(r["start"]), parse_hhmm(r["end"])
+        except (KeyError, ValueError, TypeError):
+            return err("Each rule needs weekday (0-6) and start/end as HH:MM")
+        if not 0 <= wd <= 6 or st >= en:
+            return err("Weekday must be 0-6 and start must be before end")
+        parsed.append((wd, st, en))
+    Availability.query.filter_by(business_id=_biz(u).id).delete()
+    for wd, st, en in parsed:
+        db.session.add(Availability(business_id=_biz(u).id, weekday=wd, start_time=st, end_time=en))
+    db.session.commit()
+    return jsonify(ok=True)
+
+
+@bp.get("/bookings")
+@roles_required("provider")
+def provider_bookings(u):
+    rows = Booking.query.filter_by(business_id=_biz(u).id).order_by(Booking.start_dt.desc()).limit(200).all()
+    return jsonify([b.to_dict() for b in rows])
+
+
+@bp.post("/bookings/<int:bid>/status")
+@roles_required("provider")
+def set_status(u, bid):
+    b = Booking.query.get(bid)
+    if not b or b.business_id != _biz(u).id:
+        return err("Booking not found", 404)
+    status = (request.get_json(silent=True) or {}).get("status")
+    if status not in ("completed", "cancelled"):
+        return err("status must be completed or cancelled")
+    if b.status != "confirmed":
+        return err(f"Booking is already {b.status}", 409)
+    b.status = status
+    db.session.commit()
+    return jsonify(b.to_dict())

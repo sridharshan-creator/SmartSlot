@@ -1,0 +1,64 @@
+import { useEffect, useState } from "react";
+import { QrCode, FileText } from "lucide-react";
+import api, { errMsg } from "../api";
+
+const badge = { confirmed: "bg-green-100 text-green-700", cancelled: "bg-slate-200 text-slate-600", completed: "bg-blue-100 text-blue-700" };
+
+export default function MyBookings() {
+  const [rows, setRows] = useState([]);
+  const [qr, setQr] = useState(null);
+  const [error, setError] = useState("");
+
+  const load = () => api.get("/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e)));
+  useEffect(() => { load(); }, []);
+
+  const cancel = async (id) => {
+    if (!confirm("Cancel this booking?")) return;
+    try { await api.post(`/bookings/${id}/cancel`); load(); } catch (e) { setError(errMsg(e)); }
+  };
+  const showQr = async (b) => {
+    try {
+      const r = await api.get(`/bookings/${b.id}/qr`, { responseType: "blob" });
+      setQr({ url: URL.createObjectURL(r.data), b });
+    } catch (e) { setError(errMsg(e)); }
+  };
+  const pdf = async (b) => {
+    try {
+      const r = await api.get(`/bookings/${b.id}/receipt.pdf`, { responseType: "blob" });
+      window.open(URL.createObjectURL(r.data), "_blank");
+    } catch (e) { setError(errMsg(e)); }
+  };
+
+  return (
+    <div>
+      <h1 className="mb-3 text-2xl font-bold">My bookings</h1>
+      {error && <p className="mb-2 text-red-600">{error}</p>}
+      <div className="space-y-3">
+        {rows.map((b) => (
+          <div key={b.id} className="card flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
+              <div className="text-sm text-slate-500">{b.start} · ₹{b.service.price}</div>
+              <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]}`}>{b.status}</span>
+            </div>
+            <div className="flex gap-2">
+              {b.status === "confirmed" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
+              <button className="btn-ghost" onClick={() => pdf(b)}><FileText size={14} /> PDF</button>
+              {b.status === "confirmed" && <button className="btn-ghost text-red-600" onClick={() => cancel(b.id)}>Cancel</button>}
+            </div>
+          </div>
+        ))}
+        {!rows.length && <p className="text-slate-500">No bookings yet.</p>}
+      </div>
+      {qr && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50" onClick={() => setQr(null)}>
+          <div className="card text-center" onClick={(e) => e.stopPropagation()}>
+            <img src={qr.url} alt="QR pass" className="mx-auto w-56" />
+            <p className="mt-2 text-sm">{qr.b.service.name} · {qr.b.start}</p>
+            <button className="btn mt-3" onClick={() => setQr(null)}>Close</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

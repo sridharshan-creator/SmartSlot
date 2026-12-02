@@ -1,0 +1,112 @@
+from datetime import date, datetime, timedelta
+from flask import Blueprint, request, jsonify, current_app
+from sqlalchemy import or_
+from ..models import Business, Service
+from ..utils import err, generate_slots
+
+bp = Blueprint("catalog", __name__, url_prefix="/api")
+
+
+@bp.get("/categories")
+def categories():
+    rows = Business.query.with_entities(Business.category).filter_by(is_active=True).distinct().all()
+    return jsonify(sorted(r[0] for r in rows))
+
+
+@bp.get("/businesses")
+def list_businesses():
+    q = Business.query.filter_by(is_active=True)
+
+    cat = request.args.get("category")
+    city = request.args.get("city")
+    text = request.args.get("q")
+
+    if cat:
+        q = q.filter(Business.category == cat)
+
+    if city:
+        q = q.filter(Business.city.ilike(f"%{city}%"))
+
+    if text:
+        like = f"%{text}%"
+        q = q.filter(
+            or_(
+                Business.name.ilike(like),
+                Business.description.ilike(like)
+            )
+        )
+
+    businesses = q.order_by(Business.name).all()
+
+    lat = request.args.get("lat")
+    lon = request.args.get("lon")
+    radius = request.args.get("radius", "25")
+
+    # If customer location is supplied, calculate distances.
+    if lat is not None and lon is not None:
+        from ..utils import haversine_distance
+
+        try:
+            user_lat = float(lat)
+            user_lon = float(lon)
+            search_radius = float(radius)
+
+            if not (-90 <= user_lat <= 90):
+                return err("Invalid latitude")
+
+            if not (-180 <= user_lon <= 180):
+                return err("Invalid longitude")
+
+            if not (0 < search_radius <= 100):
+                return err("Radius must be between 0 and 100 km")
+
+        except (TypeError, ValueError):
+            return err("Invalid location or radius")
+
+        results = []
+
+        for b in businesses:
+            if b.latitude is None or b.longitude is None:
+                continue
+
+            distance = haversine_distance(
+                user_lat,
+                user_lon,
+                b.latitude,
+                b.longitude
+            )
+
+            if distance <= search_radius:
+                data = b.to_dict(with_services=True)
+                data["distance_km"] = round(distance, 2)
+                results.append(data)
+
+        results.sort(key=lambda x: x["distance_km"])
+        return jsonify(results)
+
+    return jsonify([
+        b.to_dict(with_services=True)
+        for b in businesses
+    ])
+
+@bp.get("/businesses/<int:bid>")
+def get_business(bid):
+    b = Business.query.get(bid)
+    if not b or not b.is_active:
+        return err("Business not found", 404)
+    return jsonify(b.to_dict(with_services=True))
+
+
+@bp.get("/services/<int:sid>/slots")
+def slots(sid):
+    s = Service.query.get(sid)
+    if not s or not s.active or not s.business.is_active:
+        return err("Service not found", 404)
+    try:
+        day = datetime.strptime(request.args.get("date", ""), "%Y-%m-%d").date()
+    except ValueError:
+        return err("date must be YYYY-MM-DD")
+    today = date.today()
+    if day < today or day > today + timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
+        return jsonify([])
+    return jsonify(generate_slots(s, day))

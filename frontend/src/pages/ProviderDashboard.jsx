@@ -1,0 +1,316 @@
+import { useEffect, useState } from "react";
+import api, { errMsg } from "../api";
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const tabs = ["Bookings", "Services", "Hours", "Profile"];
+
+function Bookings() {
+  const [rows, setRows] = useState([]);
+  const [error, setError] = useState("");
+  const load = () => api.get("/provider/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e)));
+  useEffect(() => { load(); }, []);
+  const mark = async (id, status) => {
+    try { await api.post(`/provider/bookings/${id}/status`, { status }); load(); } catch (e) { setError(errMsg(e)); }
+  };
+  return (
+    <div className="space-y-2">
+      {error && <p className="text-red-600">{error}</p>}
+      {rows.map((b) => (
+        <div key={b.id} className="card flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <b>{b.service.name}</b> — {b.customer.name} ({b.customer.email})
+            <div className="text-sm text-slate-500">{b.start} · {b.status}{b.notes && ` · "${b.notes}"`}</div>
+          </div>
+          {b.status === "confirmed" && (
+            <div className="flex gap-2">
+              <button className="btn-ghost" onClick={() => mark(b.id, "completed")}>Complete</button>
+              <button className="btn-ghost text-red-600" onClick={() => mark(b.id, "cancelled")}>Cancel</button>
+            </div>
+          )}
+        </div>
+      ))}
+      {!rows.length && <p className="text-slate-500">No bookings yet.</p>}
+    </div>
+  );
+}
+
+function Services() {
+  const empty = { name: "", description: "", duration_min: 30, price: 0 };
+  const [rows, setRows] = useState([]);
+  const [f, setF] = useState(empty);
+  const [editId, setEditId] = useState(null);
+  const [error, setError] = useState("");
+  const load = () => api.get("/provider/services").then((r) => setRows(r.data.filter((s) => s.active)));
+  useEffect(() => { load(); }, []);
+
+  const save = async (e) => {
+    e.preventDefault();
+    try {
+      if (editId) await api.put(`/provider/services/${editId}`, f);
+      else await api.post("/provider/services", f);
+      setF(empty); setEditId(null); setError(""); load();
+    } catch (err) { setError(errMsg(err)); }
+  };
+  const del = async (id) => { if (confirm("Remove this service?")) { await api.delete(`/provider/services/${id}`); load(); } };
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <form onSubmit={save} className="card space-y-2">
+        <h3 className="font-semibold">{editId ? "Edit service" : "Add service"}</h3>
+        <input className="input" placeholder="Name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        <input className="input" placeholder="Description" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+        <div className="flex gap-2">
+          <input className="input" type="number" min={5} max={480} title="Duration (min)" value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })} />
+          <input className="input" type="number" min={0} title="Price" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} />
+        </div>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <div className="flex gap-2">
+          <button className="btn">{editId ? "Update" : "Add"}</button>
+          {editId && <button type="button" className="btn-ghost" onClick={() => { setEditId(null); setF(empty); }}>Cancel</button>}
+        </div>
+      </form>
+      <div className="space-y-2">
+        {rows.map((s) => (
+          <div key={s.id} className="card flex items-center justify-between">
+            <div><b>{s.name}</b><div className="text-sm text-slate-500">{s.duration_min} min · ₹{s.price}</div></div>
+            <div className="flex gap-2">
+              <button className="btn-ghost" onClick={() => { setEditId(s.id); setF(s); }}>Edit</button>
+              <button className="btn-ghost text-red-600" onClick={() => del(s.id)}>Remove</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Hours() {
+  const [rules, setRules] = useState([]);
+  const [msg, setMsg] = useState("");
+  useEffect(() => { api.get("/provider/availability").then((r) => setRules(r.data)); }, []);
+  const upd = (i, k, v) => setRules(rules.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const save = async () => {
+    try { await api.put("/provider/availability", rules); setMsg("Saved."); } catch (e) { setMsg(errMsg(e)); }
+  };
+  return (
+    <div className="card max-w-xl space-y-2">
+      <p className="text-sm text-slate-500">Weekly working hours. Add several rows for a day to create breaks.</p>
+      {rules.map((r, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <select className="input w-24" value={r.weekday} onChange={(e) => upd(i, "weekday", +e.target.value)}>
+            {DAYS.map((d, n) => <option key={d} value={n}>{d}</option>)}
+          </select>
+          <input className="input" type="time" value={r.start} onChange={(e) => upd(i, "start", e.target.value)} />
+          <input className="input" type="time" value={r.end} onChange={(e) => upd(i, "end", e.target.value)} />
+          <button className="btn-ghost" onClick={() => setRules(rules.filter((_, j) => j !== i))}>✕</button>
+        </div>
+      ))}
+      <div className="flex gap-2">
+        <button className="btn-ghost" onClick={() => setRules([...rules, { weekday: 0, start: "09:00", end: "17:00" }])}>+ Add hours</button>
+        <button className="btn" onClick={save}>Save</button>
+      </div>
+      {msg && <p className="text-sm">{msg}</p>}
+    </div>
+  );
+}
+
+function Profile() {
+  const [b, setB] = useState(null);
+  const [msg, setMsg] = useState("");
+  const [locLoading, setLocLoading] = useState(false);
+
+  useEffect(() => {
+    api.get("/provider/business")
+      .then((r) => setB(r.data))
+      .catch((e) => setMsg(errMsg(e)));
+  }, []);
+
+  if (!b) return <p>Loading profile...</p>;
+
+  const set = (k) => (e) =>
+    setB({ ...b, [k]: e.target.value });
+
+  const getLocation = () => {
+    if (!navigator.geolocation) {
+      setMsg("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    setLocLoading(true);
+    setMsg("Detecting your location...");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setB((prev) => ({
+          ...prev,
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        }));
+
+        setLocLoading(false);
+        setMsg("Location detected. Click Save to update your profile.");
+      },
+      (error) => {
+        setLocLoading(false);
+
+        const messages = {
+          1: "Location permission was denied. Allow location access in your browser.",
+          2: "Your location is currently unavailable.",
+          3: "Location request timed out. Please try again."
+        };
+
+        setMsg(messages[error.code] || "Unable to detect location.");
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0
+      }
+    );
+  };
+
+  const save = async (e) => {
+    e.preventDefault();
+
+    try {
+      await api.put("/provider/business", {
+        ...b,
+        latitude: b.latitude === "" ? null : b.latitude,
+        longitude: b.longitude === "" ? null : b.longitude
+      });
+
+      setMsg("Profile and location saved successfully.");
+    } catch (err) {
+      setMsg(errMsg(err));
+    }
+  };
+
+  return (
+    <form onSubmit={save} className="card max-w-md space-y-3">
+
+      <h2 className="text-lg font-semibold">
+        Business Profile
+      </h2>
+
+      <input
+        className="input"
+        value={b.name || ""}
+        onChange={set("name")}
+        placeholder="Business Name"
+      />
+
+      <input
+        className="input"
+        value={b.category || ""}
+        onChange={set("category")}
+        placeholder="Category"
+      />
+
+      <input
+        className="input"
+        value={b.city || ""}
+        onChange={set("city")}
+        placeholder="City"
+      />
+
+      <input
+        className="input"
+        value={b.phone || ""}
+        onChange={set("phone")}
+        placeholder="Phone"
+      />
+
+      <textarea
+        className="input"
+        value={b.description || ""}
+        onChange={set("description")}
+        placeholder="Description"
+      />
+
+      <label className="block text-sm font-medium">
+        Business Location
+      </label>
+
+      <button
+        type="button"
+        className="btn-ghost w-full"
+        onClick={getLocation}
+        disabled={locLoading}
+      >
+        <span>📍</span>
+        {locLoading ? "Detecting location..." : "Use My Current Location"}
+      </button>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-xs text-slate-500">
+            Latitude
+          </label>
+          <input
+            className="input"
+            type="number"
+            step="any"
+            value={b.latitude ?? ""}
+            onChange={set("latitude")}
+            placeholder="Latitude"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs text-slate-500">
+            Longitude
+          </label>
+          <input
+            className="input"
+            type="number"
+            step="any"
+            value={b.longitude ?? ""}
+            onChange={set("longitude")}
+            placeholder="Longitude"
+          />
+        </div>
+      </div>
+
+      <p className="text-xs text-slate-500">
+        Your coordinates help customers discover your business within 25 km.
+      </p>
+
+      <label className="block text-sm">
+        Parallel bookings per slot (staff/chairs)
+        <input
+          className="input mt-1"
+          type="number"
+          min={1}
+          max={50}
+          value={b.capacity}
+          onChange={set("capacity")}
+        />
+      </label>
+
+      <button className="btn w-full">
+        Save Profile
+      </button>
+
+      {msg && (
+        <p className="text-sm text-indigo-700">
+          {msg}
+        </p>
+      )}
+    </form>
+  );
+}
+export default function ProviderDashboard() {
+  const [tab, setTab] = useState("Bookings");
+  const View = { Bookings, Services, Hours, Profile }[tab];
+  return (
+    <div>
+      <h1 className="mb-3 text-2xl font-bold">Provider dashboard</h1>
+      <div className="mb-4 flex gap-2">
+        {tabs.map((t) => (
+          <button key={t} onClick={() => setTab(t)} className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? "bg-indigo-600 text-white" : "bg-white border"}`}>{t}</button>
+        ))}
+      </div>
+      <View />
+    </div>
+  );
+}
