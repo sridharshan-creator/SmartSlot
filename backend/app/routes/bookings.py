@@ -49,7 +49,9 @@ def create(u):
         if start <= now:
             return err("Choose a future start time")
         if start < now+timedelta(minutes=lead(s)):
-            return err(f"This service must be booked at least {lead(s)} minutes in advance")
+            minutes = lead(s)
+            notice = f"{minutes//1440} days" if minutes % 1440 == 0 else f"{minutes//60} hours" if minutes % 60 == 0 else f"{minutes} minutes"
+            return err(f"Please book this service at least {notice} before the start time")
         due = deadline(s,start,now)
         if due and due <= now:
             return err("Manual approval requires more than 2 hours before the start time")

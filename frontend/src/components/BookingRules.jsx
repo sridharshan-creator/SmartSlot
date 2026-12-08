@@ -12,25 +12,31 @@ export function earliestStart(s){
  const minutes=Math.max(lead,approval?121:1);
  return localDateTime(new Date(Math.ceil((Date.now()+minutes*60000)/60000)*60000));
 }
+export function friendlyDuration(minutes){
+ const n=Math.max(0,Number(minutes)||0);
+ const days=Math.floor(n/1440),hours=Math.floor(n%1440/60),mins=Math.floor(n%60);
+ return [days?days+" day"+(days===1?"":"s"):"",hours?hours+" hour"+(hours===1?"":"s"):"",mins?mins+" minute"+(mins===1?"":"s"):""].filter(Boolean).join(" ")||"0 minutes";
+}
 export function BookingRules({service:s,business:b}){
  const kind=s.booking_type||"fixed",approval=s.effective_approval_minutes??s.approval_minutes??0;
  const lead=s.effective_lead_minutes??s.lead_minutes??0,quote=["event","request"].includes(kind);
+ const price="₹"+Number(s.price).toLocaleString("en-IN");
+ const min=s.min_hours===1?"1 hour":s.min_hours+" hours";
+ const max=s.max_hours+" hour"+(s.max_hours===1?"":"s")+(s.max_hours>=24&&s.max_hours%24===0?" ("+s.max_hours/24+" day"+(s.max_hours===24?"":"s")+")":"");
  const details=[
- ["Booking type",({fixed:"Fixed appointment",hourly:"Hourly booking",event:"Event / package",request:"Project request"})[kind]],
- ["Price", "₹"+Number(s.price).toLocaleString("en-IN")+(kind==="hourly"?" per hour":quote?" starting price":" per booking")],
- ["Duration",kind==="fixed"?durationLabel(s.duration_min):kind==="hourly"||kind==="event"?s.min_hours+"–"+s.max_hours+" hours":s.turnaround_days+" days estimated delivery"],
- [kind==="request"?"Maximum active projects":"Service capacity",s.capacity],
- ["Advance booking",kind==="request"?"Request anytime":durationLabel(lead)],
- ["Confirmation",quote?"Provider quotation + customer acceptance":approval?"Provider approval required":"Instant confirmation"],
- ["Response time",approval? "Up to "+durationLabel(approval)+(kind==="request"?"":"; no later than 2 hours before start"):"Immediate"],
- ["Booking window",(s.booking_window_days??60)+" days"],
- ["Cancellation",kind==="request"?"Pending/quoted requests can be withdrawn; contact provider after confirmation":"Pending requests can be withdrawn; confirmed bookings require 2 hours notice"],
- ...(kind==="request"?[]:[["Rescheduling","At least 2 hours before start; subject to availability"],["No-show","May be marked after half the appointment duration if not checked in"]]),
- ...(quote?[["Quotation","Accept or decline within up to 24 hours"+(kind==="event"?" (and before the cancellation cutoff)":"")]]:[]),
- ...(b.category==="Photography"&&kind!=="request"?[["Shared team capacity",b.capacity+" teams across timed photography services"]]:[])
+ ["How long does this service take?",kind==="fixed"?"Your appointment will last "+friendlyDuration(s.duration_min)+".":kind==="hourly"?"Choose a minimum of "+min+" and a maximum of "+max+". You can select whole hours.":kind==="event"?"Your event must last at least "+min+" and cannot exceed "+max+".":"The estimated delivery time is "+s.turnaround_days+" day"+(s.turnaround_days===1?"":"s")+". The provider will confirm your delivery date when sending the price offer."],
+ ["How much will I pay?",kind==="hourly"?price+" per hour. Your total is calculated by multiplying the hourly price by the number of hours you choose.":quote?"Prices start at "+price+". The provider will send you a final price based on your requirements. You can decide whether to accept it.":"The price for one appointment is "+price+"."],
+ ["When should I book?",kind==="request"?"You can send a request anytime, as long as the provider is available to take on new projects.":(lead?"Please book at least "+friendlyDuration(lead)+" before your "+(kind==="event"?"event":"appointment")+" begins. ":"You can book any available future time. ")+(approval&&lead<=120?"Allow more than 2 hours before the start so the provider has time to respond. ":"")+"You can book up to "+(s.booking_window_days??60)+" days in advance."],
+ ["When will I receive a response?",approval?"The provider should respond to your request within "+(approval===1440?"24 hours":friendlyDuration(approval))+(kind==="request"?".":". If your booking starts sooner, the response deadline is 2 hours before it begins, if that is earlier.")+" If there is no response by the deadline, your request will expire and you can try booking again.":"Your booking is confirmed immediately if the selected time is available."],
+ ["When is my booking confirmed?",quote?"After you send your request, the provider will send you a price offer (quotation). Your booking is confirmed only when you accept it.":approval?"Your booking is confirmed once the provider accepts your request. Check My Bookings for updates.":"You will receive confirmation as soon as you book successfully."],
+ ...(quote?[["How long do I have to accept the price?","You have up to 24 hours to accept or decline the provider's price offer"+(kind==="event"?", but you must respond at least 2 hours before the event starts":"")+". Check the exact deadline in My Bookings."]]:[]),
+ ["How many bookings can the provider handle?",kind==="request"?"The provider can work on up to "+s.capacity+" project"+(s.capacity===1?"":"s")+" for this service at the same time.":s.capacity===1?"The provider can accept one booking for this service at a time.":"The provider can accept up to "+s.capacity+" bookings for this service at the same time. Each booking reserves one place."],
+ ["Can I cancel my booking?",kind==="request"?"You can withdraw your request before accepting the price offer. After confirmation, contact the provider if you need to cancel.":"You can withdraw your request before it is confirmed. Once confirmed, cancel at least 2 hours before your "+(kind==="event"?"event":"appointment")+" begins."],
+ ...(kind==="request"?[]:[["Can I change my booking time?","You can request another available time at least 2 hours before your original booking begins. If the provider suggests a new time, you can choose whether to accept it."],["What if I arrive late?","If you have not checked in by the halfway point of your booked time, the provider may mark you as absent. For example, for a 1-hour appointment, this can happen after 30 minutes."]]),
+ ...(b.category==="Photography"&&kind!=="request"?[["Will a photography team be available?","The studio has "+b.capacity+" shared team"+(b.capacity===1?"":"s")+". Your selected time is available only if a team is free for the entire booking."]]:[])
  ];
- return <section className="card mb-4 space-y-3"><h2 className="text-lg font-semibold">Booking details · {s.name}</h2>{s.description&&<p className="text-sm text-slate-600">{s.description}</p>}
- <dl className="grid gap-3 sm:grid-cols-2">{details.map(([label,value])=><div className="rounded-lg bg-slate-50 p-3" key={label}><dt className="text-xs text-slate-500">{label}</dt><dd className="font-medium text-sm">{value}</dd></div>)}</dl>
- {kind!=="request"&&<p className="text-sm text-indigo-700">Earliest eligible start: {earliestStart(s).replace("T"," ")} (actual availability may vary).</p>}
- <p className="text-xs text-slate-500">Provider closures and existing bookings may affect availability. {approval?"Unanswered requests expire and release capacity. ":""}{quote?"Final price is confirmed only after you accept the quotation.":""}</p></section>
+ return <section className="card mb-4 space-y-4"><div><h2 className="text-lg font-semibold">Before you book</h2><p className="text-sm text-slate-500">Everything you need to know about booking {s.name}.</p></div>{s.description&&<p className="text-sm text-slate-600">{s.description}</p>}
+ <div className="grid gap-3 sm:grid-cols-2">{details.map(([label,value])=><div className="rounded-lg border border-slate-200 bg-slate-50 p-4" key={label}><h3 className="font-semibold text-sm text-slate-800">{label}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{value}</p></div>)}</div>
+ {kind!=="request"&&<div className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900"><b>When can I book from?</b><p>The earliest time you can request is {new Date(earliestStart(s)).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}. Choose an available time on or after this date.</p></div>}
+ <p className="text-sm text-slate-600">If the provider is closed or fully booked, please choose another available time. You can follow your booking status in My Bookings.</p></section>
 }

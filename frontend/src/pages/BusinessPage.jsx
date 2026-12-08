@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
-import { BookingRules, durationLabel, localDateTime, earliestStart } from "../components/BookingRules";
+import { BookingRules, durationLabel, friendlyDuration, localDateTime, earliestStart } from "../components/BookingRules";
 import { RatingSummary, ReviewPanel } from "../components/Reviews";
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -24,7 +24,7 @@ export default function BusinessPage() {
   const selectedSlot = slots.find((s) => s.start === slot);
   const eventMinutes = eventStart && eventEnd ? (new Date(eventEnd)-new Date(eventStart))/60000 : 0;
   const [busy,setBusy]=useState(false);
-  const eventError = svc?.booking_type==="event" && eventStart && eventEnd ? (eventMinutes < svc.min_hours*60 ? `Minimum event duration is ${svc.min_hours} hour(s).` : eventMinutes > svc.max_hours*60 ? `Maximum event duration is ${svc.max_hours} hours.` : "") : "";
+  const eventError = svc?.booking_type==="event" && eventStart && eventEnd ? (eventMinutes < svc.min_hours*60 ? `Please choose an event lasting at least ${friendlyDuration(svc.min_hours*60)}.` : eventMinutes > svc.max_hours*60 ? `Please choose an event lasting no more than ${friendlyDuration(svc.max_hours*60)}.` : "") : "";
 
   useEffect(() => { api.get(`/businesses/${id}`).then((r) => setBiz(r.data)).catch((e) => setMsg({ type: "err", text: errMsg(e) })); }, [id]);
 
@@ -62,7 +62,7 @@ export default function BusinessPage() {
             className={`card text-left ${svc?.id === s.id ? "border-indigo-600 ring-1 ring-indigo-600" : ""}`}>
             <div className="font-medium">{s.name}</div>
             <div className="text-sm text-slate-500">{s.booking_type==="hourly"?"Hourly":s.booking_type==="event"?"Event package":s.booking_type==="request"?"Custom quote":s.duration_min+" min"} · ₹{s.price}{s.booking_type==="hourly"?"/hr":""}</div>
-            <div className="mt-2 text-xs text-slate-600">{s.booking_type==="request"?"Estimated delivery: "+s.turnaround_days+" days":"Advance notice: "+durationLabel(s.effective_lead_minutes??s.lead_minutes)} · {(s.effective_approval_minutes??s.approval_minutes)>0?"Provider approval":"Instant confirmation"}</div>
+            <div className="mt-2 text-xs text-slate-600">{s.booking_type==="request"?"Estimated delivery: "+s.turnaround_days+" days":((s.effective_lead_minutes??s.lead_minutes)>0?"Book at least "+friendlyDuration(s.effective_lead_minutes??s.lead_minutes)+" ahead":"Choose any available future time")} · {(s.effective_approval_minutes??s.approval_minutes)>0?"Wait for provider response":"Confirmed instantly"}</div>
           </button>
         ))}
       </div>
@@ -71,20 +71,21 @@ export default function BusinessPage() {
       {svc && ["event","request"].includes(svc.booking_type) && <div className="card space-y-3">
         <h2 className="font-semibold">{svc.booking_type==="event"?"Event request":"Project request"}</h2>
         {svc.booking_type==="event"&&<>
-          <label className="block">Start<input className="input" type="datetime-local" min={earliestStart(svc)} value={eventStart} onChange={e=>{const v=e.target.value;setEventStart(v);setEventEnd(v?localDateTime(new Date(new Date(v).getTime()+svc.min_hours*3600000)):"");}}/></label>
-          <label className="block">End<input className="input" type="datetime-local" min={eventStart?localDateTime(new Date(new Date(eventStart).getTime()+svc.min_hours*3600000)):earliestStart(svc)} max={eventStart?localDateTime(new Date(new Date(eventStart).getTime()+svc.max_hours*3600000)):undefined} value={eventEnd} onChange={e=>setEventEnd(e.target.value)}/></label>
-          {eventMinutes>0&&<p className="text-sm">Selected duration: {durationLabel(eventMinutes)}</p>}
+          <label className="block">When does your event begin?<input className="input" type="datetime-local" min={earliestStart(svc)} value={eventStart} onChange={e=>{const v=e.target.value;setEventStart(v);setEventEnd(v?localDateTime(new Date(new Date(v).getTime()+svc.min_hours*3600000)):"");}}/></label>
+          <label className="block">When does your event finish?<input className="input" type="datetime-local" min={eventStart?localDateTime(new Date(new Date(eventStart).getTime()+svc.min_hours*3600000)):earliestStart(svc)} max={eventStart?localDateTime(new Date(new Date(eventStart).getTime()+svc.max_hours*3600000)):undefined} value={eventEnd} onChange={e=>setEventEnd(e.target.value)}/></label>
+          {eventMinutes>0&&<p className="text-sm">Your event will last {friendlyDuration(eventMinutes)}</p>}
           {eventError&&<p className="text-red-600 text-sm">{eventError}</p>}
         </>}
-        <textarea className="input" maxLength={300} placeholder="Venue / requirements" value={notes} onChange={e=>setNotes(e.target.value)}/>
-        <p>Starting price ₹{svc.price}. Provider will send a quotation for your approval.</p>
+        <textarea className="input" maxLength={300} placeholder="Tell the provider what you need (for example, venue and event requirements)" value={notes} onChange={e=>setNotes(e.target.value)}/>
+        <p>Prices start at ₹{svc.price.toLocaleString("en-IN")}. The provider will send you a final price to accept or decline.</p>
         <button className="btn" disabled={busy||(svc.booking_type==="event"?(!eventStart||!eventEnd||!!eventError||eventStart<earliestStart(svc)):!notes.trim())} onClick={book}>{busy?"Sending…":"Send request"}</button>
+        {svc.booking_type==="event"&&eventStart&&eventStart<earliestStart(svc)&&<p className="text-red-600 text-sm">Please choose a start time on or after the earliest booking time shown above.</p>}
         {msg.text&&<p className={msg.type==="err"?"text-red-600":"text-green-700"}>{msg.text}</p>}
       </div>}
       {svc && !["event","request"].includes(svc.booking_type) && (
         <>
           <h2 className="mb-2 font-semibold">2. Pick a date and time</h2>
-          {svc.booking_type==="hourly"&&<label className="block mb-2">Hours<input className="input" type="number" min={svc.min_hours} max={svc.max_hours} value={hours} onChange={e=>setHours(Number(e.target.value))}/></label>}
+          {svc.booking_type==="hourly"&&<label className="block mb-2">How many hours do you need?<input className="input" type="number" min={svc.min_hours} max={svc.max_hours} value={hours} onChange={e=>setHours(Number(e.target.value))}/></label>}
           <input type="date" className="input mb-3 max-w-xs" min={earliestStart(svc).slice(0,10)} value={date} onChange={(e) => setDate(e.target.value)} />
           
 <div className="mb-4 flex flex-wrap gap-2">
@@ -108,7 +109,7 @@ export default function BusinessPage() {
 
   {!slots.length && (
     <p className="text-sm text-slate-500">
-      No slots on this date.
+      No available appointment times for this date. Please choose another date.
     </p>
   )}
 </div>
@@ -144,7 +145,7 @@ export default function BusinessPage() {
       <hr className="my-2 border-indigo-200" />
 
       <p className="font-semibold">
-        Your booking: 1 seat
+        This booking reserves one place for you
       </p>
 
       <p className="text-sm">
