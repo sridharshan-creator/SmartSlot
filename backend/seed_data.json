@@ -1,0 +1,1533 @@
+{
+  "providers": [
+    {
+      "owner": "Sri",
+      "business": "Sri Clinic",
+      "category": "Clinic",
+      "email": "sri@sriclinic.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.819,
+      "longitude": 78.682,
+      "teams": 1,
+      "services": [
+        {
+          "name": "General Consultation",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 4,
+          "duration": 20,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Follow-up Visit",
+          "type": "fixed",
+          "price": 180,
+          "capacity": 3,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Routine Checkup",
+          "type": "fixed",
+          "price": 600,
+          "capacity": 2,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Meera",
+      "business": "Meera Dental",
+      "category": "Clinic",
+      "email": "meera@meeradental.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.862,
+      "longitude": 78.69,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Dental Consultation",
+          "type": "fixed",
+          "price": 400,
+          "capacity": 3,
+          "duration": 20,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Dental Cleaning",
+          "type": "fixed",
+          "price": 900,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Follow-up Visit",
+          "type": "fixed",
+          "price": 200,
+          "capacity": 2,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Arjun",
+      "business": "Arjun Clinic",
+      "category": "Clinic",
+      "email": "arjun@arjunclinic.test",
+      "password": "Provider@123",
+      "city": "Salem",
+      "latitude": 11.664,
+      "longitude": 78.146,
+      "teams": 1,
+      "services": [
+        {
+          "name": "General Consultation",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 4,
+          "duration": 20,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Follow-up Visit",
+          "type": "fixed",
+          "price": 180,
+          "capacity": 3,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Routine Checkup",
+          "type": "fixed",
+          "price": 600,
+          "capacity": 2,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Nila",
+      "business": "Nila Salon",
+      "category": "Salon",
+      "email": "nila@nilasalon.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.798,
+      "longitude": 78.681,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Haircut",
+          "type": "fixed",
+          "price": 300,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Facial",
+          "type": "fixed",
+          "price": 700,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 30
+        },
+        {
+          "name": "Hair Spa",
+          "type": "fixed",
+          "price": 900,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 30
+        },
+        {
+          "name": "Hair Styling",
+          "type": "fixed",
+          "price": 450,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Kavin",
+      "business": "Kavin Cuts",
+      "category": "Salon",
+      "email": "kavin@kavincuts.test",
+      "password": "Provider@123",
+      "city": "Salem",
+      "latitude": 11.655,
+      "longitude": 78.158,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Haircut",
+          "type": "fixed",
+          "price": 300,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Facial",
+          "type": "fixed",
+          "price": 700,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 30
+        },
+        {
+          "name": "Hair Spa",
+          "type": "fixed",
+          "price": 900,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 30
+        },
+        {
+          "name": "Hair Styling",
+          "type": "fixed",
+          "price": 450,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Anitha",
+      "business": "Anitha Beauty",
+      "category": "Salon",
+      "email": "anitha@anithabeauty.test",
+      "password": "Provider@123",
+      "city": "Nagapattinam",
+      "latitude": 10.767,
+      "longitude": 79.842,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Haircut",
+          "type": "fixed",
+          "price": 300,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Facial",
+          "type": "fixed",
+          "price": 700,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 30
+        },
+        {
+          "name": "Hair Spa",
+          "type": "fixed",
+          "price": 900,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 30
+        },
+        {
+          "name": "Hair Styling",
+          "type": "fixed",
+          "price": 450,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Ravi",
+      "business": "Ravi Tech",
+      "category": "Repair",
+      "email": "ravi@ravitech.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.827,
+      "longitude": 78.674,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Laptop Diagnosis",
+          "type": "fixed",
+          "price": 250,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Software Support",
+          "type": "fixed",
+          "price": 500,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Laptop Cleaning",
+          "type": "fixed",
+          "price": 800,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Laptop Repair Request",
+          "type": "request",
+          "price": 500,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    },
+    {
+      "owner": "Vimal",
+      "business": "Vimal Mobiles",
+      "category": "Repair",
+      "email": "vimal@vimalmobiles.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.8,
+      "longitude": 78.681,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Phone Diagnosis",
+          "type": "fixed",
+          "price": 150,
+          "capacity": 4,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Screen Replacement",
+          "type": "fixed",
+          "price": 1500,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Battery Check",
+          "type": "fixed",
+          "price": 200,
+          "capacity": 3,
+          "duration": 20,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Mobile Repair Request",
+          "type": "request",
+          "price": 350,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 2,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    },
+    {
+      "owner": "Deepak",
+      "business": "Deepak Computers",
+      "category": "Repair",
+      "email": "deepak@deepakcomputers.test",
+      "password": "Provider@123",
+      "city": "Thanjavur",
+      "latitude": 10.787,
+      "longitude": 79.137,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Laptop Diagnosis",
+          "type": "fixed",
+          "price": 250,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Software Support",
+          "type": "fixed",
+          "price": 500,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Laptop Cleaning",
+          "type": "fixed",
+          "price": 800,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Laptop Repair Request",
+          "type": "request",
+          "price": 500,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    },
+    {
+      "owner": "Priya",
+      "business": "Priya Academy",
+      "category": "Tutor",
+      "email": "priya@priyaacademy.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.859,
+      "longitude": 78.693,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Maths Class",
+          "type": "fixed",
+          "price": 400,
+          "capacity": 8,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Science Class",
+          "type": "fixed",
+          "price": 450,
+          "capacity": 6,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Computer Basics",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 5,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Private Tuition",
+          "type": "hourly",
+          "price": 500,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 3,
+          "days": 3,
+          "lead": 60,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Suresh",
+      "business": "Suresh Tuition",
+      "category": "Tutor",
+      "email": "suresh@sureshtuition.test",
+      "password": "Provider@123",
+      "city": "Salem",
+      "latitude": 11.671,
+      "longitude": 78.154,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Maths Class",
+          "type": "fixed",
+          "price": 400,
+          "capacity": 8,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Science Class",
+          "type": "fixed",
+          "price": 450,
+          "capacity": 6,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Computer Basics",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 5,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Private Tuition",
+          "type": "hourly",
+          "price": 500,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 3,
+          "days": 3,
+          "lead": 60,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Divya",
+      "business": "Divya Learning",
+      "category": "Tutor",
+      "email": "divya@divyalearning.test",
+      "password": "Provider@123",
+      "city": "Chennai",
+      "latitude": 13.085,
+      "longitude": 80.21,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Maths Class",
+          "type": "fixed",
+          "price": 400,
+          "capacity": 8,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Science Class",
+          "type": "fixed",
+          "price": 450,
+          "capacity": 6,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Computer Basics",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 5,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Private Tuition",
+          "type": "hourly",
+          "price": 500,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 3,
+          "days": 3,
+          "lead": 60,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Vikram",
+      "business": "Vikram Fitness",
+      "category": "Fitness",
+      "email": "vikram@vikramfitness.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.821,
+      "longitude": 78.68,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Group Yoga",
+          "type": "fixed",
+          "price": 250,
+          "capacity": 12,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Fitness Orientation",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Mobility Class",
+          "type": "fixed",
+          "price": 200,
+          "capacity": 8,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Personal Training",
+          "type": "hourly",
+          "price": 600,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 3,
+          "days": 3,
+          "lead": 60,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Anjali",
+      "business": "Anjali Yoga",
+      "category": "Fitness",
+      "email": "anjali@anjaliyoga.test",
+      "password": "Provider@123",
+      "city": "Salem",
+      "latitude": 11.67,
+      "longitude": 78.14,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Group Yoga",
+          "type": "fixed",
+          "price": 250,
+          "capacity": 12,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Fitness Orientation",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Mobility Class",
+          "type": "fixed",
+          "price": 200,
+          "capacity": 8,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Personal Training",
+          "type": "hourly",
+          "price": 600,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 3,
+          "days": 3,
+          "lead": 60,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Karthik",
+      "business": "Karthik Motors",
+      "category": "Automobile",
+      "email": "karthik@karthikmotors.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.756,
+      "longitude": 78.805,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Vehicle Inspection",
+          "type": "fixed",
+          "price": 400,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Oil Change",
+          "type": "fixed",
+          "price": 900,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "General Service",
+          "type": "fixed",
+          "price": 1800,
+          "capacity": 2,
+          "duration": 90,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Vehicle Repair Request",
+          "type": "request",
+          "price": 1000,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    },
+    {
+      "owner": "Manoj",
+      "business": "Manoj Auto Care",
+      "category": "Automobile",
+      "email": "manoj@manojauto.test",
+      "password": "Provider@123",
+      "city": "Madurai",
+      "latitude": 9.925,
+      "longitude": 78.119,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Vehicle Inspection",
+          "type": "fixed",
+          "price": 400,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Oil Change",
+          "type": "fixed",
+          "price": 900,
+          "capacity": 2,
+          "duration": 45,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "General Service",
+          "type": "fixed",
+          "price": 1800,
+          "capacity": 2,
+          "duration": 90,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Vehicle Repair Request",
+          "type": "request",
+          "price": 1000,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    },
+    {
+      "owner": "Surya",
+      "business": "Surya Studio",
+      "category": "Photography",
+      "email": "surya@suryastudio.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.831,
+      "longitude": 78.675,
+      "teams": 2,
+      "services": [
+        {
+          "name": "Passport Photo",
+          "type": "fixed",
+          "price": 150,
+          "capacity": 1,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Portrait Session",
+          "type": "fixed",
+          "price": 800,
+          "capacity": 2,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Product Photography",
+          "type": "fixed",
+          "price": 1500,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Studio Consultation",
+          "type": "fixed",
+          "price": 200,
+          "capacity": 2,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Pre-wedding Shoot",
+          "type": "hourly",
+          "price": 1500,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 1440,
+          "approval": 30
+        },
+        {
+          "name": "Outdoor Photography",
+          "type": "hourly",
+          "price": 2000,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 1440,
+          "approval": 30
+        },
+        {
+          "name": "Studio Rental",
+          "type": "hourly",
+          "price": 800,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Corporate Headshots",
+          "type": "hourly",
+          "price": 1200,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Wedding Photography",
+          "type": "event",
+          "price": 25000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 48,
+          "days": 3,
+          "lead": 10080,
+          "approval": 1440
+        },
+        {
+          "name": "Wedding Videography",
+          "type": "event",
+          "price": 35000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 72,
+          "days": 3,
+          "lead": 10080,
+          "approval": 1440
+        },
+        {
+          "name": "Birthday Coverage",
+          "type": "event",
+          "price": 8000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 12,
+          "days": 3,
+          "lead": 1440,
+          "approval": 120
+        },
+        {
+          "name": "Engagement Photography",
+          "type": "event",
+          "price": 12000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 12,
+          "days": 3,
+          "lead": 1440,
+          "approval": 120
+        },
+        {
+          "name": "Photo Editing",
+          "type": "request",
+          "price": 500,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        },
+        {
+          "name": "Wedding Video Editing",
+          "type": "request",
+          "price": 5000,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 7,
+          "lead": 0,
+          "approval": 1440
+        },
+        {
+          "name": "Album Design",
+          "type": "request",
+          "price": 2500,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 5,
+          "lead": 0,
+          "approval": 1440
+        },
+        {
+          "name": "Photo Restoration",
+          "type": "request",
+          "price": 750,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    },
+    {
+      "owner": "Harish",
+      "business": "Harish Frames",
+      "category": "Photography",
+      "email": "harish@harishframes.test",
+      "password": "Provider@123",
+      "city": "Salem",
+      "latitude": 11.665,
+      "longitude": 78.15,
+      "teams": 2,
+      "services": [
+        {
+          "name": "Passport Photo",
+          "type": "fixed",
+          "price": 150,
+          "capacity": 1,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Portrait Session",
+          "type": "fixed",
+          "price": 800,
+          "capacity": 2,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Product Photography",
+          "type": "fixed",
+          "price": 1500,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Studio Consultation",
+          "type": "fixed",
+          "price": 200,
+          "capacity": 2,
+          "duration": 15,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Pre-wedding Shoot",
+          "type": "hourly",
+          "price": 1500,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 1440,
+          "approval": 30
+        },
+        {
+          "name": "Outdoor Photography",
+          "type": "hourly",
+          "price": 2000,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 1440,
+          "approval": 30
+        },
+        {
+          "name": "Studio Rental",
+          "type": "hourly",
+          "price": 800,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Corporate Headshots",
+          "type": "hourly",
+          "price": 1200,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Wedding Photography",
+          "type": "event",
+          "price": 25000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 48,
+          "days": 3,
+          "lead": 10080,
+          "approval": 1440
+        },
+        {
+          "name": "Wedding Videography",
+          "type": "event",
+          "price": 35000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 72,
+          "days": 3,
+          "lead": 10080,
+          "approval": 1440
+        },
+        {
+          "name": "Birthday Coverage",
+          "type": "event",
+          "price": 8000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 12,
+          "days": 3,
+          "lead": 1440,
+          "approval": 120
+        },
+        {
+          "name": "Engagement Photography",
+          "type": "event",
+          "price": 12000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 12,
+          "days": 3,
+          "lead": 1440,
+          "approval": 120
+        },
+        {
+          "name": "Photo Editing",
+          "type": "request",
+          "price": 500,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        },
+        {
+          "name": "Wedding Video Editing",
+          "type": "request",
+          "price": 5000,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 7,
+          "lead": 0,
+          "approval": 1440
+        },
+        {
+          "name": "Album Design",
+          "type": "request",
+          "price": 2500,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 5,
+          "lead": 0,
+          "approval": 1440
+        },
+        {
+          "name": "Photo Restoration",
+          "type": "request",
+          "price": 750,
+          "capacity": 4,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    },
+    {
+      "owner": "Janani",
+      "business": "Janani Events",
+      "category": "Event Services",
+      "email": "janani@jananievents.test",
+      "password": "Provider@123",
+      "city": "Trichy",
+      "latitude": 10.814,
+      "longitude": 78.687,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Wedding Coordination",
+          "type": "event",
+          "price": 30000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 48,
+          "days": 3,
+          "lead": 10080,
+          "approval": 1440
+        },
+        {
+          "name": "Birthday Decoration",
+          "type": "event",
+          "price": 8000,
+          "capacity": 2,
+          "duration": 60,
+          "min": 1,
+          "max": 12,
+          "days": 3,
+          "lead": 1440,
+          "approval": 120
+        },
+        {
+          "name": "Corporate Event",
+          "type": "event",
+          "price": 20000,
+          "capacity": 1,
+          "duration": 60,
+          "min": 1,
+          "max": 24,
+          "days": 3,
+          "lead": 1440,
+          "approval": 120
+        },
+        {
+          "name": "Event Consultation",
+          "type": "fixed",
+          "price": 500,
+          "capacity": 2,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        }
+      ]
+    },
+    {
+      "owner": "Bala",
+      "business": "Bala Home Care",
+      "category": "Home Services",
+      "email": "bala@balahomecare.test",
+      "password": "Provider@123",
+      "city": "Chennai",
+      "latitude": 13.041,
+      "longitude": 80.233,
+      "teams": 1,
+      "services": [
+        {
+          "name": "Home Cleaning",
+          "type": "hourly",
+          "price": 400,
+          "capacity": 3,
+          "duration": 60,
+          "min": 1,
+          "max": 4,
+          "days": 3,
+          "lead": 120,
+          "approval": 0
+        },
+        {
+          "name": "Plumbing Inspection",
+          "type": "fixed",
+          "price": 300,
+          "capacity": 2,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Electrical Inspection",
+          "type": "fixed",
+          "price": 350,
+          "capacity": 2,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 0
+        },
+        {
+          "name": "Maintenance Request",
+          "type": "request",
+          "price": 500,
+          "capacity": 3,
+          "duration": 30,
+          "min": 1,
+          "max": 8,
+          "days": 3,
+          "lead": 0,
+          "approval": 1440
+        }
+      ]
+    }
+  ],
+  "customers": [
+    {
+      "name": "Arun",
+      "email": "arun@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Kavya",
+      "email": "kavya@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Vijay",
+      "email": "vijay@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Meena",
+      "email": "meena@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Naveen",
+      "email": "naveen@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Pooja",
+      "email": "pooja@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Sanjay",
+      "email": "sanjay@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Anu",
+      "email": "anu@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Rahul",
+      "email": "rahul@mail.test",
+      "password": "Customer@123"
+    },
+    {
+      "name": "Swetha",
+      "email": "swetha@mail.test",
+      "password": "Customer@123"
+    }
+  ],
+  "admin": {
+    "name": "Admin",
+    "email": "admin@smartslot.test",
+    "password": "Admin@12345"
+  }
+}

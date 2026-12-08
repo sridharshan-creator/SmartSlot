@@ -46,7 +46,7 @@ def toggle_user(u, uid):
 @bp.get("/businesses")
 @roles_required("admin")
 def businesses(u):
-    return jsonify([b.to_dict() for b in Business.query.order_by(Business.id).all()])
+    return jsonify([{**b.to_dict(), "owner": b.owner.to_dict(), "services": [s.to_dict() for s in b.services]} for b in Business.query.order_by(Business.id).all()])
 
 
 @bp.post("/businesses/<int:bid>/active")
