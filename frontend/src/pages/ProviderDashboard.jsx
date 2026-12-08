@@ -51,6 +51,24 @@ function Bookings() {
   );
 }
 
+function TimeFields({label,value,onChange,max=10080,min=0,help}){
+  const total=Number(value)||0;
+  const hours=Math.floor(total/60),minutes=total%60;
+  return <fieldset className="min-w-0 space-y-1">
+    <legend className="text-sm font-medium">{label}</legend>
+    {help&&<p className="text-xs text-slate-500">{help}</p>}
+    <div className="grid grid-cols-2 gap-3">
+      <label className="block min-w-0 text-xs text-slate-600">Hours
+        <input className="input mt-1 w-full" type="number" min={0} max={Math.floor(max/60)} step={1} required value={hours} onChange={e=>{const h=e.target.valueAsNumber;if(Number.isInteger(h)&&h>=0&&h<=Math.floor(max/60))onChange(Math.min(max,h*60+minutes));}}/>
+      </label>
+      <label className="block min-w-0 text-xs text-slate-600">Minutes
+        <input className="input mt-1 w-full" type="number" min={0} max={Math.min(59,max-hours*60)} step={1} required value={minutes} onChange={e=>{const m=e.target.valueAsNumber;if(Number.isInteger(m)&&m>=0&&m<=59&&hours*60+m<=max)onChange(hours*60+m);}}/>
+      </label>
+    </div>
+    <p className={total<min?"text-xs text-red-600":"text-xs text-slate-500"}>{total<min?"Minimum: "+friendlyDuration(min):total===0?"0 hours, 0 minutes":friendlyDuration(total)}</p>
+  </fieldset>;
+}
+
 function Services() {
   const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0, cancellation_minutes:120, booking_type:"fixed", min_hours:1,max_hours:8,turnaround_days:3 };
   const [rows, setRows] = useState([]);
@@ -62,6 +80,7 @@ function Services() {
 
   const save = async (e) => {
     e.preventDefault();
+    if ((f.booking_type||"fixed")==="fixed" && Number(f.duration_min)<5) {setError("Appointment duration must be at least 5 minutes.");return;}
     try {
       if (editId) await api.put(`/provider/services/${editId}`, f);
       else await api.post("/provider/services", f);
@@ -74,23 +93,21 @@ function Services() {
     <div className="grid gap-4 md:grid-cols-2">
       <form onSubmit={save} className="card space-y-2">
         <h3 className="font-semibold">{editId ? "Edit service" : "Add service"}</h3>
-        <input className="input" placeholder="Name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-        <input className="input" placeholder="Description" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+        <label className="block text-sm font-medium">Service name<input className="input mt-1" placeholder="Name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+        <label className="block text-sm font-medium">Description<input className="input mt-1" placeholder="Description" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
         <label className="block text-sm">Booking type<select className="input" value={f.booking_type||"fixed"} onChange={e=>setF({...f,booking_type:e.target.value})}>{["fixed","hourly","event","request"].map(k=><option key={k}>{k}</option>)}</select></label>
-        {["hourly","event"].includes(f.booking_type)&&<div className="grid grid-cols-2 gap-2">{["min_hours","max_hours"].map(k=><label key={k}>{k.replace("_"," ")}<input className="input" type="number" min="1" max="72" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}</div>}
+        {["hourly","event"].includes(f.booking_type)&&<div className="grid grid-cols-2 gap-2">{["min_hours","max_hours"].map(k=><label key={k}>{k==="min_hours"?"Minimum duration (hours)":"Maximum duration (hours)"}<input className="input mt-1 w-full" type="number" min="1" max="72" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}</div>}
         {f.booking_type==="request"&&<label>Turnaround days<input className="input" type="number" min="1" max="60" value={f.turnaround_days} onChange={e=>setF({...f,turnaround_days:e.target.value})}/></label>}
-        <div className="flex gap-2">
-          <input className="input" type="number" min={5} max={480} title="Duration (min)" value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })} />
-          <input className="input" type="number" min={0} title="Price (per hour for hourly services)" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} />
-        </div>
+        {(f.booking_type||"fixed")==="fixed"&&<TimeFields label="Appointment duration" value={f.duration_min} min={5} max={480} onChange={v=>setF(prev=>({...prev,duration_min:v}))} help="How long will one appointment take?"/>}
+        <label className="block text-sm font-medium">{f.booking_type==="hourly"?"Price per hour (₹)": ["event","request"].includes(f.booking_type)?"Starting price (₹)":"Price per appointment (₹)"}<input className="input mt-1" type="number" min={0} step="0.01" required value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })}/></label>
         <label className="block text-sm">{f.booking_type==="request"?"Maximum active projects":"Seats / teams available"}
           <input className="input mt-1" type="number" min={1} max={50} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} />
         </label>
-        <label className="block text-sm">Advance booking (minutes; salon minimum 120)<input className="input" type="number" min="0" max="10080" value={f.lead_minutes ?? 0} onChange={e=>setF({...f,lead_minutes:e.target.value})}/></label>
+        {f.booking_type!=="request"&&<TimeFields label="Advance booking" value={f.lead_minutes} onChange={v=>setF(prev=>({...prev,lead_minutes:v}))} help="How early should customers book before their appointment or event begins?"/>}
         <label className="block text-sm">Cancellation notice<select className="input" value={[120,360,720,1440,2880,4320,10080].includes(Number(f.cancellation_minutes))?Number(f.cancellation_minutes):"custom"} onChange={e=>setF({...f,cancellation_minutes:e.target.value==="custom"?180:Number(e.target.value)})}>{[120,360,720,1440,2880,4320,10080].map(n=><option key={n} value={n}>{friendlyDuration(n)} before start</option>)}<option value="custom">Custom notice</option></select></label>
         {![120,360,720,1440,2880,4320,10080].includes(Number(f.cancellation_minutes))&&<label className="block text-sm">Custom notice in minutes<input className="input" type="number" min="120" max="43200" value={f.cancellation_minutes} onChange={e=>setF({...f,cancellation_minutes:e.target.value})}/></label>}
         <p className="text-xs text-slate-500">Applies to both customer and provider cancellations and rescheduling. Existing bookings keep their original policy.</p>
-        <label className="block text-sm">Approval response minutes (0 = instant)<input className="input" type="number" min="0" max="10080" value={f.approval_minutes ?? 0} onChange={e=>setF({...f,approval_minutes:e.target.value})}/></label>
+        <TimeFields label="Approval response time" value={f.approval_minutes} onChange={v=>setF(prev=>({...prev,approval_minutes:v}))} help={["event","request"].includes(f.booking_type)?"How much time do you need to send a price offer? If both fields are zero, the default is 24 hours.":"How much time do you need to accept or reject a request? Set both fields to zero to confirm bookings automatically."}/>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex gap-2">
           <button className="btn">{editId ? "Update" : "Add"}</button>
@@ -100,7 +117,7 @@ function Services() {
       <div className="space-y-2">
         {rows.map((s) => (
           <div key={s.id} className="card flex items-center justify-between">
-            <div><b>{s.name}</b><div className="text-sm text-slate-500">{s.duration_min} min · ₹{s.price} · {s.capacity} seats/slot</div></div>
+            <div><b>{s.name}</b><div className="text-sm text-slate-500">{s.booking_type==="event"||s.booking_type==="hourly"?s.min_hours+"–"+s.max_hours+" hours":s.booking_type==="request"?s.turnaround_days+" days estimated delivery":friendlyDuration(s.duration_min)} · ₹{s.price}{s.booking_type==="hourly"?"/hour":""} · {s.capacity} {s.booking_type==="request"?"projects":"places"}</div></div>
             <div className="flex gap-2">
               <button className="btn-ghost" onClick={() => { setEditId(s.id); setF(s); }}>Edit</button>
               <button className="btn-ghost text-red-600" onClick={() => del(s.id)}>Remove</button>
