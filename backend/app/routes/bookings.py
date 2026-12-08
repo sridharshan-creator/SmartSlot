@@ -4,7 +4,7 @@ from flask import Blueprint, request, jsonify, send_file, current_app
 from ..extensions import db
 from ..models import Booking, Service
 from ..utils import err, roles_required, generate_slots
-from ..scheduling import deadline, notify, validate_period, available_seats
+from ..scheduling import deadline, notify, validate_period, available_seats, lead, blocked
 
 bp = Blueprint("bookings", __name__, url_prefix="/api/bookings")
 
@@ -23,12 +23,16 @@ def create(u):
         if kind == "hourly":
             hours = d.get("hours")
             if type(hours) is not int or not s.min_hours <= hours <= s.max_hours:
-                return err("Invalid booking hours")
+                return err(f"Choose between {s.min_hours} and {s.max_hours} whole hours")
             end, price = start + timedelta(hours=hours), s.price*hours
         elif kind == "event":
             end = datetime.strptime(d.get("end",""), "%Y-%m-%d %H:%M")
-            if not start < end <= start+timedelta(hours=s.max_hours):
-                return err("Invalid event duration")
+            if end <= start:
+                return err("Event end time must be after its start time")
+            if end-start < timedelta(hours=s.min_hours):
+                return err(f"This event requires at least {s.min_hours} hour(s)")
+            if end-start > timedelta(hours=s.max_hours):
+                return err(f"This event allows at most {s.max_hours} hours")
             price = s.price
         elif kind == "request":
             end, price = now+timedelta(days=s.turnaround_days), s.price
@@ -38,14 +42,25 @@ def create(u):
             end, price = start+timedelta(minutes=s.duration_min), s.price
     except (ValueError,TypeError):
         return err("Invalid date or time")
-    if end.date() > date.today()+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
-        return err("Too far in the future")
+    window = current_app.config["BOOKING_WINDOW_DAYS"]
+    if end.date() > date.today()+timedelta(days=window):
+        return err(f"Booking end date must be within {window} days")
+    if kind != "request":
+        if start <= now:
+            return err("Choose a future start time")
+        if start < now+timedelta(minutes=lead(s)):
+            return err(f"This service must be booked at least {lead(s)} minutes in advance")
+        due = deadline(s,start,now)
+        if due and due <= now:
+            return err("Manual approval requires more than 2 hours before the start time")
+    if blocked(s,start,end):
+        return err("The business or service is closed during the selected period",409)
     if kind == "request":
         ok = available_seats(s,start,end)>0
     else:
         ok = validate_period(s,start,end)
     if not ok:
-        return err("That time or project capacity is not available",409)
+        return err("Project capacity is full" if kind=="request" else "Selected time is outside working hours or has no remaining capacity",409)
     # Prevent overlapping bookings for the same customer and service
     clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, Booking.status.in_(["confirmed", "pending", "quoted"]),
                                  Booking.start_dt < end, Booking.end_dt > start).first()

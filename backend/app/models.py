@@ -76,7 +76,11 @@ class Service(db.Model):
     active = db.Column(db.Boolean, default=True, nullable=False)
 
     def to_dict(self):
-        return {"id": self.id, "business_id": self.business_id, "name": self.name,
+        from flask import current_app
+        from .scheduling import lead
+        return {"effective_lead_minutes": lead(self), "effective_approval_minutes": self.approval_minutes or (1440 if self.booking_type in ("event","request") else 0),
+                "booking_window_days": current_app.config["BOOKING_WINDOW_DAYS"], "cancellation_minutes": 120,
+                "id": self.id, "business_id": self.business_id, "name": self.name,
                 "description": self.description, "duration_min": self.duration_min,
                 "price": self.price, "capacity": self.capacity, "active": self.active, "lead_minutes": self.lead_minutes, "approval_minutes": self.approval_minutes, "booking_type": self.booking_type, "min_hours": self.min_hours, "max_hours": self.max_hours, "turnaround_days": self.turnaround_days}
 

@@ -46,7 +46,10 @@ export default function MyBookings() {
           <div key={b.id} className="card flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
-              <div className="text-sm text-slate-500">{b.start} · ₹{b.total_price ?? b.service.price}</div>
+              <div className="text-sm text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"} · ₹{b.total_price ?? b.service.price}</div>
+              <div className="text-sm">Start: {b.start} · {b.booking_type==="request"?"Delivery":"End"}: {b.end}</div>
+              {b.notes&&<p className="text-sm">Requirements: {b.notes}</p>}
+              {b.checked_in_at&&<p className="text-xs text-green-700">Checked in: {b.checked_in_at.replace("T"," ").slice(0,16)}</p>}
               {b.status_reason && <p className="text-sm">{b.status_reason}</p>}
               {b.status === "pending" && <p className="text-sm">Awaiting approval until {b.response_deadline?.replace("T"," ").slice(0,16)}</p>}
               <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]}`}>{b.status}</span>
