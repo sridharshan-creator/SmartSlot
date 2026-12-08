@@ -1,0 +1,15 @@
+{
+  "name": "smartslot",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "predev": "python setup.py",
+    "dev": "concurrently --kill-others --names BACKEND,FRONTEND --prefix-colors cyan,magenta \"npm run backend\" \"npm run frontend\"",
+    "backend": "cd backend && .venv\\Scripts\\python.exe run.py",
+    "frontend": "npm --prefix frontend run dev",
+    "seed": ".\\backend\\.venv\\Scripts\\python.exe backend\\seed_demo.py"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

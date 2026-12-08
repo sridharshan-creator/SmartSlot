@@ -4,7 +4,22 @@ Multi-service appointment booking: businesses list services and weekly hours, cu
 
 Stack: React + Vite + Tailwind v4 (frontend), Flask + SQLAlchemy + JWT (backend), SQLite.
 
-## Run (Windows 11, PowerShell, two terminals)
+## Run (Windows 11, PowerShell)
+
+From the repository root, stop any running servers and run:
+
+```powershell
+git pull origin main
+npm run dev
+```
+
+Requires Python and Node.js installed and on PATH. The local launcher creates the backend virtual environment if missing, checks dependencies, initializes or upgrades the SQLite schema and adds missing fictional demo accounts before starting both servers. Existing accounts and bookings are preserved. Open http://localhost:5173; Ctrl+C stops both servers.
+
+Demo provider: `medicare@demo.smartslot.test` / `DemoProvider@123`.
+Demo customer: `arun@demo.smartslot.test` / `DemoCustomer@123`.
+These shared demo credentials and the local launcher are for development only; do not use them in production. The original seed script below is optional and not run automatically.
+
+## Alternative manual setup (two terminals)
 
 ### 1. Backend
 ```powershell
