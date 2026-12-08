@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
 import { ReviewPanel } from "../components/Reviews";
+import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews"];
@@ -125,6 +126,7 @@ function Hours() {
 }
 
 function Profile() {
+  const { categories, error: categoryError } = useBusinessCategories();
   const [b, setB] = useState(null);
   const [msg, setMsg] = useState("");
   const [locLoading, setLocLoading] = useState(false);
@@ -209,12 +211,7 @@ function Profile() {
         placeholder="Business Name"
       />
 
-      <input
-        className="input"
-        value={b.category || ""}
-        onChange={set("category")}
-        placeholder="Category"
-      />
+      <CategorySelect value={b.category} onChange={set("category")} categories={categories} error={categoryError} />
 
       <input
         className="input"

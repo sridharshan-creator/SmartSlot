@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
+import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
 export default function Register() {
   const { login } = useAuth();
+  const { categories, error: categoryError } = useBusinessCategories();
   const nav = useNavigate();
   const [f, setF] = useState({ name: "", email: "", password: "", role: "customer" });
   const [b, setB] = useState({ name: "", category: "", city: "", phone: "", description: "" });
@@ -38,14 +40,14 @@ export default function Register() {
       {f.role === "provider" && (
         <div className="space-y-3 border-t pt-3">
           <input className="input" placeholder="Business name" required value={b.name} onChange={setBiz("name")} />
-          <input className="input" placeholder="Category (e.g. Clinic, Salon, Tutor)" required value={b.category} onChange={setBiz("category")} />
+          <CategorySelect value={b.category} onChange={setBiz("category")} categories={categories} error={categoryError} />
           <input className="input" placeholder="City" value={b.city} onChange={setBiz("city")} />
           <input className="input" placeholder="Phone" value={b.phone} onChange={setBiz("phone")} />
           <textarea className="input" placeholder="Short description" value={b.description} onChange={setBiz("description")} />
         </div>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <button className="btn w-full">Sign up</button>
+      <button className="btn w-full" disabled={f.role === "provider" && (!categories.length || !b.category)}>Sign up</button>
     </form>
   );
 }

@@ -4,6 +4,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token
 from ..extensions import db
 from ..models import User, Business
+from ..categories import canonical_category
 from ..utils import err, clean, EMAIL_RE, roles_required
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -44,10 +45,10 @@ def register():
     db.session.flush()
     if role == "provider":
         b = d.get("business") or {}
-        bname, cat = clean(b.get("name"), 120), clean(b.get("category"), 50)
+        bname, cat = clean(b.get("name"), 120), canonical_category(b.get("category"))
         if not bname or not cat:
             db.session.rollback()
-            return err("Business name and category are required for providers")
+            return err("Business name and a valid listed category are required for providers")
         db.session.add(Business(owner_id=u.id, name=bname, category=cat, city=clean(b.get("city"), 80),
                                 phone=clean(b.get("phone"), 30), description=clean(b.get("description"), 1000)))
     db.session.commit()

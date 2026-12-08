@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify
 from ..extensions import db
 from ..models import Service, Availability, Booking
+from ..categories import canonical_category
 from ..utils import err, clean, roles_required, parse_hhmm
 
 bp = Blueprint("provider", __name__, url_prefix="/api/provider")
@@ -24,6 +25,10 @@ def update_business(u):
     for f, n in (("name", 120), ("category", 50), ("city", 80), ("phone", 30), ("description", 1000)):
         if f in d:
             v = clean(d[f], n)
+            if f == "category" and v != b.category:
+                v = canonical_category(v)
+                if not v:
+                    return err("Choose a valid listed category")
             if f in ("name", "category") and not v:
                 return err(f"{f} cannot be empty")
             setattr(b, f, v)

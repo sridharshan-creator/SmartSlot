@@ -77,4 +77,15 @@ def create_app(config=None):
                 if "capacity" not in {c["name"] for c in inspect(conn).get_columns("service")}:
                     conn.execute(text("ALTER TABLE service ADD COLUMN capacity INTEGER NOT NULL DEFAULT 1"))
                     conn.execute(text("UPDATE service SET capacity = COALESCE((SELECT capacity FROM business WHERE business.id = service.business_id), 1)"))
+        # Consolidate recognized legacy spellings; leave unknown labels for admin review.
+        from .categories import canonical_category
+        from .models import Business
+        changed = False
+        for business in Business.query.all():
+            category = canonical_category(business.category)
+            if category and category != business.category:
+                business.category = category
+                changed = True
+        if changed:
+            db.session.commit()
     return app

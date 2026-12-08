@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify, request
 from sqlalchemy import func
 from ..extensions import db
 from ..models import User, Business, Booking
+from ..categories import canonical_category
 from ..utils import err, roles_required
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
@@ -55,5 +56,20 @@ def toggle_business(u, bid):
     if not b:
         return err("Business not found", 404)
     b.is_active = bool((request.get_json(silent=True) or {}).get("active"))
+    db.session.commit()
+    return jsonify(b.to_dict())
+
+
+@bp.put("/businesses/<int:bid>/category")
+@roles_required("admin")
+def change_category(u, bid):
+    b = db.session.get(Business, bid)
+    if not b:
+        return err("Business not found", 404)
+    data = request.get_json(silent=True)
+    category = canonical_category(data.get("category")) if isinstance(data, dict) else None
+    if not category:
+        return err("Choose a valid listed category")
+    b.category = category
     db.session.commit()
     return jsonify(b.to_dict())

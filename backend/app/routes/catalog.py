@@ -2,9 +2,15 @@ from datetime import date, datetime, timedelta
 from flask import Blueprint, request, jsonify, current_app
 from sqlalchemy import or_
 from ..models import Business, Service
+from ..categories import CATEGORIES
 from ..utils import err, generate_slots
 
 bp = Blueprint("catalog", __name__, url_prefix="/api")
+
+
+@bp.get("/business-categories")
+def business_categories():
+    return jsonify(list(CATEGORIES))
 
 
 @bp.get("/categories")
