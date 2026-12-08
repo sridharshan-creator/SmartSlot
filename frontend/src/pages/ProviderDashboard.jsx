@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
 import { ReviewPanel } from "../components/Reviews";
+import { Closures, Notifications } from "../components/Scheduling";
 import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews"];
+const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures"];
 
 function Bookings() {
   const [rows, setRows] = useState([]);
@@ -27,12 +28,15 @@ function Bookings() {
             <b>{b.service.name}</b> — {b.customer.name} ({b.customer.email})
             <div className="text-sm text-slate-500">{b.start} · {b.status}{b.notes && ` · "${b.notes}"`}</div>
           </div>
+          {b.status === "pending" && <div className="flex gap-2"><button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button><button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
           {b.status === "confirmed" && (
             <div className="flex flex-wrap items-center gap-2">
+              <button className="btn-ghost" disabled={!b.can_check_in} onClick={() => mark(b.id,"check_in")}>Check in</button>
+              <button className="btn-ghost text-red-600" disabled={!b.can_no_show} onClick={() => {if(confirm("Confirm customer has not arrived?")) mark(b.id,"no_show");}}>No-show</button>
               <button className="btn-ghost disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_complete} onClick={() => mark(b.id, "completed")}>Complete</button>
               <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_cancel} onClick={() => mark(b.id, "cancelled")}>Cancel</button>
               {!b.can_provider_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes 2 hours before the appointment.</p>}
-              {!b.can_provider_complete && <p className="w-full text-xs text-slate-500">Completion is available from the appointment start time.</p>}
+              {!b.can_provider_complete && <p className="w-full text-xs text-slate-500">Completion requires customer check-in.</p>}
             </div>
           )}
         </div>
@@ -43,7 +47,7 @@ function Bookings() {
 }
 
 function Services() {
-  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1 };
+  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0 };
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(empty);
   const [editId, setEditId] = useState(null);
@@ -74,6 +78,8 @@ function Services() {
         <label className="block text-sm">Seats available per slot
           <input className="input mt-1" type="number" min={1} max={50} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} />
         </label>
+        <label className="block text-sm">Advance booking (minutes; salon minimum 120)<input className="input" type="number" min="0" max="10080" value={f.lead_minutes ?? 0} onChange={e=>setF({...f,lead_minutes:e.target.value})}/></label>
+        <label className="block text-sm">Approval response minutes (0 = instant)<input className="input" type="number" min="0" max="10080" value={f.approval_minutes ?? 0} onChange={e=>setF({...f,approval_minutes:e.target.value})}/></label>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex gap-2">
           <button className="btn">{editId ? "Update" : "Add"}</button>
@@ -299,7 +305,7 @@ function Profile() {
 function ProviderReviews() { return <ReviewPanel endpoint="/provider/reviews" />; }
 export default function ProviderDashboard() {
   const [tab, setTab] = useState("Bookings");
-  const View = { Bookings, Services, Hours, Profile, Reviews: ProviderReviews }[tab];
+  const View = { Bookings, Services, Hours, Profile, Reviews: ProviderReviews, Closures }[tab];
   return (
     <div>
       <h1 className="mb-3 text-2xl font-bold">Provider dashboard</h1>
@@ -308,6 +314,7 @@ export default function ProviderDashboard() {
           <button key={t} onClick={() => setTab(t)} className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? "bg-indigo-600 text-white" : "bg-white border"}`}>{t}</button>
         ))}
       </div>
+      <Notifications />
       <View />
     </div>
   );

@@ -55,6 +55,8 @@ class Business(db.Model):
 
 
 class Service(db.Model):
+    lead_minutes = db.Column(db.Integer, nullable=False, default=0)
+    approval_minutes = db.Column(db.Integer, nullable=False, default=0)
     id = db.Column(db.Integer, primary_key=True)
     business_id = db.Column(db.Integer, db.ForeignKey("business.id"), nullable=False)
     name = db.Column(db.String(120), nullable=False)
@@ -67,7 +69,7 @@ class Service(db.Model):
     def to_dict(self):
         return {"id": self.id, "business_id": self.business_id, "name": self.name,
                 "description": self.description, "duration_min": self.duration_min,
-                "price": self.price, "capacity": self.capacity, "active": self.active}
+                "price": self.price, "capacity": self.capacity, "active": self.active, "lead_minutes": self.lead_minutes, "approval_minutes": self.approval_minutes}
 
 
 class Availability(db.Model):
@@ -84,6 +86,10 @@ class Availability(db.Model):
 
 
 class Booking(db.Model):
+    response_deadline = db.Column(db.DateTime)
+    checked_in_at = db.Column(db.DateTime)
+    status_reason = db.Column(db.String(300), default="")
+    cancelled_by = db.Column(db.String(20), default="")
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(36), unique=True, default=lambda: str(uuid.uuid4()))
     customer_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
@@ -101,10 +107,15 @@ class Booking(db.Model):
     def to_dict(self):
         now = datetime.now()
         return {"id": self.id, "code": self.code, "status": self.status, "notes": self.notes,
+                "response_deadline": self.response_deadline.isoformat() if self.response_deadline else None,
+                "checked_in_at": self.checked_in_at.isoformat() if self.checked_in_at else None,
+                "status_reason": self.status_reason, "cancelled_by": self.cancelled_by,
+                "can_check_in": self.status == "confirmed" and not self.checked_in_at and self.start_dt <= now < self.end_dt,
+                "can_no_show": self.status == "confirmed" and not self.checked_in_at and now >= self.start_dt + (self.end_dt-self.start_dt)/2,
                 "review": self.review.to_dict() if self.review else None,
-                "can_customer_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
+                "can_customer_cancel": self.status == "pending" or (self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2)),
                 "can_provider_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
-                "can_provider_complete": self.status == "confirmed" and now >= self.start_dt,
+                "can_provider_complete": self.status == "confirmed" and self.checked_in_at is not None and now >= self.start_dt,
                 "start": self.start_dt.strftime("%Y-%m-%d %H:%M"), "end": self.end_dt.strftime("%Y-%m-%d %H:%M"),
                 "customer": {"id": self.customer.id, "name": self.customer.name, "email": self.customer.email},
                 "business": {"id": self.business.id, "name": self.business.name, "city": self.business.city},
@@ -139,3 +150,25 @@ def review_summary(business_id):
         .filter(Booking.business_id == business_id, Booking.status == "completed").one())
     return {"review_count": count, "average_rating": round(float(average), 2) if count else None,
             "positive_percentage": round(100 * positive / count, 1) if count else None}
+
+
+class Closure(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    business_id = db.Column(db.Integer, db.ForeignKey("business.id"), nullable=False, index=True)
+    service_id = db.Column(db.Integer, db.ForeignKey("service.id"))
+    start_dt = db.Column(db.DateTime, nullable=False)
+    end_dt = db.Column(db.DateTime)
+    reason = db.Column(db.String(300), nullable=False)
+    emergency = db.Column(db.Boolean, nullable=False, default=False)
+    def to_dict(self):
+        return dict(id=self.id, service_id=self.service_id, start=self.start_dt.isoformat(), end=self.end_dt.isoformat() if self.end_dt else None, reason=self.reason, emergency=self.emergency)
+
+
+class Notification(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    message = db.Column(db.String(500), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
+    read = db.Column(db.Boolean, default=False, nullable=False)
+    def to_dict(self):
+        return dict(id=self.id, message=self.message, created_at=self.created_at.isoformat(), read=self.read)

@@ -3,6 +3,7 @@ from flask import Blueprint, request, jsonify
 from ..extensions import db
 from ..models import Service, Availability, Booking
 from ..categories import canonical_category
+from ..scheduling import notify
 from ..utils import err, clean, roles_required, parse_hhmm
 
 bp = Blueprint("provider", __name__, url_prefix="/api/provider")
@@ -89,6 +90,14 @@ def _service_fields(d, s):
         return "Capacity must be a whole number"
     if not 1 <= cap <= 50:
         return "Capacity must be between 1 and 50"
+    for field in ("lead_minutes", "approval_minutes"):
+        try:
+            value = int(str(d.get(field, getattr(s, field) or 0)))
+        except (TypeError, ValueError):
+            return field + " must be a whole number"
+        if not 0 <= value <= 10080:
+            return field + " must be between 0 and 10080"
+        setattr(s, field, value)
     s.capacity = cap
     s.name, s.duration_min, s.price = name, dur, price
     s.description = clean(d.get("description"), 500)
@@ -185,14 +194,34 @@ def set_status(u, bid):
     if not b or b.business_id != _biz(u).id:
         return err("Booking not found", 404)
     status = (request.get_json(silent=True) or {}).get("status")
-    if status not in ("completed", "cancelled"):
-        return err("status must be completed or cancelled")
-    if b.status != "confirmed":
-        return err(f"Booking is already {b.status}", 409)
-    if status == "completed" and datetime.now() < b.start_dt:
-        return err("Appointments cannot be marked completed before their start time", 409)
-    if status == "cancelled" and b.start_dt - datetime.now() < timedelta(hours=2):
-        return err("Bookings can only be cancelled at least 2 hours before the start time", 409)
+    now = datetime.now()
+    if b.status == "pending" and status in ("confirmed", "rejected"):
+        if not b.response_deadline or now >= b.response_deadline:
+            return err("Request expired", 409)
+    elif b.status == "confirmed":
+        if status == "check_in":
+            if b.checked_in_at or not b.start_dt <= now < b.end_dt:
+                return err("Check-in is only available during the appointment", 409)
+            b.checked_in_at = now
+            db.session.commit()
+            return jsonify(b.to_dict())
+        if status == "no_show":
+            if b.checked_in_at or now < b.start_dt + (b.end_dt-b.start_dt)/2:
+                return err("No-show requires no check-in and half the duration elapsed", 409)
+            b.cancelled_by = "customer"
+            b.status_reason = "Customer did not arrive (provider reported)"
+        elif status == "completed":
+            if not b.checked_in_at or now < b.start_dt:
+                return err("Check in the customer first", 409)
+        elif status == "cancelled":
+            if b.start_dt - now < timedelta(hours=2):
+                return err("Normal cancellation requires 2 hours notice", 409)
+            b.cancelled_by = "provider"
+        else:
+            return err("Invalid action", 409)
+    else:
+        return err("Invalid action for this appointment", 409)
     b.status = status
+    notify(b.customer_id, f"Appointment #{b.id}: {status.replace('_', ' ')}")
     db.session.commit()
     return jsonify(b.to_dict())

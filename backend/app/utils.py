@@ -44,6 +44,7 @@ def parse_hhmm(s):
 def generate_slots(service, day, now=None):
     """Return slot availability and seat counts for a service on a date."""
     now = now or datetime.now()
+    from .scheduling import lead, blocked
     biz = service.business
 
     rules = Availability.query.filter_by(
@@ -56,7 +57,7 @@ def generate_slots(service, day, now=None):
 
     existing = Booking.query.filter(
         Booking.service_id == service.id,
-        Booking.status == "confirmed",
+        Booking.status.in_(["confirmed", "pending"]),
         Booking.start_dt < day_end,
         Booking.end_dt > day_start
     ).all()
@@ -70,7 +71,7 @@ def generate_slots(service, day, now=None):
         end = datetime.combine(day, r.end_time)
 
         while cur + dur <= end:
-            if cur > now:
+            if cur > now and cur >= now + timedelta(minutes=lead(service)) and (not service.approval_minutes or cur > now + timedelta(hours=2)) and not blocked(service, cur, cur + dur):
                 taken = sum(
                     1 for b in existing
                     if b.start_dt < cur + dur and b.end_dt > cur

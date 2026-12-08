@@ -31,7 +31,8 @@ def create_app(config=None):
     from .routes.bookings import bp as bookings_bp
     from .routes.admin import bp as admin_bp
     from .routes.reviews import bp as reviews_bp
-    for b in (auth_bp, catalog_bp, provider_bp, bookings_bp, admin_bp, reviews_bp):
+    from .routes.scheduling import bp as scheduling_bp
+    for b in (auth_bp, catalog_bp, provider_bp, bookings_bp, admin_bp, reviews_bp, scheduling_bp):
         app.register_blueprint(b)
 
     @app.get("/api/health")
@@ -49,6 +50,11 @@ def create_app(config=None):
     @app.errorhandler(413)
     def big(e):
         return jsonify(error="Request too large"), 413
+
+    @app.before_request
+    def expire_pending():
+        from .scheduling import expire_requests
+        expire_requests()
 
     @app.after_request
     def security_headers(resp):
@@ -77,6 +83,13 @@ def create_app(config=None):
                 if "capacity" not in {c["name"] for c in inspect(conn).get_columns("service")}:
                     conn.execute(text("ALTER TABLE service ADD COLUMN capacity INTEGER NOT NULL DEFAULT 1"))
                     conn.execute(text("UPDATE service SET capacity = COALESCE((SELECT capacity FROM business WHERE business.id = service.business_id), 1)"))
+                additions = {"service": {"lead_minutes": "INTEGER NOT NULL DEFAULT 0", "approval_minutes": "INTEGER NOT NULL DEFAULT 0"},
+                    "booking": {"response_deadline": "DATETIME", "checked_in_at": "DATETIME", "status_reason": "VARCHAR(300) DEFAULT ''", "cancelled_by": "VARCHAR(20) DEFAULT ''"}}
+                for table, columns in additions.items():
+                    present = {c["name"] for c in inspect(conn).get_columns(table)}
+                    for name, ddl in columns.items():
+                        if name not in present:
+                            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
         # Consolidate recognized legacy spellings; leave unknown labels for admin review.
         from .categories import canonical_category
         from .models import Business

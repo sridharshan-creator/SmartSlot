@@ -4,6 +4,7 @@ from flask import Blueprint, request, jsonify, send_file, current_app
 from ..extensions import db
 from ..models import Booking, Service
 from ..utils import err, roles_required, generate_slots
+from ..scheduling import deadline, notify
 
 bp = Blueprint("bookings", __name__, url_prefix="/api/bookings")
 
@@ -27,12 +28,16 @@ def create(u):
         return err("That slot is no longer available", 409)
     # Prevent overlapping bookings for the same customer and service
     end = start + timedelta(minutes=s.duration_min)
-    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, Booking.status == "confirmed",
+    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, Booking.status.in_(["confirmed", "pending"]),
                                  Booking.start_dt < end, Booking.end_dt > start).first()
     if clash:
         return err("You already have a booking for this service at that time", 409)
     b = Booking(customer_id=u.id, business_id=s.business_id, service_id=s.id, start_dt=start, end_dt=end,
                 notes=(d.get("notes") or "")[:300] if isinstance(d.get("notes"), str) else "")
+    b.response_deadline = deadline(s, start, datetime.now())
+    if b.response_deadline:
+        b.status = "pending"
+        notify(s.business.owner_id, f"New appointment request: {s.name} at {start}")
     db.session.add(b)
     db.session.commit()
     return jsonify(b.to_dict()), 201
@@ -56,11 +61,13 @@ def cancel(u, bid):
     b = _own(u, bid)
     if not b:
         return err("Booking not found", 404)
-    if b.status != "confirmed":
+    if b.status not in ("confirmed", "pending"):
         return err(f"Booking is already {b.status}", 409)
-    if b.start_dt - datetime.now() < timedelta(hours=2):
+    if b.status == "confirmed" and b.start_dt - datetime.now() < timedelta(hours=2):
         return err("Bookings can only be cancelled at least 2 hours before the start time", 409)
     b.status = "cancelled"
+    b.cancelled_by = "customer"
+    notify(b.business.owner_id, f"Appointment #{b.id} cancelled by customer")
     db.session.commit()
     return jsonify(b.to_dict())
 
@@ -71,6 +78,8 @@ def qr(u, bid):
     b = _own(u, bid)
     if not b:
         return err("Booking not found", 404)
+    if b.status != "confirmed":
+        return err("QR pass requires confirmation", 409)
     import qrcode  # lazy import so the rest of the API works even if the package is missing
     img = qrcode.make(f"SMARTSLOT:{b.code}")
     buf = io.BytesIO()
@@ -85,6 +94,8 @@ def receipt(u, bid):
     b = _own(u, bid)
     if not b:
         return err("Booking not found", 404)
+    if b.status not in ("confirmed", "completed"):
+        return err("Confirmation requires an accepted appointment", 409)
     from reportlab.lib.pagesizes import A5
     from reportlab.pdfgen import canvas
     buf = io.BytesIO()

@@ -31,8 +31,8 @@ export default function BusinessPage() {
     if (!user) return nav("/login");
     if (user.role !== "customer") return setMsg({ type: "err", text: "Only customer accounts can book." });
     try {
-      await api.post("/bookings", { service_id: svc.id, start: slot, notes });
-      setMsg({ type: "ok", text: "Booked! Find your QR pass under My bookings." });
+      const {data} = await api.post("/bookings", { service_id: svc.id, start: slot, notes });
+      setMsg({ type: "ok", text: data.status === "pending" ? "Request sent. Check My bookings for approval." : "Booked! Find your QR pass under My bookings." });
       setSlot(""); loadSlots();
     } catch (e) { setMsg({ type: "err", text: errMsg(e) }); loadSlots(); }
   };
@@ -141,7 +141,7 @@ export default function BusinessPage() {
       onClick={book}
       disabled={!selectedSlot.available}
     >
-      Confirm booking
+      {svc.approval_minutes ? "Request appointment" : "Confirm booking"}
     </button>
   </div>
 )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { QrCode, FileText } from "lucide-react";
 import api, { errMsg } from "../api";
 import { ReviewEditor } from "../components/Reviews";
+import { Notifications } from "../components/Scheduling";
 
 const badge = { confirmed: "bg-green-100 text-green-700", cancelled: "bg-slate-200 text-slate-600", completed: "bg-blue-100 text-blue-700" };
 
@@ -37,6 +38,7 @@ export default function MyBookings() {
   return (
     <div>
       <h1 className="mb-3 text-2xl font-bold">My bookings</h1>
+      <Notifications />
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="space-y-3">
         {rows.map((b) => (
@@ -44,12 +46,14 @@ export default function MyBookings() {
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
               <div className="text-sm text-slate-500">{b.start} · ₹{b.service.price}</div>
+              {b.status_reason && <p className="text-sm">{b.status_reason}</p>}
+              {b.status === "pending" && <p className="text-sm">Awaiting approval until {b.response_deadline?.replace("T"," ").slice(0,16)}</p>}
               <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]}`}>{b.status}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {b.status === "confirmed" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
-              <button className="btn-ghost" onClick={() => pdf(b)}><FileText size={14} /> PDF</button>
-              {b.status === "confirmed" && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}
+              {["confirmed","completed"].includes(b.status) && <button className="btn-ghost" onClick={() => pdf(b)}><FileText size={14} /> PDF</button>}
+              {["confirmed","pending"].includes(b.status) && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}
               {b.status === "confirmed" && !b.can_customer_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes 2 hours before the appointment.</p>}
             </div>
             {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}
