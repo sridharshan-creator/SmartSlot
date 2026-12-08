@@ -1,3 +1,4 @@
+import { friendlyDuration } from "../components/BookingRules";
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
 import { ReviewPanel } from "../components/Reviews";
@@ -39,7 +40,7 @@ function Bookings() {
               <button className="btn-ghost text-red-600" disabled={!b.can_no_show} onClick={() => {if(confirm("Confirm customer has not arrived?")) mark(b.id,"no_show");}}>No-show</button>
               <button className="btn-ghost disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_complete} onClick={() => mark(b.id, "completed")}>Complete</button>
               <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_cancel} onClick={() => mark(b.id, "cancelled")}>Cancel</button>
-              {!b.can_provider_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes 2 hours before the appointment.</p>}
+              {!b.can_provider_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes {friendlyDuration(b.cancellation_minutes??120)} before the appointment.</p>}
               {!b.can_provider_complete && <p className="w-full text-xs text-slate-500">Completion requires customer check-in.</p>}
             </div>
           )}
@@ -51,7 +52,7 @@ function Bookings() {
 }
 
 function Services() {
-  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0, booking_type:"fixed", min_hours:1,max_hours:8,turnaround_days:3 };
+  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0, cancellation_minutes:120, booking_type:"fixed", min_hours:1,max_hours:8,turnaround_days:3 };
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(empty);
   const [editId, setEditId] = useState(null);
@@ -86,6 +87,9 @@ function Services() {
           <input className="input mt-1" type="number" min={1} max={50} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} />
         </label>
         <label className="block text-sm">Advance booking (minutes; salon minimum 120)<input className="input" type="number" min="0" max="10080" value={f.lead_minutes ?? 0} onChange={e=>setF({...f,lead_minutes:e.target.value})}/></label>
+        <label className="block text-sm">Cancellation notice<select className="input" value={[120,360,720,1440,2880,4320,10080].includes(Number(f.cancellation_minutes))?Number(f.cancellation_minutes):"custom"} onChange={e=>setF({...f,cancellation_minutes:e.target.value==="custom"?180:Number(e.target.value)})}>{[120,360,720,1440,2880,4320,10080].map(n=><option key={n} value={n}>{friendlyDuration(n)} before start</option>)}<option value="custom">Custom notice</option></select></label>
+        {![120,360,720,1440,2880,4320,10080].includes(Number(f.cancellation_minutes))&&<label className="block text-sm">Custom notice in minutes<input className="input" type="number" min="120" max="43200" value={f.cancellation_minutes} onChange={e=>setF({...f,cancellation_minutes:e.target.value})}/></label>}
+        <p className="text-xs text-slate-500">Applies to both customer and provider cancellations and rescheduling. Existing bookings keep their original policy.</p>
         <label className="block text-sm">Approval response minutes (0 = instant)<input className="input" type="number" min="0" max="10080" value={f.approval_minutes ?? 0} onChange={e=>setF({...f,approval_minutes:e.target.value})}/></label>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex gap-2">

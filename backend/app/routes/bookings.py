@@ -54,7 +54,7 @@ def create(u):
             return err(f"Please book this service at least {notice} before the start time")
         due = deadline(s,start,now)
         if due and due <= now:
-            return err("Manual approval requires more than 2 hours before the start time")
+            return err(f"Please choose a start time more than {s.cancellation_minutes/60:g} hours away so the provider can respond before the cancellation deadline")
     if blocked(s,start,end):
         return err("The business or service is closed during the selected period",409)
     if kind == "request":
@@ -71,6 +71,7 @@ def create(u):
     b = Booking(customer_id=u.id, business_id=s.business_id, service_id=s.id, start_dt=start, end_dt=end,
                 notes=(d.get("notes") or "")[:300] if isinstance(d.get("notes"), str) else "")
     b.booking_type, b.total_price = kind, round(price,2)
+    b.cancellation_minutes = s.cancellation_minutes
     b.response_deadline = deadline(s, start, now)
     if b.response_deadline:
         b.status = "pending"
@@ -100,8 +101,8 @@ def cancel(u, bid):
         return err("Booking not found", 404)
     if b.status not in ("confirmed", "pending", "quoted"):
         return err(f"Booking is already {b.status}", 409)
-    if b.status == "confirmed" and b.start_dt - datetime.now() < timedelta(hours=2):
-        return err("Bookings can only be cancelled at least 2 hours before the start time", 409)
+    if b.status == "confirmed" and b.start_dt - datetime.now() < timedelta(minutes=b.cancellation_minutes):
+        return err(f"Please cancel at least {b.cancellation_minutes/60:g} hours before the start time", 409)
     b.status = "cancelled"
     b.cancelled_by = "customer"
     notify(b.business.owner_id, f"Appointment #{b.id} cancelled by customer")

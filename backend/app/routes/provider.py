@@ -113,6 +113,13 @@ def _service_fields(d, s):
     if not math.isfinite(price):
         return "Invalid price"
     s.booking_type,s.min_hours,s.max_hours,s.turnaround_days=kind,lo,hi,days
+    try:
+        cancellation = int(str(d.get("cancellation_minutes", s.cancellation_minutes if s.cancellation_minutes is not None else 120)))
+    except (TypeError, ValueError):
+        return "Cancellation notice must be a whole number of minutes"
+    if not 120 <= cancellation <= 43200:
+        return "Cancellation notice must be between 2 hours and 30 days"
+    s.cancellation_minutes = cancellation
     s.capacity = cap
     s.name, s.duration_min, s.price = name, dur, price
     s.description = clean(d.get("description"), 500)
@@ -231,8 +238,8 @@ def set_status(u, bid):
             if b.booking_type != "request" and (not b.checked_in_at or now < b.start_dt):
                 return err("Check in the customer first", 409)
         elif status == "cancelled":
-            if b.start_dt - now < timedelta(hours=2):
-                return err("Normal cancellation requires 2 hours notice", 409)
+            if b.start_dt - now < timedelta(minutes=b.cancellation_minutes):
+                return err(f"Normal cancellation requires {b.cancellation_minutes/60:g} hours notice", 409)
             b.cancelled_by = "provider"
         else:
             return err("Invalid action", 409)

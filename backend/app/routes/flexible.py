@@ -28,7 +28,7 @@ def quote(u,bid):
         return err("Invalid quote or delivery date")
     limit=now+timedelta(hours=24)
     if b.booking_type=="event":
-        limit=min(limit,b.start_dt-timedelta(hours=2))
+        limit=min(limit,b.start_dt-timedelta(minutes=b.cancellation_minutes))
     if limit<=now:
         return err("Too late to quote",409)
     b.total_price,b.end_dt,b.response_deadline,b.status=round(price,2),end,limit,"quoted"
@@ -73,8 +73,8 @@ def reschedule(u,bid):
     if not b or (u.role=="customer" and b.customer_id!=u.id) or (u.role=="provider" and b.business.owner_id!=u.id):
         return err("Booking not found",404)
     now=datetime.now()
-    if b.status!="confirmed" or b.booking_type=="request" or b.checked_in_at or b.start_dt-now<timedelta(hours=2):
-        return err("Rescheduling requires 2 hours notice",409)
+    if b.status!="confirmed" or b.booking_type=="request" or b.checked_in_at or b.start_dt-now<timedelta(minutes=b.cancellation_minutes):
+        return err(f"Rescheduling requires {b.cancellation_minutes/60:g} hours notice",409)
     d=request.get_json(silent=True) or {}
     action=d.get("action","propose")
     if action in ("accept","decline"):
@@ -91,6 +91,8 @@ def reschedule(u,bid):
             if start.tzinfo: raise ValueError()
         except (KeyError,ValueError,TypeError):
             return err("Invalid date")
+    if start-now<timedelta(minutes=b.cancellation_minutes):
+        return err("The new time must also allow the required cancellation notice",409)
     end=start+(b.end_dt-b.start_dt)
     if end>now+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]) or not validate_period(b.service,start,end,exclude=b.id):
         return err("New time unavailable",409)
@@ -98,7 +100,7 @@ def reschedule(u,bid):
         return err("Customer already booked that service",409)
     if u.role=="provider":
         b.proposed_start=start
-        b.proposed_until=min(now+timedelta(hours=24),b.start_dt-timedelta(hours=2),start-timedelta(hours=2))
+        b.proposed_until=min(now+timedelta(hours=24),b.start_dt-timedelta(minutes=b.cancellation_minutes),start-timedelta(minutes=b.cancellation_minutes))
         if b.proposed_until<=now:
             return err("Too late for proposal",409)
         notify(b.customer_id,f"New time proposed for appointment #{bid}")

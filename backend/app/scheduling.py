@@ -29,7 +29,7 @@ def deadline(service, start, now):
     if not minutes:
         return None
     limit = now + timedelta(minutes=minutes)
-    return limit if service.booking_type == "request" else min(limit, start - timedelta(hours=2))
+    return limit if service.booking_type == "request" else min(limit, start - timedelta(minutes=service.cancellation_minutes))
 
 def available_seats(service, start, end, exclude=None):
     now = datetime.now()

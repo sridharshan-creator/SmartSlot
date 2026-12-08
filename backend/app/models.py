@@ -60,6 +60,7 @@ class Business(db.Model):
 
 
 class Service(db.Model):
+    cancellation_minutes = db.Column(db.Integer, nullable=False, default=120)
     booking_type = db.Column(db.String(20), nullable=False, default="fixed")
     min_hours = db.Column(db.Integer, nullable=False, default=1)
     max_hours = db.Column(db.Integer, nullable=False, default=8)
@@ -79,7 +80,7 @@ class Service(db.Model):
         from flask import current_app
         from .scheduling import lead
         return {"effective_lead_minutes": lead(self), "effective_approval_minutes": self.approval_minutes or (1440 if self.booking_type in ("event","request") else 0),
-                "booking_window_days": current_app.config["BOOKING_WINDOW_DAYS"], "cancellation_minutes": 120,
+                "booking_window_days": current_app.config["BOOKING_WINDOW_DAYS"], "cancellation_minutes": self.cancellation_minutes,
                 "id": self.id, "business_id": self.business_id, "name": self.name,
                 "description": self.description, "duration_min": self.duration_min,
                 "price": self.price, "capacity": self.capacity, "active": self.active, "lead_minutes": self.lead_minutes, "approval_minutes": self.approval_minutes, "booking_type": self.booking_type, "min_hours": self.min_hours, "max_hours": self.max_hours, "turnaround_days": self.turnaround_days}
@@ -99,6 +100,7 @@ class Availability(db.Model):
 
 
 class Booking(db.Model):
+    cancellation_minutes = db.Column(db.Integer, nullable=False, default=120)
     booking_type = db.Column(db.String(20), nullable=False, default="fixed")
     total_price = db.Column(db.Float)
     proposed_start = db.Column(db.DateTime)
@@ -129,12 +131,14 @@ class Booking(db.Model):
                 "proposed_until": self.proposed_until.isoformat() if self.proposed_until else None,
                 "response_deadline": self.response_deadline.isoformat() if self.response_deadline else None,
                 "checked_in_at": self.checked_in_at.isoformat() if self.checked_in_at else None,
+                "cancellation_minutes": self.cancellation_minutes,
+                "cancellation_deadline": (self.start_dt-timedelta(minutes=self.cancellation_minutes)).isoformat() if self.booking_type!="request" else None,
                 "status_reason": self.status_reason, "cancelled_by": self.cancelled_by,
                 "can_check_in": self.status == "confirmed" and self.booking_type != "request" and not self.checked_in_at and self.start_dt <= now < self.end_dt,
                 "can_no_show": self.status == "confirmed" and self.booking_type != "request" and not self.checked_in_at and now >= self.start_dt + (self.end_dt-self.start_dt)/2,
                 "review": self.review.to_dict() if self.review else None,
-                "can_customer_cancel": self.status in ("pending", "quoted") or (self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2)),
-                "can_provider_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
+                "can_customer_cancel": self.status in ("pending", "quoted") or (self.status == "confirmed" and self.start_dt - now >= timedelta(minutes=self.cancellation_minutes)),
+                "can_provider_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(minutes=self.cancellation_minutes),
                 "can_provider_complete": self.status == "confirmed" and (self.booking_type == "request" or (self.checked_in_at is not None and now >= self.start_dt)),
                 "start": self.start_dt.strftime("%Y-%m-%d %H:%M"), "end": self.end_dt.strftime("%Y-%m-%d %H:%M"),
                 "customer": {"id": self.customer.id, "name": self.customer.name, "email": self.customer.email},

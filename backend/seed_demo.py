@@ -41,7 +41,8 @@ def seed(reset=False):
         for s in p["services"]:
             db.session.add(Service(business_id=b.id,name=s["name"],booking_type=s["type"],
                 price=s["price"],capacity=s["capacity"],duration_min=s["duration"],min_hours=s["min"],
-                max_hours=s["max"],turnaround_days=s["days"],lead_minutes=s["lead"],approval_minutes=s["approval"]))
+                max_hours=s["max"],turnaround_days=s["days"],lead_minutes=s["lead"],approval_minutes=s["approval"],
+                cancellation_minutes=2880 if s["type"]=="event" and any(word in s["name"].lower() for word in ("wedding","corporate")) else 120))
         for day in range(6):
             db.session.add(Availability(business_id=b.id,weekday=day,start_time=time(9),end_time=time(18)))
     for c in DATA["customers"]:

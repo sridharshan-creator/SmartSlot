@@ -56,7 +56,7 @@ def generate_slots(service, day, now=None, hours=None):
     for r in Availability.query.filter_by(business_id=service.business_id,weekday=day.weekday()).order_by(Availability.start_time).all():
         cur, end = datetime.combine(day,r.start_time), datetime.combine(day,r.end_time)
         while cur+dur <= end:
-            if cur>now and cur>=now+timedelta(minutes=lead(service)) and (not service.approval_minutes or cur>now+timedelta(hours=2)):
+            if cur>now and cur>=now+timedelta(minutes=lead(service)) and (not service.approval_minutes or cur>now+timedelta(minutes=service.cancellation_minutes)):
                 n=available_seats(service,cur,cur+dur)
                 key=cur.strftime("%Y-%m-%d %H:%M")
                 out[key]=dict(start=key,time=cur.strftime("%H:%M"),capacity=service.capacity,booked_seats=service.capacity-n,available_seats=n,seats_to_book=1,available=n>0)
