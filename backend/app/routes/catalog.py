@@ -37,6 +37,20 @@ def list_businesses():
         )
 
     businesses = q.order_by(Business.name).all()
+    sort = request.args.get("sort", "default")
+
+    def rank(rows):
+        if sort in ("recommended", "rating", "positive"):
+            def key(row):
+                count = row["review_count"]
+                avg = row["average_rating"] or 0
+                positive = row["positive_percentage"] or 0
+                # Five neutral prior reviews reduce the influence of tiny samples.
+                score = (positive * count + 60 * 5) / (count + 5)
+                primary = {"recommended": score, "rating": avg, "positive": positive}[sort]
+                return (count == 0, -primary, -avg, -count, row.get("distance_km", 0), row["name"].lower())
+            rows.sort(key=key)
+        return rows
 
     lat = request.args.get("lat")
     lon = request.args.get("lon")
@@ -82,12 +96,9 @@ def list_businesses():
                 results.append(data)
 
         results.sort(key=lambda x: x["distance_km"])
-        return jsonify(results)
+        return jsonify(rank(results))
 
-    return jsonify([
-        b.to_dict(with_services=True)
-        for b in businesses
-    ])
+    return jsonify(rank([b.to_dict(with_services=True) for b in businesses]))
 
 @bp.get("/businesses/<int:bid>")
 def get_business(bid):

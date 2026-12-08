@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
+import { RatingSummary, ReviewPanel } from "../components/Reviews";
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
@@ -42,6 +43,8 @@ export default function BusinessPage() {
       <h1 className="text-2xl font-bold">{biz.name}</h1>
       <p className="text-slate-500">{biz.category} · {biz.city} {biz.phone && `· ${biz.phone}`}</p>
       <p className="my-3">{biz.description}</p>
+      <RatingSummary data={biz} />
+      <ReviewPanel key={id} endpoint={`/businesses/${id}/reviews`} />
 
       <h2 className="mb-2 font-semibold">1. Choose a service</h2>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">

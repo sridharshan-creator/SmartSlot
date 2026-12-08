@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, MapPin } from "lucide-react";
 import api, { errMsg } from "../api";
+import { RatingSummary } from "../components/Reviews";
 
 export default function Home() {
   const [list, setList] = useState([]);
   const [cats, setCats] = useState([]);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
+  const [sort, setSort] = useState("default");
   const [location, setLocation] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -28,6 +30,7 @@ export default function Home() {
       const params = {
         q: q || undefined,
         category: cat || undefined,
+        sort,
         lat: location?.latitude,
         lon: location?.longitude,
         radius: location ? 25 : undefined
@@ -52,7 +55,7 @@ export default function Home() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [q, cat, location]);
+  }, [q, cat, location, sort]);
 
   // Detect customer location
   const findNearby = () => {
@@ -190,6 +193,15 @@ export default function Home() {
         </select>
       </div>
 
+      <label className="mb-3 flex items-center gap-2 text-sm">Sort by
+        <select className="input max-w-xs" value={sort} onChange={e => setSort(e.target.value)}>
+          <option value="default">{location ? "Nearest first" : "Name"}</option>
+          <option value="recommended">Recommended</option>
+          <option value="rating">Highest rating</option>
+          <option value="positive">Positive reviews</option>
+        </select>
+      </label>
+      {sort === "recommended" && <p className="mb-3 text-xs text-slate-500">Ranked by positive feedback with review-count adjustment. Unrated providers appear last.</p>}
       {/* Results */}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold">
@@ -235,6 +247,7 @@ export default function Home() {
               </p>
             )}
 
+            <RatingSummary data={b} />
             <p className="mt-2 line-clamp-2 text-sm">
               {b.description}
             </p>

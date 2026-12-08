@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { QrCode, FileText } from "lucide-react";
 import api, { errMsg } from "../api";
+import { ReviewEditor } from "../components/Reviews";
 
 const badge = { confirmed: "bg-green-100 text-green-700", cancelled: "bg-slate-200 text-slate-600", completed: "bg-blue-100 text-blue-700" };
 
@@ -51,6 +52,7 @@ export default function MyBookings() {
               {b.status === "confirmed" && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}
               {b.status === "confirmed" && !b.can_customer_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes 2 hours before the appointment.</p>}
             </div>
+            {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}
           </div>
         ))}
         {!rows.length && <p className="text-slate-500">No bookings yet.</p>}

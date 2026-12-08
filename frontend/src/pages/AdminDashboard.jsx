@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import api, { errMsg } from "../api";
+import { ReviewPanel } from "../components/Reviews";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -39,6 +40,7 @@ export default function AdminDashboard() {
           </div>
         ))}
       </div>
+      <ReviewPanel endpoint="/admin/reviews" moderate />
       <section>
         <h2 className="mb-2 font-semibold">Businesses</h2>
         <div className="space-y-2">

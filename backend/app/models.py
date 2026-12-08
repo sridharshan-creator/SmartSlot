@@ -48,6 +48,7 @@ class Business(db.Model):
              "phone": self.phone, "description": self.description, "capacity": self.capacity,
              "is_active": self.is_active, "latitude": self.latitude,
              "longitude": self.longitude,}
+        d.update(review_summary(self.id))
         if with_services:
             d["services"] = [s.to_dict() for s in self.services if s.active]
         return d
@@ -100,6 +101,7 @@ class Booking(db.Model):
     def to_dict(self):
         now = datetime.now()
         return {"id": self.id, "code": self.code, "status": self.status, "notes": self.notes,
+                "review": self.review.to_dict() if self.review else None,
                 "can_customer_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
                 "can_provider_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
                 "can_provider_complete": self.status == "confirmed" and now >= self.start_dt,
@@ -108,3 +110,32 @@ class Booking(db.Model):
                 "business": {"id": self.business.id, "name": self.business.name, "city": self.business.city},
                 "service": {"id": self.service.id, "name": self.service.name, "price": self.service.price,
                             "duration_min": self.service.duration_min}}
+
+
+class Review(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    booking_id = db.Column(db.Integer, db.ForeignKey("booking.id"), unique=True, nullable=False)
+    rating = db.Column(db.Integer, nullable=False)
+    comment = db.Column(db.String(1000), nullable=False, default="")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    booking = db.relationship("Booking", backref=db.backref("review", uselist=False))
+    __table_args__ = (db.CheckConstraint("rating BETWEEN 1 AND 5", name="valid_review_rating"),)
+
+    def to_dict(self):
+        b = self.booking
+        return {"id": self.id, "booking_id": b.id, "rating": self.rating,
+                "comment": self.comment, "customer_name": b.customer.name,
+                "business_name": b.business.name, "service_name": b.service.name,
+                "created_at": self.created_at.isoformat(), "updated_at": self.updated_at.isoformat()}
+
+
+def review_summary(business_id):
+    from sqlalchemy import func, case
+    count, average, positive = (db.session.query(
+        func.count(Review.id), func.avg(Review.rating),
+        func.sum(case((Review.rating >= 4, 1), else_=0)))
+        .join(Booking, Booking.id == Review.booking_id)
+        .filter(Booking.business_id == business_id, Booking.status == "completed").one())
+    return {"review_count": count, "average_rating": round(float(average), 2) if count else None,
+            "positive_percentage": round(100 * positive / count, 1) if count else None}

@@ -30,7 +30,8 @@ def create_app(config=None):
     from .routes.provider import bp as provider_bp
     from .routes.bookings import bp as bookings_bp
     from .routes.admin import bp as admin_bp
-    for b in (auth_bp, catalog_bp, provider_bp, bookings_bp, admin_bp):
+    from .routes.reviews import bp as reviews_bp
+    for b in (auth_bp, catalog_bp, provider_bp, bookings_bp, admin_bp, reviews_bp):
         app.register_blueprint(b)
 
     @app.get("/api/health")

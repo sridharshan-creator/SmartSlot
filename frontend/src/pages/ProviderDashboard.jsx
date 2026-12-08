@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
+import { ReviewPanel } from "../components/Reviews";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const tabs = ["Bookings", "Services", "Hours", "Profile"];
+const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews"];
 
 function Bookings() {
   const [rows, setRows] = useState([]);
@@ -298,9 +299,10 @@ function Profile() {
     </form>
   );
 }
+function ProviderReviews() { return <ReviewPanel endpoint="/provider/reviews" />; }
 export default function ProviderDashboard() {
   const [tab, setTab] = useState("Bookings");
-  const View = { Bookings, Services, Hours, Profile }[tab];
+  const View = { Bookings, Services, Hours, Profile, Reviews: ProviderReviews }[tab];
   return (
     <div>
       <h1 className="mb-3 text-2xl font-bold">Provider dashboard</h1>
