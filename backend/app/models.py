@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from .extensions import db
 
@@ -60,12 +60,13 @@ class Service(db.Model):
     description = db.Column(db.Text, default="")
     duration_min = db.Column(db.Integer, nullable=False, default=30)
     price = db.Column(db.Float, nullable=False, default=0)
+    capacity = db.Column(db.Integer, default=1, nullable=False)
     active = db.Column(db.Boolean, default=True, nullable=False)
 
     def to_dict(self):
         return {"id": self.id, "business_id": self.business_id, "name": self.name,
                 "description": self.description, "duration_min": self.duration_min,
-                "price": self.price, "active": self.active}
+                "price": self.price, "capacity": self.capacity, "active": self.active}
 
 
 class Availability(db.Model):
@@ -97,7 +98,11 @@ class Booking(db.Model):
     service = db.relationship("Service")
 
     def to_dict(self):
+        now = datetime.now()
         return {"id": self.id, "code": self.code, "status": self.status, "notes": self.notes,
+                "can_customer_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
+                "can_provider_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
+                "can_provider_complete": self.status == "confirmed" and now >= self.start_dt,
                 "start": self.start_dt.strftime("%Y-%m-%d %H:%M"), "end": self.end_dt.strftime("%Y-%m-%d %H:%M"),
                 "customer": {"id": self.customer.id, "name": self.customer.name, "email": self.customer.email},
                 "business": {"id": self.business.id, "name": self.business.name, "city": self.business.city},

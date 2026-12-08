@@ -86,3 +86,64 @@ def test_other_provider_cannot_edit_service(client):
     r = client.put(f"/api/provider/services/{svc['id']}", headers=auth(t2),
                    json={"name": "Hacked", "duration_min": 10, "price": 1})
     assert r.status_code == 404
+
+
+def test_independent_service_capacity_and_duplicate_booking(client):
+    ptok, first = setup_provider(client)
+    assert client.put(f"/api/provider/services/{first['id']}", headers=auth(ptok),
+                      json={**first, "capacity": 5}).status_code == 200
+    second = client.post("/api/provider/services", headers=auth(ptok),
+                         json={"name": "Follow-up", "duration_min": 15, "price": 50, "capacity": 3}).get_json()
+    token = reg(client, name="C", email="c@x.com", password="longenough").get_json()["token"]
+    start = f"{tomorrow()} 09:00"
+    def book(service):
+        return client.post("/api/bookings", headers=auth(token), json={"service_id": service['id'], "start": start})
+    def seats(service):
+        return client.get(f"/api/services/{service['id']}/slots?date={tomorrow()}").get_json()[0]["available_seats"]
+    assert book(first).status_code == 201
+    assert seats(first) == 4
+    assert seats(second) == 3
+    assert book(second).status_code == 201
+    assert seats(second) == 2
+    assert book(first).status_code == 409
+    assert seats(first) == 4
+
+
+@pytest.mark.parametrize('actor', ['customer', 'provider'])
+@pytest.mark.parametrize('offset,customer_can_cancel,provider_can_complete', [
+    (121, True, False), (120, True, False), (119, False, False),
+    (1, False, False), (0, False, True), (-1, False, True),
+])
+def test_booking_time_rules(client, monkeypatch, offset, customer_can_cancel, provider_can_complete, actor):
+    from app.routes import bookings, provider
+    from app import models
+    ptok, svc = setup_provider(client)
+    ctok = reg(client, name='C', email='c@x.com', password='longenough').get_json()['token']
+    start = f'{tomorrow()} 09:00'
+    response = client.post('/api/bookings', headers=auth(ctok), json={'service_id': svc['id'], 'start': start})
+    assert response.status_code == 201
+    bid = response.get_json()['id']
+    fixed_now = datetime.strptime(start, '%Y-%m-%d %H:%M') - timedelta(minutes=offset)
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed_now
+    for module in (bookings, provider, models):
+        monkeypatch.setattr(module, 'datetime', Clock)
+    row = client.get('/api/bookings', headers=auth(ctok)).get_json()[0]
+    assert row['can_customer_cancel'] == customer_can_cancel
+    assert row['can_provider_cancel'] == customer_can_cancel
+    assert row['can_provider_complete'] == provider_can_complete
+    url = f'/api/provider/bookings/{bid}/status'
+    if not provider_can_complete:
+        assert client.post(url, headers=auth(ptok), json={'status':'completed'}).status_code == 409
+    if actor == 'customer':
+        r = client.post(f'/api/bookings/{bid}/cancel', headers=auth(ctok))
+    else:
+        r = client.post(url, headers=auth(ptok), json={'status':'cancelled'})
+    assert r.status_code == (200 if customer_can_cancel else 409)
+    if not customer_can_cancel:
+        assert client.post(url, headers=auth(ptok), json={'status':'cancelled'}).status_code == 409
+        if provider_can_complete:
+            assert client.post(url, headers=auth(ptok), json={'status':'completed'}).status_code == 200
+    assert client.post(url, headers=auth(ptok), json={'status':'cancelled'}).status_code == 409

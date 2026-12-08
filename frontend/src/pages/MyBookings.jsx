@@ -10,11 +10,15 @@ export default function MyBookings() {
   const [error, setError] = useState("");
 
   const load = () => api.get("/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e)));
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 10000);
+    return () => clearInterval(timer);
+  }, []);
 
   const cancel = async (id) => {
     if (!confirm("Cancel this booking?")) return;
-    try { await api.post(`/bookings/${id}/cancel`); load(); } catch (e) { setError(errMsg(e)); }
+    try { await api.post(`/bookings/${id}/cancel`); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
   };
   const showQr = async (b) => {
     try {
@@ -41,10 +45,11 @@ export default function MyBookings() {
               <div className="text-sm text-slate-500">{b.start} · ₹{b.service.price}</div>
               <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]}`}>{b.status}</span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {b.status === "confirmed" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
               <button className="btn-ghost" onClick={() => pdf(b)}><FileText size={14} /> PDF</button>
-              {b.status === "confirmed" && <button className="btn-ghost text-red-600" onClick={() => cancel(b.id)}>Cancel</button>}
+              {b.status === "confirmed" && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}
+              {b.status === "confirmed" && !b.can_customer_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes 2 hours before the appointment.</p>}
             </div>
           </div>
         ))}

@@ -1,6 +1,7 @@
 import os
 from datetime import timedelta
 from flask import Flask, jsonify
+from sqlalchemy import inspect, text
 from .extensions import db, migrate, jwt, cors
 
 
@@ -69,4 +70,10 @@ def create_app(config=None):
 
     with app.app_context():
         db.create_all()
+        # Upgrade existing SQLite databases without deleting bookings.
+        if db.engine.dialect.name == "sqlite":
+            with db.engine.begin() as conn:
+                if "capacity" not in {c["name"] for c in inspect(conn).get_columns("service")}:
+                    conn.execute(text("ALTER TABLE service ADD COLUMN capacity INTEGER NOT NULL DEFAULT 1"))
+                    conn.execute(text("UPDATE service SET capacity = COALESCE((SELECT capacity FROM business WHERE business.id = service.business_id), 1)"))
     return app

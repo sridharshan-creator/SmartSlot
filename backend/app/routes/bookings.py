@@ -25,12 +25,12 @@ def create(u):
     ok = any(sl["start"] == d["start"] and sl["available"] for sl in generate_slots(s, start.date()))
     if not ok:
         return err("That slot is no longer available", 409)
-    # Customer can't hold two overlapping bookings
+    # Prevent overlapping bookings for the same customer and service
     end = start + timedelta(minutes=s.duration_min)
-    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.status == "confirmed",
+    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, Booking.status == "confirmed",
                                  Booking.start_dt < end, Booking.end_dt > start).first()
     if clash:
-        return err("You already have a booking at that time", 409)
+        return err("You already have a booking for this service at that time", 409)
     b = Booking(customer_id=u.id, business_id=s.business_id, service_id=s.id, start_dt=start, end_dt=end,
                 notes=(d.get("notes") or "")[:300] if isinstance(d.get("notes"), str) else "")
     db.session.add(b)
@@ -58,8 +58,8 @@ def cancel(u, bid):
         return err("Booking not found", 404)
     if b.status != "confirmed":
         return err(f"Booking is already {b.status}", 409)
-    if b.start_dt - datetime.now() < timedelta(hours=1):
-        return err("Bookings can only be cancelled up to 1 hour before the start time", 409)
+    if b.start_dt - datetime.now() < timedelta(hours=2):
+        return err("Bookings can only be cancelled at least 2 hours before the start time", 409)
     b.status = "cancelled"
     db.session.commit()
     return jsonify(b.to_dict())

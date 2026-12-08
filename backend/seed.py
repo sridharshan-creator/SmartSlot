@@ -20,7 +20,7 @@ def mk_biz(owner, name, cat, city, desc, services, capacity=1):
     db.session.add(b)
     db.session.flush()
     for n, dur, price in services:
-        db.session.add(Service(business_id=b.id, name=n, duration_min=dur, price=price, description=""))
+        db.session.add(Service(business_id=b.id, name=n, duration_min=dur, price=price, capacity=capacity, description=""))
     for wd in range(0, 6):  # Mon-Sat
         db.session.add(Availability(business_id=b.id, weekday=wd, start_time=time(9), end_time=time(13)))
         db.session.add(Availability(business_id=b.id, weekday=wd, start_time=time(14), end_time=time(18)))

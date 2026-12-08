@@ -55,13 +55,13 @@ def generate_slots(service, day, now=None):
     day_end = day_start + timedelta(days=1)
 
     existing = Booking.query.filter(
-        Booking.business_id == biz.id,
+        Booking.service_id == service.id,
         Booking.status == "confirmed",
         Booking.start_dt < day_end,
         Booking.end_dt > day_start
     ).all()
 
-    capacity = max(int(biz.capacity or 0), 0)
+    capacity = max(int(service.capacity or 0), 0)
     dur = timedelta(minutes=service.duration_min)
     out = []
 

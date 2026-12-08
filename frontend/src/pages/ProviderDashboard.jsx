@@ -8,9 +8,13 @@ function Bookings() {
   const [rows, setRows] = useState([]);
   const [error, setError] = useState("");
   const load = () => api.get("/provider/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e)));
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 10000);
+    return () => clearInterval(timer);
+  }, []);
   const mark = async (id, status) => {
-    try { await api.post(`/provider/bookings/${id}/status`, { status }); load(); } catch (e) { setError(errMsg(e)); }
+    try { await api.post(`/provider/bookings/${id}/status`, { status }); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
   };
   return (
     <div className="space-y-2">
@@ -22,9 +26,11 @@ function Bookings() {
             <div className="text-sm text-slate-500">{b.start} · {b.status}{b.notes && ` · "${b.notes}"`}</div>
           </div>
           {b.status === "confirmed" && (
-            <div className="flex gap-2">
-              <button className="btn-ghost" onClick={() => mark(b.id, "completed")}>Complete</button>
-              <button className="btn-ghost text-red-600" onClick={() => mark(b.id, "cancelled")}>Cancel</button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button className="btn-ghost disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_complete} onClick={() => mark(b.id, "completed")}>Complete</button>
+              <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_cancel} onClick={() => mark(b.id, "cancelled")}>Cancel</button>
+              {!b.can_provider_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes 2 hours before the appointment.</p>}
+              {!b.can_provider_complete && <p className="w-full text-xs text-slate-500">Completion is available from the appointment start time.</p>}
             </div>
           )}
         </div>
@@ -35,7 +41,7 @@ function Bookings() {
 }
 
 function Services() {
-  const empty = { name: "", description: "", duration_min: 30, price: 0 };
+  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1 };
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(empty);
   const [editId, setEditId] = useState(null);
@@ -63,6 +69,9 @@ function Services() {
           <input className="input" type="number" min={5} max={480} title="Duration (min)" value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })} />
           <input className="input" type="number" min={0} title="Price" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} />
         </div>
+        <label className="block text-sm">Seats available per slot
+          <input className="input mt-1" type="number" min={1} max={50} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} />
+        </label>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex gap-2">
           <button className="btn">{editId ? "Update" : "Add"}</button>
@@ -72,7 +81,7 @@ function Services() {
       <div className="space-y-2">
         {rows.map((s) => (
           <div key={s.id} className="card flex items-center justify-between">
-            <div><b>{s.name}</b><div className="text-sm text-slate-500">{s.duration_min} min · ₹{s.price}</div></div>
+            <div><b>{s.name}</b><div className="text-sm text-slate-500">{s.duration_min} min · ₹{s.price} · {s.capacity} seats/slot</div></div>
             <div className="flex gap-2">
               <button className="btn-ghost" onClick={() => { setEditId(s.id); setF(s); }}>Edit</button>
               <button className="btn-ghost text-red-600" onClick={() => del(s.id)}>Remove</button>
@@ -275,17 +284,7 @@ function Profile() {
         Your coordinates help customers discover your business within 25 km.
       </p>
 
-      <label className="block text-sm">
-        Parallel bookings per slot (staff/chairs)
-        <input
-          className="input mt-1"
-          type="number"
-          min={1}
-          max={50}
-          value={b.capacity}
-          onChange={set("capacity")}
-        />
-      </label>
+      <p className="text-xs text-slate-500">Set seat capacity separately for each service in the Services tab.</p>
 
       <button className="btn w-full">
         Save Profile

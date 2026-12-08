@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify
 from ..extensions import db
 from ..models import Service, Availability, Booking
@@ -76,6 +77,14 @@ def _service_fields(d, s):
         return "duration_min and price must be numbers"
     if not 5 <= dur <= 480 or price < 0:
         return "Duration must be 5-480 minutes and price cannot be negative"
+    raw_capacity = d.get("capacity", s.capacity if s.capacity is not None else 1)
+    try:
+        cap = int(str(raw_capacity))
+    except (TypeError, ValueError):
+        return "Capacity must be a whole number"
+    if not 1 <= cap <= 50:
+        return "Capacity must be between 1 and 50"
+    s.capacity = cap
     s.name, s.duration_min, s.price = name, dur, price
     s.description = clean(d.get("description"), 500)
     return None
@@ -175,6 +184,10 @@ def set_status(u, bid):
         return err("status must be completed or cancelled")
     if b.status != "confirmed":
         return err(f"Booking is already {b.status}", 409)
+    if status == "completed" and datetime.now() < b.start_dt:
+        return err("Appointments cannot be marked completed before their start time", 409)
+    if status == "cancelled" and b.start_dt - datetime.now() < timedelta(hours=2):
+        return err("Bookings can only be cancelled at least 2 hours before the start time", 409)
     b.status = status
     db.session.commit()
     return jsonify(b.to_dict())
