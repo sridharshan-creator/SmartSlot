@@ -41,6 +41,55 @@ SERVICES = {
 }
 CUSTOMERS = ['Arun', 'Kavya', 'Vijay', 'Meena', 'Karthik', 'Divya', 'Naveen', 'Priya', 'Sanjay', 'Anu']
 
+# Additional fictional services for the flexible booking demonstrations.
+# Each tuple: name, booking type, price, capacity, duration (minutes),
+# min hours, max hours, turnaround days, lead minutes, approval minutes.
+FLEXIBLE = {
+    'focusphoto': [
+        ('Passport Photo', 'fixed', 150, 1, 15, 1, 8, 3, 30, 0),
+        ('Pre-wedding Shoot', 'hourly', 1500, 2, 60, 1, 4, 3, 1440, 30),
+        ('Outdoor Photography', 'hourly', 2000, 2, 60, 1, 4, 3, 1440, 30),
+        ('Studio Rental', 'hourly', 800, 1, 60, 1, 4, 3, 120, 0),
+        ('Corporate Headshot Shoot', 'hourly', 1200, 1, 60, 1, 4, 3, 120, 0),
+        ('Wedding Photography', 'event', 25000, 1, 60, 1, 48, 3, 10080, 1440),
+        ('Wedding Videography', 'event', 35000, 1, 60, 1, 72, 3, 10080, 1440),
+        ('Birthday Event Coverage', 'event', 8000, 1, 60, 1, 12, 3, 1440, 120),
+        ('Engagement Photography', 'event', 12000, 1, 60, 1, 12, 3, 1440, 120),
+        ('Photo Editing', 'request', 500, 4, 30, 1, 8, 3, 0, 1440),
+        ('Wedding Video Editing', 'request', 5000, 3, 30, 1, 8, 7, 0, 1440),
+        ('Wedding Album Design', 'request', 2500, 3, 30, 1, 8, 5, 0, 1440),
+        ('Photo Restoration', 'request', 750, 4, 30, 1, 8, 3, 0, 1440),
+    ],
+    'urbanstyle': [('Premium Hair Spa', 'fixed', 900, 2, 60, 1, 8, 3, 120, 30)],
+    'classiccuts': [('Hair Colour Consultation', 'fixed', 350, 2, 30, 1, 8, 3, 120, 30)],
+    'oceanstyle': [('Bridal Makeup Consultation', 'fixed', 600, 1, 60, 1, 8, 3, 120, 30)],
+    'brightfuture': [('Private Maths Tuition', 'hourly', 450, 2, 60, 1, 3, 3, 60, 0)],
+    'excel': [('Private Coding Tuition', 'hourly', 600, 2, 60, 1, 3, 3, 60, 0)],
+    'chennaitutor': [('Private Science Tuition', 'hourly', 500, 2, 60, 1, 3, 3, 60, 0)],
+    'techcare': [('Laptop Repair Request', 'request', 500, 4, 30, 1, 8, 3, 0, 1440)],
+    'smartfix': [('Mobile Repair Request', 'request', 350, 4, 30, 1, 8, 2, 0, 1440)],
+    'deltatech': [('Data Recovery Assessment', 'request', 800, 2, 30, 1, 8, 5, 0, 1440)],
+    'autocare': [('Vehicle Repair Request', 'request', 1000, 3, 30, 1, 8, 3, 0, 1440)],
+}
+
+def seed_flexible():
+    added = 0
+    for slug, services in FLEXIBLE.items():
+        owner = User.query.filter_by(email=f'{slug}@demo.smartslot.test', role='provider').first()
+        if not owner or not owner.business:
+            continue
+        business = owner.business
+        for name, kind, price, capacity, duration, lo, hi, days, lead, approval in services:
+            # Never overwrite an existing or intentionally deactivated service.
+            if Service.query.filter_by(business_id=business.id, name=name).first():
+                continue
+            db.session.add(Service(business_id=business.id, name=name, booking_type=kind,
+                price=price, capacity=capacity, duration_min=duration, min_hours=lo,
+                max_hours=hi, turnaround_days=days, lead_minutes=lead,
+                approval_minutes=approval, description='Fictional flexible-booking demo service'))
+            added += 1
+    return added
+
 def new_user(name, email, role, password):
     if User.query.filter_by(email=email).first():
         return None
@@ -57,7 +106,7 @@ def seed():
         if owner is None:
             continue
         business = Business(owner_id=owner.id, name=name, category=category, city=city,
-                            latitude=lat, longitude=lon, description=f'Fictional demo {category.lower()} in {city}.', capacity=1)
+                            latitude=lat, longitude=lon, description=f'Fictional demo {category.lower()} in {city}.', capacity=2 if profile == 'photo' else 1)
         db.session.add(business)
         db.session.flush()
         for service, duration, price, capacity in SERVICES[profile]:
@@ -72,7 +121,9 @@ def seed():
     for name in CUSTOMERS:
         if new_user(f'{name} Demo', f'{name.lower()}@demo.smartslot.test', 'customer', CUSTOMER_PASSWORD):
             customers_added += 1
+    flexible_added = seed_flexible()
     db.session.commit()
+    print(f'[SETUP] Added {flexible_added} flexible demo services.')
     print(f'[SETUP] Added {providers_added} providers and {customers_added} customers. Existing accounts unchanged.')
 
 if __name__ == '__main__':
