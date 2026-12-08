@@ -84,7 +84,7 @@ def create_app(config=None):
                 if "capacity" not in {c["name"] for c in inspect(conn).get_columns("service")}:
                     conn.execute(text("ALTER TABLE service ADD COLUMN capacity INTEGER NOT NULL DEFAULT 1"))
                     conn.execute(text("UPDATE service SET capacity = COALESCE((SELECT capacity FROM business WHERE business.id = service.business_id), 1)"))
-                additions = {"service": {"booking_type": "VARCHAR(20) NOT NULL DEFAULT 'fixed'", "min_hours": "INTEGER NOT NULL DEFAULT 1", "max_hours": "INTEGER NOT NULL DEFAULT 8", "turnaround_days": "INTEGER NOT NULL DEFAULT 3", "lead_minutes": "INTEGER NOT NULL DEFAULT 0", "approval_minutes": "INTEGER NOT NULL DEFAULT 0"},
+                additions = {"user": {"phone": "VARCHAR(30) NOT NULL DEFAULT ''", "city": "VARCHAR(80) NOT NULL DEFAULT ''", "address": "VARCHAR(300) NOT NULL DEFAULT ''", "preferred_latitude": "FLOAT", "preferred_longitude": "FLOAT"}, "service": {"booking_type": "VARCHAR(20) NOT NULL DEFAULT 'fixed'", "min_hours": "INTEGER NOT NULL DEFAULT 1", "max_hours": "INTEGER NOT NULL DEFAULT 8", "turnaround_days": "INTEGER NOT NULL DEFAULT 3", "lead_minutes": "INTEGER NOT NULL DEFAULT 0", "approval_minutes": "INTEGER NOT NULL DEFAULT 0"},
                     "booking": {"booking_type": "VARCHAR(20) NOT NULL DEFAULT 'fixed'", "total_price": "FLOAT", "proposed_start": "DATETIME", "proposed_until": "DATETIME", "response_deadline": "DATETIME", "checked_in_at": "DATETIME", "status_reason": "VARCHAR(300) DEFAULT ''", "cancelled_by": "VARCHAR(20) DEFAULT ''"}}
                 for table, columns in additions.items():
                     present = {c["name"] for c in inspect(conn).get_columns(table)}

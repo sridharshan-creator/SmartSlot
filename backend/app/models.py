@@ -7,6 +7,11 @@ ROLES = ("customer", "provider", "admin")
 
 
 class User(db.Model):
+    phone = db.Column(db.String(30), nullable=False, default="")
+    city = db.Column(db.String(80), nullable=False, default="")
+    address = db.Column(db.String(300), nullable=False, default="")
+    preferred_latitude = db.Column(db.Float)
+    preferred_longitude = db.Column(db.Float)
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)

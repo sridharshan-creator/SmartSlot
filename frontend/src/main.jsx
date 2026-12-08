@@ -9,6 +9,7 @@ import BusinessPage from "./pages/BusinessPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import MyBookings from "./pages/MyBookings";
+import MyProfile from "./pages/MyProfile";
 import ProviderDashboard from "./pages/ProviderDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 
@@ -31,6 +32,7 @@ function App() {
             <Route path="/business/:id" element={<BusinessPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/profile" element={<Protected><MyProfile /></Protected>} />
             <Route path="/my-bookings" element={<Protected role="customer"><MyBookings /></Protected>} />
             <Route path="/provider" element={<Protected role="provider"><ProviderDashboard /></Protected>} />
             <Route path="/admin" element={<Protected role="admin"><AdminDashboard /></Protected>} />

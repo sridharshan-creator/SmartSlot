@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, MapPin } from "lucide-react";
 import api, { errMsg } from "../api";
+import { useAuth } from "../AuthContext";
 import { RatingSummary } from "../components/Reviews";
 
 export default function Home() {
+  const {user}=useAuth();
   const [list, setList] = useState([]);
   const [cats, setCats] = useState([]);
   const [q, setQ] = useState("");
@@ -132,6 +134,7 @@ export default function Home() {
           </button>
         </div>
 
+        {user?.role==="customer" && user.preferred_latitude!=null && user.preferred_longitude!=null && <button className="btn-ghost" onClick={()=>setLocation({latitude:user.preferred_latitude,longitude:user.preferred_longitude})}>Use saved location</button>}
         {location && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-800">
             <span>
