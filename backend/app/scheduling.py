@@ -8,7 +8,7 @@ def notify(uid, message):
 
 def expire_requests(now=None):
     now = now or datetime.now()
-    rows = Booking.query.filter(Booking.status == "pending", Booking.response_deadline <= now).all()
+    rows = Booking.query.filter(Booking.status.in_(["pending", "quoted"]), Booking.response_deadline <= now).all()
     for b in rows:
         b.status, b.status_reason = "expired", "Provider response deadline passed"
         notify(b.customer_id, f"Appointment #{b.id} expired: {b.service.name}")
@@ -25,6 +25,43 @@ def blocked(service, start, end):
         Closure.start_dt < end, or_(Closure.end_dt == None, Closure.end_dt > start)).first() is not None
 
 def deadline(service, start, now):
-    if not service.approval_minutes:
+    minutes = service.approval_minutes or (1440 if service.booking_type in ("event","request") else 0)
+    if not minutes:
         return None
-    return min(now + timedelta(minutes=service.approval_minutes), start - timedelta(hours=2))
+    limit = now + timedelta(minutes=minutes)
+    return limit if service.booking_type == "request" else min(limit, start - timedelta(hours=2))
+
+def available_seats(service, start, end, exclude=None):
+    now = datetime.now()
+    q = Booking.query.filter(Booking.business_id == service.business_id,
+        or_(Booking.status == "confirmed", Booking.status.in_(["pending","quoted"]) & (Booking.response_deadline > now)))
+    if exclude is not None:
+        q = q.filter(Booking.id != exclude)
+    if blocked(service, start, end):
+        return 0
+    if service.booking_type == "request":
+        return max(0, service.capacity - q.filter(Booking.service_id == service.id).count())
+    rows = q.filter(Booking.booking_type != "request", Booking.start_dt < end, Booking.end_dt > start).all()
+    points = {start} | {b.start_dt for b in rows if start < b.start_dt < end}
+    result = service.capacity
+    for point in points:
+        active = [b for b in rows if b.start_dt <= point < b.end_dt]
+        result = min(result, service.capacity - sum(b.service_id == service.id for b in active))
+        if service.business.category == "Photography":
+            result = min(result, service.business.capacity - len(active))
+    return max(0, result)
+
+def validate_period(service, start, end, exclude=None):
+    from .models import Availability
+    now = datetime.now()
+    if start <= now or start < now + timedelta(minutes=lead(service)):
+        return False
+    if deadline(service, start, now) and deadline(service, start, now) <= now:
+        return False
+    if service.booking_type in ("fixed","hourly"):
+        rules = Availability.query.filter_by(business_id=service.business_id, weekday=start.weekday()).all()
+        if not any(datetime.combine(start.date(),r.start_time) <= start and end <= datetime.combine(start.date(),r.end_time)
+                   and (start-datetime.combine(start.date(),r.start_time)).total_seconds() % (1800 if service.booking_type=="hourly" else service.duration_min*60)==0 for r in rules):
+            return False
+    return available_seats(service,start,end,exclude)>0
+

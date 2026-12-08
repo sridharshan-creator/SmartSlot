@@ -98,6 +98,21 @@ def _service_fields(d, s):
         if not 0 <= value <= 10080:
             return field + " must be between 0 and 10080"
         setattr(s, field, value)
+    kind = d.get("booking_type", s.booking_type or "fixed")
+    if kind not in ("fixed","hourly","event","request"):
+        return "Invalid booking type"
+    if s.id and s.booking_type != kind and Booking.query.filter_by(service_id=s.id).first():
+        return "Create a new service to change the booking type of a service with bookings"
+    try:
+        lo, hi, days = [int(str(d.get(k,getattr(s,k) or default))) for k,default in (("min_hours",1),("max_hours",8),("turnaround_days",3))]
+    except (TypeError,ValueError):
+        return "Invalid hours or turnaround"
+    if not 1<=lo<=hi<=72 or not 1<=days<=60:
+        return "Hours must be 1-72 and turnaround 1-60 days"
+    import math
+    if not math.isfinite(price):
+        return "Invalid price"
+    s.booking_type,s.min_hours,s.max_hours,s.turnaround_days=kind,lo,hi,days
     s.capacity = cap
     s.name, s.duration_min, s.price = name, dur, price
     s.description = clean(d.get("description"), 500)
@@ -196,22 +211,24 @@ def set_status(u, bid):
     status = (request.get_json(silent=True) or {}).get("status")
     now = datetime.now()
     if b.status == "pending" and status in ("confirmed", "rejected"):
+        if b.booking_type in ("event","request") and status == "confirmed":
+            return err("Send a quotation first",409)
         if not b.response_deadline or now >= b.response_deadline:
             return err("Request expired", 409)
     elif b.status == "confirmed":
         if status == "check_in":
-            if b.checked_in_at or not b.start_dt <= now < b.end_dt:
+            if b.booking_type == "request" or b.checked_in_at or not b.start_dt <= now < b.end_dt:
                 return err("Check-in is only available during the appointment", 409)
             b.checked_in_at = now
             db.session.commit()
             return jsonify(b.to_dict())
         if status == "no_show":
-            if b.checked_in_at or now < b.start_dt + (b.end_dt-b.start_dt)/2:
+            if b.booking_type == "request" or b.checked_in_at or now < b.start_dt + (b.end_dt-b.start_dt)/2:
                 return err("No-show requires no check-in and half the duration elapsed", 409)
             b.cancelled_by = "customer"
             b.status_reason = "Customer did not arrive (provider reported)"
         elif status == "completed":
-            if not b.checked_in_at or now < b.start_dt:
+            if b.booking_type != "request" and (not b.checked_in_at or now < b.start_dt):
                 return err("Check in the customer first", 409)
         elif status == "cancelled":
             if b.start_dt - now < timedelta(hours=2):

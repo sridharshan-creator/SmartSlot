@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { QrCode, FileText } from "lucide-react";
 import api, { errMsg } from "../api";
 import { ReviewEditor } from "../components/Reviews";
+import { QuoteDecision, Reschedule } from "../components/Flexible";
 import { Notifications } from "../components/Scheduling";
 
 const badge = { confirmed: "bg-green-100 text-green-700", cancelled: "bg-slate-200 text-slate-600", completed: "bg-blue-100 text-blue-700" };
@@ -45,17 +46,19 @@ export default function MyBookings() {
           <div key={b.id} className="card flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
-              <div className="text-sm text-slate-500">{b.start} · ₹{b.service.price}</div>
+              <div className="text-sm text-slate-500">{b.start} · ₹{b.total_price ?? b.service.price}</div>
               {b.status_reason && <p className="text-sm">{b.status_reason}</p>}
               {b.status === "pending" && <p className="text-sm">Awaiting approval until {b.response_deadline?.replace("T"," ").slice(0,16)}</p>}
               <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]}`}>{b.status}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {b.status === "confirmed" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
+              {b.status === "confirmed" && b.booking_type!=="request" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
               {["confirmed","completed"].includes(b.status) && <button className="btn-ghost" onClick={() => pdf(b)}><FileText size={14} /> PDF</button>}
-              {["confirmed","pending"].includes(b.status) && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}
+              {["confirmed","pending","quoted"].includes(b.status) && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}
               {b.status === "confirmed" && !b.can_customer_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes 2 hours before the appointment.</p>}
             </div>
+            {b.status === "quoted" && <QuoteDecision booking={b} onChange={load}/>}
+            {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} onChange={load}/>}
             {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}
           </div>
         ))}
@@ -64,6 +67,7 @@ export default function MyBookings() {
       {qr && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/50" onClick={() => setQr(null)}>
           <div className="card text-center" onClick={(e) => e.stopPropagation()}>
+            <p className="text-xs break-all">Check-in code: SMARTSLOT:{qr.b.code}</p>
             <img src={qr.url} alt="QR pass" className="mx-auto w-56" />
             <p className="mt-2 text-sm">{qr.b.service.name} · {qr.b.start}</p>
             <button className="btn mt-3" onClick={() => setQr(null)}>Close</button>

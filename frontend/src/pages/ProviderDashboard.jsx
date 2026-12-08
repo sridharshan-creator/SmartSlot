@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
 import { ReviewPanel } from "../components/Reviews";
+import { CalendarView, QuoteForm, Reschedule, CodeCheckin } from "../components/Flexible";
 import { Closures, Notifications } from "../components/Scheduling";
 import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures"];
+const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures", "Calendar"];
 
 function Bookings() {
   const [rows, setRows] = useState([]);
@@ -21,6 +22,7 @@ function Bookings() {
   };
   return (
     <div className="space-y-2">
+      <CodeCheckin onChange={load}/>
       {error && <p className="text-red-600">{error}</p>}
       {rows.map((b) => (
         <div key={b.id} className="card flex flex-wrap items-center justify-between gap-2">
@@ -28,7 +30,9 @@ function Bookings() {
             <b>{b.service.name}</b> — {b.customer.name} ({b.customer.email})
             <div className="text-sm text-slate-500">{b.start} · {b.status}{b.notes && ` · "${b.notes}"`}</div>
           </div>
-          {b.status === "pending" && <div className="flex gap-2"><button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button><button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
+          {b.status === "pending" && ["event","request"].includes(b.booking_type) && <QuoteForm booking={b} onChange={load}/>}
+          {b.status === "pending" && <div className="flex gap-2">{!["event","request"].includes(b.booking_type)&&<button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button>}<button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
+          {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} provider onChange={load}/>}
           {b.status === "confirmed" && (
             <div className="flex flex-wrap items-center gap-2">
               <button className="btn-ghost" disabled={!b.can_check_in} onClick={() => mark(b.id,"check_in")}>Check in</button>
@@ -47,7 +51,7 @@ function Bookings() {
 }
 
 function Services() {
-  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0 };
+  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0, booking_type:"fixed", min_hours:1,max_hours:8,turnaround_days:3 };
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(empty);
   const [editId, setEditId] = useState(null);
@@ -71,11 +75,14 @@ function Services() {
         <h3 className="font-semibold">{editId ? "Edit service" : "Add service"}</h3>
         <input className="input" placeholder="Name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         <input className="input" placeholder="Description" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+        <label className="block text-sm">Booking type<select className="input" value={f.booking_type||"fixed"} onChange={e=>setF({...f,booking_type:e.target.value})}>{["fixed","hourly","event","request"].map(k=><option key={k}>{k}</option>)}</select></label>
+        {["hourly","event"].includes(f.booking_type)&&<div className="grid grid-cols-2 gap-2">{["min_hours","max_hours"].map(k=><label key={k}>{k.replace("_"," ")}<input className="input" type="number" min="1" max="72" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label>)}</div>}
+        {f.booking_type==="request"&&<label>Turnaround days<input className="input" type="number" min="1" max="60" value={f.turnaround_days} onChange={e=>setF({...f,turnaround_days:e.target.value})}/></label>}
         <div className="flex gap-2">
           <input className="input" type="number" min={5} max={480} title="Duration (min)" value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })} />
-          <input className="input" type="number" min={0} title="Price" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} />
+          <input className="input" type="number" min={0} title="Price (per hour for hourly services)" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} />
         </div>
-        <label className="block text-sm">Seats available per slot
+        <label className="block text-sm">{f.booking_type==="request"?"Maximum active projects":"Seats / teams available"}
           <input className="input mt-1" type="number" min={1} max={50} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} />
         </label>
         <label className="block text-sm">Advance booking (minutes; salon minimum 120)<input className="input" type="number" min="0" max="10080" value={f.lead_minutes ?? 0} onChange={e=>setF({...f,lead_minutes:e.target.value})}/></label>
@@ -288,6 +295,7 @@ function Profile() {
         Your coordinates help customers discover your business within 25 km.
       </p>
 
+      {b.category==="Photography"&&<label className="block">Shared photography teams<input className="input" type="number" min="1" max="50" value={b.capacity} onChange={set("capacity")}/></label>}
       <p className="text-xs text-slate-500">Set seat capacity separately for each service in the Services tab.</p>
 
       <button className="btn w-full">
@@ -305,7 +313,7 @@ function Profile() {
 function ProviderReviews() { return <ReviewPanel endpoint="/provider/reviews" />; }
 export default function ProviderDashboard() {
   const [tab, setTab] = useState("Bookings");
-  const View = { Bookings, Services, Hours, Profile, Reviews: ProviderReviews, Closures }[tab];
+  const View = { Bookings, Services, Hours, Profile, Reviews: ProviderReviews, Closures, Calendar: CalendarView }[tab];
   return (
     <div>
       <h1 className="mb-3 text-2xl font-bold">Provider dashboard</h1>

@@ -126,4 +126,4 @@ def slots(sid):
     today = date.today()
     if day < today or day > today + timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
         return jsonify([])
-    return jsonify(generate_slots(s, day))
+    return jsonify(generate_slots(s, day, hours=request.args.get("hours", type=int)))

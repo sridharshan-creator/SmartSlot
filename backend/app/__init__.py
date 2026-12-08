@@ -32,7 +32,8 @@ def create_app(config=None):
     from .routes.admin import bp as admin_bp
     from .routes.reviews import bp as reviews_bp
     from .routes.scheduling import bp as scheduling_bp
-    for b in (auth_bp, catalog_bp, provider_bp, bookings_bp, admin_bp, reviews_bp, scheduling_bp):
+    from .routes.flexible import bp as flexible_bp
+    for b in (auth_bp, catalog_bp, provider_bp, bookings_bp, admin_bp, reviews_bp, scheduling_bp, flexible_bp):
         app.register_blueprint(b)
 
     @app.get("/api/health")
@@ -83,8 +84,8 @@ def create_app(config=None):
                 if "capacity" not in {c["name"] for c in inspect(conn).get_columns("service")}:
                     conn.execute(text("ALTER TABLE service ADD COLUMN capacity INTEGER NOT NULL DEFAULT 1"))
                     conn.execute(text("UPDATE service SET capacity = COALESCE((SELECT capacity FROM business WHERE business.id = service.business_id), 1)"))
-                additions = {"service": {"lead_minutes": "INTEGER NOT NULL DEFAULT 0", "approval_minutes": "INTEGER NOT NULL DEFAULT 0"},
-                    "booking": {"response_deadline": "DATETIME", "checked_in_at": "DATETIME", "status_reason": "VARCHAR(300) DEFAULT ''", "cancelled_by": "VARCHAR(20) DEFAULT ''"}}
+                additions = {"service": {"booking_type": "VARCHAR(20) NOT NULL DEFAULT 'fixed'", "min_hours": "INTEGER NOT NULL DEFAULT 1", "max_hours": "INTEGER NOT NULL DEFAULT 8", "turnaround_days": "INTEGER NOT NULL DEFAULT 3", "lead_minutes": "INTEGER NOT NULL DEFAULT 0", "approval_minutes": "INTEGER NOT NULL DEFAULT 0"},
+                    "booking": {"booking_type": "VARCHAR(20) NOT NULL DEFAULT 'fixed'", "total_price": "FLOAT", "proposed_start": "DATETIME", "proposed_until": "DATETIME", "response_deadline": "DATETIME", "checked_in_at": "DATETIME", "status_reason": "VARCHAR(300) DEFAULT ''", "cancelled_by": "VARCHAR(20) DEFAULT ''"}}
                 for table, columns in additions.items():
                     present = {c["name"] for c in inspect(conn).get_columns(table)}
                     for name, ddl in columns.items():

@@ -15,6 +15,9 @@ export default function BusinessPage() {
   const [date, setDate] = useState(today());
   const [slots, setSlots] = useState([]);
   const [slot, setSlot] = useState("");
+  const [hours,setHours]=useState(1);
+  const [eventStart,setEventStart]=useState("");
+  const [eventEnd,setEventEnd]=useState("");
   const [notes, setNotes] = useState("");
   const [msg, setMsg] = useState({ type: "", text: "" });
   const selectedSlot = slots.find((s) => s.start === slot);
@@ -22,16 +25,16 @@ export default function BusinessPage() {
   useEffect(() => { api.get(`/businesses/${id}`).then((r) => setBiz(r.data)).catch((e) => setMsg({ type: "err", text: errMsg(e) })); }, [id]);
 
   const loadSlots = () => {
-    if (!svc) return;
-    api.get(`/services/${svc.id}/slots`, { params: { date } }).then((r) => setSlots(r.data)).catch((e) => setMsg({ type: "err", text: errMsg(e) }));
+    if (!svc || ["event","request"].includes(svc.booking_type)) return;
+    api.get(`/services/${svc.id}/slots`, { params: { date, hours } }).then((r) => setSlots(r.data)).catch((e) => setMsg({ type: "err", text: errMsg(e) }));
   };
-  useEffect(() => { setSlot(""); loadSlots(); }, [svc, date]); // eslint-disable-line
+  useEffect(() => { setSlot(""); loadSlots(); }, [svc, date, hours]); // eslint-disable-line
 
   const book = async () => {
     if (!user) return nav("/login");
     if (user.role !== "customer") return setMsg({ type: "err", text: "Only customer accounts can book." });
     try {
-      const {data} = await api.post("/bookings", { service_id: svc.id, start: slot, notes });
+      const {data} = await api.post("/bookings", { service_id: svc.id, start: svc.booking_type==="event"?eventStart.replace("T"," "):slot, end:eventEnd.replace("T"," "), hours, notes });
       setMsg({ type: "ok", text: data.status === "pending" ? "Request sent. Check My bookings for approval." : "Booked! Find your QR pass under My bookings." });
       setSlot(""); loadSlots();
     } catch (e) { setMsg({ type: "err", text: errMsg(e) }); loadSlots(); }
@@ -49,17 +52,19 @@ export default function BusinessPage() {
       <h2 className="mb-2 font-semibold">1. Choose a service</h2>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
         {biz.services.map((s) => (
-          <button key={s.id} onClick={() => setSvc(s)}
+          <button key={s.id} onClick={() => {setSvc(s);setHours(s.min_hours||1);setSlot("");setSlots([]);setMsg({type:"",text:""});}}
             className={`card text-left ${svc?.id === s.id ? "border-indigo-600 ring-1 ring-indigo-600" : ""}`}>
             <div className="font-medium">{s.name}</div>
-            <div className="text-sm text-slate-500">{s.duration_min} min · ₹{s.price}</div>
+            <div className="text-sm text-slate-500">{s.booking_type==="hourly"?"Hourly":s.booking_type==="event"?"Event package":s.booking_type==="request"?"Custom quote":s.duration_min+" min"} · ₹{s.price}{s.booking_type==="hourly"?"/hr":""}</div>
           </button>
         ))}
       </div>
 
-      {svc && (
+      {svc && ["event","request"].includes(svc.booking_type) && <div className="card space-y-3"><h2 className="font-semibold">{svc.booking_type==="event"?"Event request":"Project request"}</h2>{svc.booking_type==="event"&&<><label className="block">Start<input className="input" type="datetime-local" value={eventStart} onChange={e=>setEventStart(e.target.value)}/></label><label className="block">End<input className="input" type="datetime-local" value={eventEnd} onChange={e=>setEventEnd(e.target.value)}/></label></>}<textarea className="input" maxLength={300} placeholder="Venue / requirements" value={notes} onChange={e=>setNotes(e.target.value)}/><p>Starting price ₹{svc.price}. Provider will send a quotation for approval.</p><button className="btn" onClick={book}>Send request</button>{msg.text&&<p>{msg.text}</p>}</div>}
+      {svc && !["event","request"].includes(svc.booking_type) && (
         <>
           <h2 className="mb-2 font-semibold">2. Pick a date and time</h2>
+          {svc.booking_type==="hourly"&&<label className="block mb-2">Hours<input className="input" type="number" min={svc.min_hours} max={svc.max_hours} value={hours} onChange={e=>setHours(Number(e.target.value))}/></label>}
           <input type="date" className="input mb-3 max-w-xs" min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
           
 <div className="mb-4 flex flex-wrap gap-2">
@@ -96,7 +101,7 @@ export default function BusinessPage() {
     </h3>
 
     <p className="mb-2 text-sm">
-      Service: <b>{svc.name}</b>
+      Service: <b>{svc.name}</b> · ₹{svc.price*(svc.booking_type==="hourly"?hours:1)}
     </p>
 
     <p className="mb-2 text-sm">

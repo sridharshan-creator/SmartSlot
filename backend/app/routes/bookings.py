@@ -4,7 +4,7 @@ from flask import Blueprint, request, jsonify, send_file, current_app
 from ..extensions import db
 from ..models import Booking, Service
 from ..utils import err, roles_required, generate_slots
-from ..scheduling import deadline, notify
+from ..scheduling import deadline, notify, validate_period, available_seats
 
 bp = Blueprint("bookings", __name__, url_prefix="/api/bookings")
 
@@ -16,25 +16,45 @@ def create(u):
     s = Service.query.get(d.get("service_id")) if isinstance(d.get("service_id"), int) else None
     if not s or not s.active or not s.business.is_active:
         return err("Service not found", 404)
+    now = datetime.now()
+    kind = s.booking_type
     try:
-        start = datetime.strptime(d.get("start", ""), "%Y-%m-%d %H:%M")
-    except ValueError:
-        return err("start must be 'YYYY-MM-DD HH:MM'")
-    if start.date() > date.today() + timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
+        start = now if kind == "request" else datetime.strptime(d.get("start",""), "%Y-%m-%d %H:%M")
+        if kind == "hourly":
+            hours = d.get("hours")
+            if type(hours) is not int or not s.min_hours <= hours <= s.max_hours:
+                return err("Invalid booking hours")
+            end, price = start + timedelta(hours=hours), s.price*hours
+        elif kind == "event":
+            end = datetime.strptime(d.get("end",""), "%Y-%m-%d %H:%M")
+            if not start < end <= start+timedelta(hours=s.max_hours):
+                return err("Invalid event duration")
+            price = s.price
+        elif kind == "request":
+            end, price = now+timedelta(days=s.turnaround_days), s.price
+            if not isinstance(d.get("notes"),str) or not d["notes"].strip():
+                return err("Describe the project requirements")
+        else:
+            end, price = start+timedelta(minutes=s.duration_min), s.price
+    except (ValueError,TypeError):
+        return err("Invalid date or time")
+    if end.date() > date.today()+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
         return err("Too far in the future")
-    # Re-check against freshly generated slots (validates working hours, past times and capacity)
-    ok = any(sl["start"] == d["start"] and sl["available"] for sl in generate_slots(s, start.date()))
+    if kind == "request":
+        ok = available_seats(s,start,end)>0
+    else:
+        ok = validate_period(s,start,end)
     if not ok:
-        return err("That slot is no longer available", 409)
+        return err("That time or project capacity is not available",409)
     # Prevent overlapping bookings for the same customer and service
-    end = start + timedelta(minutes=s.duration_min)
-    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, Booking.status.in_(["confirmed", "pending"]),
+    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, Booking.status.in_(["confirmed", "pending", "quoted"]),
                                  Booking.start_dt < end, Booking.end_dt > start).first()
     if clash:
         return err("You already have a booking for this service at that time", 409)
     b = Booking(customer_id=u.id, business_id=s.business_id, service_id=s.id, start_dt=start, end_dt=end,
                 notes=(d.get("notes") or "")[:300] if isinstance(d.get("notes"), str) else "")
-    b.response_deadline = deadline(s, start, datetime.now())
+    b.booking_type, b.total_price = kind, round(price,2)
+    b.response_deadline = deadline(s, start, now)
     if b.response_deadline:
         b.status = "pending"
         notify(s.business.owner_id, f"New appointment request: {s.name} at {start}")
@@ -61,7 +81,7 @@ def cancel(u, bid):
     b = _own(u, bid)
     if not b:
         return err("Booking not found", 404)
-    if b.status not in ("confirmed", "pending"):
+    if b.status not in ("confirmed", "pending", "quoted"):
         return err(f"Booking is already {b.status}", 409)
     if b.status == "confirmed" and b.start_dt - datetime.now() < timedelta(hours=2):
         return err("Bookings can only be cancelled at least 2 hours before the start time", 409)
@@ -78,7 +98,7 @@ def qr(u, bid):
     b = _own(u, bid)
     if not b:
         return err("Booking not found", 404)
-    if b.status != "confirmed":
+    if b.status != "confirmed" or b.booking_type == "request":
         return err("QR pass requires confirmation", 409)
     import qrcode  # lazy import so the rest of the API works even if the package is missing
     img = qrcode.make(f"SMARTSLOT:{b.code}")
@@ -106,7 +126,7 @@ def receipt(u, bid):
     c.setFont("Helvetica", 12)
     lines = [f"Business: {b.business.name}", f"Service: {b.service.name}",
              f"When: {b.start_dt:%a %d %b %Y, %H:%M} - {b.end_dt:%H:%M}",
-             f"Price: {b.service.price:.2f}", f"Status: {b.status}", f"Booking code: {b.code}"]
+             f"Price: {(b.total_price if b.total_price is not None else b.service.price):.2f}", f"Status: {b.status}", f"Booking code: {b.code}"]
     y = h - 100
     for ln in lines:
         c.drawString(40, y, ln)

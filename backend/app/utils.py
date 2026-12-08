@@ -41,57 +41,27 @@ def parse_hhmm(s):
 
 
 
-def generate_slots(service, day, now=None):
-    """Return slot availability and seat counts for a service on a date."""
+def generate_slots(service, day, now=None, hours=None):
+    from .scheduling import lead, available_seats
     now = now or datetime.now()
-    from .scheduling import lead, blocked
-    biz = service.business
-
-    rules = Availability.query.filter_by(
-        business_id=biz.id,
-        weekday=day.weekday()
-    ).all()
-
-    day_start = datetime.combine(day, datetime.min.time())
-    day_end = day_start + timedelta(days=1)
-
-    existing = Booking.query.filter(
-        Booking.service_id == service.id,
-        Booking.status.in_(["confirmed", "pending"]),
-        Booking.start_dt < day_end,
-        Booking.end_dt > day_start
-    ).all()
-
-    capacity = max(int(service.capacity or 0), 0)
-    dur = timedelta(minutes=service.duration_min)
-    out = []
-
-    for r in sorted(rules, key=lambda r: r.start_time):
-        cur = datetime.combine(day, r.start_time)
-        end = datetime.combine(day, r.end_time)
-
-        while cur + dur <= end:
-            if cur > now and cur >= now + timedelta(minutes=lead(service)) and (not service.approval_minutes or cur > now + timedelta(hours=2)) and not blocked(service, cur, cur + dur):
-                taken = sum(
-                    1 for b in existing
-                    if b.start_dt < cur + dur and b.end_dt > cur
-                )
-
-                available_seats = max(capacity - taken, 0)
-
-                out.append({
-                    "start": cur.strftime("%Y-%m-%d %H:%M"),
-                    "time": cur.strftime("%H:%M"),
-                    "capacity": capacity,
-                    "booked_seats": taken,
-                    "available_seats": available_seats,
-                    "seats_to_book": 1,
-                    "available": available_seats >= 1
-                })
-
-            cur += dur
-
-    return out
+    if service.booking_type not in ("fixed","hourly"):
+        return []
+    if service.booking_type == "hourly":
+        if type(hours) is not int or not service.min_hours <= hours <= service.max_hours:
+            return []
+        dur, step = timedelta(hours=hours), timedelta(minutes=30)
+    else:
+        dur = step = timedelta(minutes=service.duration_min)
+    out = {}
+    for r in Availability.query.filter_by(business_id=service.business_id,weekday=day.weekday()).order_by(Availability.start_time).all():
+        cur, end = datetime.combine(day,r.start_time), datetime.combine(day,r.end_time)
+        while cur+dur <= end:
+            if cur>now and cur>=now+timedelta(minutes=lead(service)) and (not service.approval_minutes or cur>now+timedelta(hours=2)):
+                n=available_seats(service,cur,cur+dur)
+                key=cur.strftime("%Y-%m-%d %H:%M")
+                out[key]=dict(start=key,time=cur.strftime("%H:%M"),capacity=service.capacity,booked_seats=service.capacity-n,available_seats=n,seats_to_book=1,available=n>0)
+            cur+=step
+    return list(out.values())
 
 import math
 

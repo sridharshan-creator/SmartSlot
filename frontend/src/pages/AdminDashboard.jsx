@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import api, { errMsg } from "../api";
+import { SchedulingAnalytics } from "../components/Flexible";
 import { ReviewPanel } from "../components/Reviews";
 import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
@@ -58,6 +59,7 @@ export default function AdminDashboard() {
           </div>
         ))}
       </div>
+      <SchedulingAnalytics />
       <ReviewPanel endpoint="/admin/reviews" moderate />
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Businesses by category</h2>

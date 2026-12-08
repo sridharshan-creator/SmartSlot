@@ -55,6 +55,10 @@ class Business(db.Model):
 
 
 class Service(db.Model):
+    booking_type = db.Column(db.String(20), nullable=False, default="fixed")
+    min_hours = db.Column(db.Integer, nullable=False, default=1)
+    max_hours = db.Column(db.Integer, nullable=False, default=8)
+    turnaround_days = db.Column(db.Integer, nullable=False, default=3)
     lead_minutes = db.Column(db.Integer, nullable=False, default=0)
     approval_minutes = db.Column(db.Integer, nullable=False, default=0)
     id = db.Column(db.Integer, primary_key=True)
@@ -69,7 +73,7 @@ class Service(db.Model):
     def to_dict(self):
         return {"id": self.id, "business_id": self.business_id, "name": self.name,
                 "description": self.description, "duration_min": self.duration_min,
-                "price": self.price, "capacity": self.capacity, "active": self.active, "lead_minutes": self.lead_minutes, "approval_minutes": self.approval_minutes}
+                "price": self.price, "capacity": self.capacity, "active": self.active, "lead_minutes": self.lead_minutes, "approval_minutes": self.approval_minutes, "booking_type": self.booking_type, "min_hours": self.min_hours, "max_hours": self.max_hours, "turnaround_days": self.turnaround_days}
 
 
 class Availability(db.Model):
@@ -86,6 +90,10 @@ class Availability(db.Model):
 
 
 class Booking(db.Model):
+    booking_type = db.Column(db.String(20), nullable=False, default="fixed")
+    total_price = db.Column(db.Float)
+    proposed_start = db.Column(db.DateTime)
+    proposed_until = db.Column(db.DateTime)
     response_deadline = db.Column(db.DateTime)
     checked_in_at = db.Column(db.DateTime)
     status_reason = db.Column(db.String(300), default="")
@@ -107,15 +115,18 @@ class Booking(db.Model):
     def to_dict(self):
         now = datetime.now()
         return {"id": self.id, "code": self.code, "status": self.status, "notes": self.notes,
+                "booking_type": self.booking_type, "total_price": self.total_price if self.total_price is not None else self.service.price,
+                "proposed_start": self.proposed_start.isoformat() if self.proposed_start else None,
+                "proposed_until": self.proposed_until.isoformat() if self.proposed_until else None,
                 "response_deadline": self.response_deadline.isoformat() if self.response_deadline else None,
                 "checked_in_at": self.checked_in_at.isoformat() if self.checked_in_at else None,
                 "status_reason": self.status_reason, "cancelled_by": self.cancelled_by,
-                "can_check_in": self.status == "confirmed" and not self.checked_in_at and self.start_dt <= now < self.end_dt,
-                "can_no_show": self.status == "confirmed" and not self.checked_in_at and now >= self.start_dt + (self.end_dt-self.start_dt)/2,
+                "can_check_in": self.status == "confirmed" and self.booking_type != "request" and not self.checked_in_at and self.start_dt <= now < self.end_dt,
+                "can_no_show": self.status == "confirmed" and self.booking_type != "request" and not self.checked_in_at and now >= self.start_dt + (self.end_dt-self.start_dt)/2,
                 "review": self.review.to_dict() if self.review else None,
-                "can_customer_cancel": self.status == "pending" or (self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2)),
+                "can_customer_cancel": self.status in ("pending", "quoted") or (self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2)),
                 "can_provider_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(hours=2),
-                "can_provider_complete": self.status == "confirmed" and self.checked_in_at is not None and now >= self.start_dt,
+                "can_provider_complete": self.status == "confirmed" and (self.booking_type == "request" or (self.checked_in_at is not None and now >= self.start_dt)),
                 "start": self.start_dt.strftime("%Y-%m-%d %H:%M"), "end": self.end_dt.strftime("%Y-%m-%d %H:%M"),
                 "customer": {"id": self.customer.id, "name": self.customer.name, "email": self.customer.email},
                 "business": {"id": self.business.id, "name": self.business.name, "city": self.business.city},

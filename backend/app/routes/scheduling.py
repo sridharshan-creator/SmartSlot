@@ -34,7 +34,7 @@ def create_closure(u):
     sid = d.get("service_id")
     if sid is not None and not Service.query.filter_by(id=sid,business_id=u.business.id).first():
         return err("Service not found", 404)
-    q = Booking.query.filter(Booking.business_id == u.business.id, Booking.status.in_(["confirmed","pending"]), Booking.start_dt >= now, Booking.end_dt > start)
+    q = Booking.query.filter(Booking.business_id == u.business.id, Booking.status.in_(["confirmed","pending","quoted"]), Booking.start_dt >= now, Booking.end_dt > start)
     if end:
         q = q.filter(Booking.start_dt < end)
     if sid is not None:
