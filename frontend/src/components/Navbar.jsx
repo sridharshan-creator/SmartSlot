@@ -1,33 +1,28 @@
-import { Link, useNavigate } from "react-router-dom";
-import { CalendarCheck, UserRound } from "lucide-react";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { CalendarCheck, UserRound, House, LayoutDashboard, LogOut, LogIn, UserPlus, CalendarDays } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { useAuth } from "../AuthContext";
 
-export default function Navbar() {
-  const { user, logout } = useAuth();
-  const nav = useNavigate();
-  const home = { customer: "/my-bookings", provider: "/provider", admin: "/admin" }[user?.role];
-  return (
-    <header className="border-b bg-white">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 p-4">
-        <Link to="/" className="flex items-center gap-2 text-lg font-bold text-indigo-600">
-          <CalendarCheck size={22} /> SmartSlot
-        </Link>
-        <nav className="flex flex-wrap items-center gap-3 text-sm">
-          {user ? (
-            <>
-              <Link to={home} className="hover:underline">{user.role === "customer" ? "My bookings" : "Dashboard"}</Link>
-              <span className="text-slate-400">|</span>
-              <Link to="/profile" className="flex items-center gap-1 hover:underline"><UserRound size={16}/> My Profile · {user.name}</Link>
-              <button className="btn-ghost" onClick={() => { logout(); nav("/"); }}>Logout</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="hover:underline">Login</Link>
-              <Link to="/register" className="btn">Sign up</Link>
-            </>
-          )}
-        </nav>
-      </div>
-    </header>
-  );
+function Navigation({items,id}){
+ const location=useLocation(),reduce=useReducedMotion();
+ return items.map(({to,label,Icon})=>{
+  const active=to==="/"?location.pathname==="/":location.pathname===to||location.pathname.startsWith(to+"/");
+  return <NavLink key={to} to={to} end={to==="/"} className="nav-pill" aria-current={active?"page":undefined}>
+    {active&&<motion.span className="nav-indicator" layoutId={id} transition={reduce?{duration:0}:{type:"spring",stiffness:430,damping:36,mass:.8}}/>}
+    <Icon size={18} strokeWidth={1.8}/><span>{label}</span>
+  </NavLink>;
+ });
+}
+export default function Navbar(){
+ const {user,logout}=useAuth(),nav=useNavigate();
+ const home={customer:"/my-bookings",provider:"/provider",admin:"/admin"}[user?.role];
+ const items=[{to:"/",label:"Home",Icon:House},...(user?[{to:home,label:user.role==="customer"?"Bookings":"Dashboard",Icon:user.role==="customer"?CalendarDays:LayoutDashboard},{to:"/profile",label:"Profile",Icon:UserRound}]:[{to:"/login",label:"Log in",Icon:LogIn},{to:"/register",label:"Sign up",Icon:UserPlus}])];
+ return <>
+ <header className="app-header"><div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+  <Link to="/" className="flex items-center gap-2.5 font-bold text-lg tracking-tight"><span className="brand-mark"><CalendarCheck size={20}/></span>SmartSlot</Link>
+  <nav className="nav-group desktop-nav" aria-label="Main navigation"><Navigation items={items} id="desktop-selection"/></nav>
+  {user?<button className="btn-ghost" onClick={()=>{logout();nav("/")}}><LogOut size={16}/><span>Log out</span></button>:<span className="text-xs font-medium text-slate-500 hidden sm:inline">Appointment booking</span>}
+ </div></header>
+ <nav className="mobile-nav" aria-label="Mobile navigation"><Navigation items={items} id="mobile-selection"/></nav>
+ </>;
 }

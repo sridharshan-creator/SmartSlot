@@ -1,7 +1,9 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import "@fontsource-variable/dm-sans";
 import "./index.css";
+import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "framer-motion";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
@@ -21,13 +23,10 @@ function Protected({ role, children }) {
   return children;
 }
 
-function App() {
-  return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Navbar />
-        <main className="mx-auto max-w-5xl p-4">
-          <Routes>
+function PageLayout(){
+ const location=useLocation(),reduce=useReducedMotion();
+ return <><Navbar/><main className="app-shell"><AnimatePresence mode="wait" initial={false}><motion.div key={location.pathname} initial={reduce?false:{opacity:0,y:7}} animate={{opacity:1,y:0}} exit={reduce?{opacity:1}:{opacity:0,y:-4}} transition={{duration:reduce?0:.2,ease:[.2,.8,.2,1]}}>
+ <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
             <Route path="/login" element={<Login />} />
@@ -38,10 +37,10 @@ function App() {
             <Route path="/admin" element={<Protected role="admin"><AdminDashboard /></Protected>} />
             <Route path="*" element={<p className="p-8">Page not found.</p>} />
           </Routes>
-        </main>
-      </BrowserRouter>
-    </AuthProvider>
-  );
+ </motion.div></AnimatePresence></main></>;
+}
+function App(){
+ return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><PageLayout/></MotionConfig></BrowserRouter></AuthProvider>;
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);
