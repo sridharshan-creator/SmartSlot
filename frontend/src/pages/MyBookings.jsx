@@ -83,7 +83,7 @@ export default function MyBookings() {
       </motion.div>
       <AnimatePresence>{qr && (
         <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.68,ease:[.25,.48,.22,1]}} onClick={() => setQr(null)}>
-          <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:36,scale:.98,opacity:0}} animate={{y:0,scale:1,opacity:1}} exit={{y:24,opacity:0}} transition={reduce?{duration:0}:{duration:.78,ease:[.25,.48,.22,1]}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
+          <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:64,scale:.985,opacity:.45}} animate={{y:0,scale:1,opacity:1}} exit={reduce?{opacity:1}:{y:42,scale:.99,opacity:0}} transition={reduce?{duration:0}:{duration:.78,ease:[.25,.48,.22,1]}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
             <p className="text-xs break-all">Check-in code: SMARTSLOT:{qr.b.code}</p>
             <img src={qr.url} alt="QR pass" className="mx-auto w-56" />
             <p className="mt-2 text-sm">{qr.b.service.name} · {qr.b.start}</p>

@@ -253,3 +253,40 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
 .route-enter[data-page="profile"] .profile-form { animation:profile-form-arrive .82s var(--arrival-ease) backwards; }
 @keyframes profile-form-arrive { from { opacity:.65; } to { opacity:1; } }
 @media(prefers-reduced-motion:reduce) { .route-enter[data-page="profile"] .profile-form { animation:none; } }
+
+/* Native-inspired motion: morph individual surfaces, not the route container.
+   The sticky header and fixed dialogs must retain viewport coordinates. */
+.route-enter > div > :is(.discovery-panel,.provider-hero) {
+ transform-origin:center top;
+ animation:glass-morph-arrive .82s var(--arrival-ease) backwards;
+}
+@keyframes glass-morph-arrive {
+ from { opacity:.55; translate:0 9px; scale:.985; }
+ to { opacity:1; translate:0 0; scale:1; }
+}
+.route-enter[data-page="profile"] .profile-page > h1,
+.route-enter[data-page="profile"] .profile-form,
+.route-enter > form.auth-card {
+ animation:focus-arrive .78s var(--arrival-ease) backwards;
+}
+@keyframes focus-arrive {
+ from { opacity:.55; filter:blur(2px); }
+ 45% { filter:blur(0); }
+ to { opacity:1; filter:blur(0); }
+}
+.admin-metric,.provider-metric {
+ animation:metric-arrive .66s var(--arrival-ease) backwards;
+}
+.admin-metric:nth-child(2),.provider-metric:nth-child(2) { animation-delay:55ms; }
+.admin-metric:nth-child(3),.provider-metric:nth-child(3) { animation-delay:110ms; }
+.admin-metric:nth-child(4),.provider-metric:nth-child(4) { animation-delay:165ms; }
+@keyframes metric-arrive {
+ from { opacity:.35; translate:0 12px; }
+ to { opacity:1; translate:0 0; }
+}
+@media(max-width:640px) {
+ .route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card { animation:profile-form-arrive .78s var(--arrival-ease) backwards; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .route-enter > div > :is(.discovery-panel,.provider-hero),.route-enter[data-page="profile"] .profile-page > h1,.route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card,.admin-metric,.provider-metric { animation:none; }
+}
