@@ -234,3 +234,14 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
  .route-enter,.route-enter > div > :is(h1,.discovery-panel,.provider-hero,.page-title),.route-enter > form.auth-card,.route-enter[data-page="home"] .business-tile,.route-enter[data-page="my-bookings"] .booking-tile { animation:none; }
  .card:hover,.provider-metric:hover,.discovery-panel:hover { translate:none!important; }
 }
+
+/* Slower, perceptible arrival with a long, controlled settling phase. */
+:root { --arrival-ease:cubic-bezier(.25,.48,.22,1); }
+.route-enter { animation-duration:.82s; animation-timing-function:var(--arrival-ease); }
+@keyframes route-arrive { from { opacity:.22; } to { opacity:1; } }
+.route-enter > div > :is(h1,.discovery-panel,.provider-hero,.page-title),.route-enter > form.auth-card { animation-duration:.88s; animation-timing-function:var(--arrival-ease); }
+.route-enter[data-page="home"] .business-tile,.route-enter[data-page="my-bookings"] .booking-tile { animation-duration:.72s; animation-timing-function:var(--arrival-ease); }
+@keyframes content-arrive { from { translate:0 10px; opacity:.58; } to { translate:0 0; opacity:1; } }
+@keyframes tile-arrive { from { opacity:.5; translate:0 8px; } to { opacity:1; translate:0 0; } }
+.card,.provider-metric,.discovery-panel { transition:translate .58s var(--arrival-ease),box-shadow .58s var(--arrival-ease),border-color .3s; }
+@media(prefers-reduced-motion:reduce) { .route-enter,.route-enter > div > :is(h1,.discovery-panel,.provider-hero,.page-title),.route-enter > form.auth-card,.route-enter[data-page="home"] .business-tile,.route-enter[data-page="my-bookings"] .booking-tile { animation:none; } }

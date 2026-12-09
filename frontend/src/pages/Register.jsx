@@ -42,7 +42,7 @@ export default function Register() {
       <label>Email address<input className="input" type="email" autoComplete="email" required value={f.email} onChange={set("email")} /></label>
       <label>Password<input className="input" type="password" autoComplete="new-password" minLength={8} placeholder="At least 8 characters" required value={f.password} onChange={set("password")} /></label>
       <AnimatePresence initial={false}>{f.role === "provider" && (
-        <motion.div className="space-y-3 border-t pt-3 overflow-hidden" initial={reduce?false:{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}} transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}><h2 className="section-title">Business details</h2>
+        <motion.div className="space-y-3 border-t pt-3 overflow-hidden" initial={reduce?false:{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}} transition={{duration:reduce?0:.72,ease:[.25,.48,.22,1]}}><h2 className="section-title">Business details</h2>
           <input className="input" placeholder="Business name" required value={b.name} onChange={setBiz("name")} />
           <CategorySelect value={b.category} onChange={setBiz("category")} categories={categories} error={categoryError} />
           <input className="input" placeholder="City" value={b.city} onChange={setBiz("city")} />
