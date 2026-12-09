@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 from flask import Blueprint, request, jsonify, current_app
 from sqlalchemy import or_
 from ..models import Business, Service
+from ..extensions import db
 from ..categories import CATEGORIES
 from ..utils import err, generate_slots
 
@@ -127,3 +128,11 @@ def slots(sid):
     if day < today or day > today + timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
         return jsonify([])
     return jsonify(generate_slots(s, day, hours=request.args.get("hours", type=int)))
+
+@bp.get("/services/<int:sid>/reopened")
+def reopened_slots(sid):
+    from ..scheduling import reopened_intervals
+    s=db.session.get(Service,sid)
+    if not s or not s.active or not s.business.is_active:
+        return err("Service not found",404)
+    return jsonify(reopened_intervals(s))

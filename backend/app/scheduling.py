@@ -24,12 +24,32 @@ def blocked(service, start, end):
         or_(Closure.service_id == None, Closure.service_id == service.id),
         Closure.start_dt < end, or_(Closure.end_dt == None, Closure.end_dt > start)).first() is not None
 
-def deadline(service, start, now):
+def reopened(service, start, end, now=None):
+    """Only a customer-cancelled interval for the same service can qualify."""
+    now = now or datetime.now()
+    if not service.last_minute_enabled or service.booking_type == "request":
+        return False
+    if start <= now or start >= now + timedelta(minutes=lead(service)):
+        return False
+    minimum = max(service.last_minute_notice, 120 if service.business.category == "Salon" else 0)
+    if start < now + timedelta(minutes=minimum):
+        return False
+    return Booking.query.filter(Booking.service_id == service.id,
+        Booking.status == "cancelled", Booking.cancelled_by == "customer",
+        Booking.start_dt <= start, Booking.end_dt >= end).first() is not None
+
+def cancellation_notice(service, last_minute=False):
+    # Reopened reservations have a separately disclosed two-hour notice.
+    return 120 if last_minute else service.cancellation_minutes
+
+def deadline(service, start, now, last_minute=False):
     minutes = service.approval_minutes or (1440 if service.booking_type in ("event","request") else 0)
+    if last_minute and service.last_minute_approval and not minutes:
+        minutes = 60
     if not minutes:
         return None
     limit = now + timedelta(minutes=minutes)
-    return limit if service.booking_type == "request" else min(limit, start - timedelta(minutes=service.cancellation_minutes))
+    return limit if service.booking_type == "request" else min(limit, start - timedelta(minutes=cancellation_notice(service,last_minute)))
 
 def available_seats(service, start, end, exclude=None):
     now = datetime.now()
@@ -54,9 +74,11 @@ def available_seats(service, start, end, exclude=None):
 def validate_period(service, start, end, exclude=None):
     from .models import Availability
     now = datetime.now()
-    if start <= now or start < now + timedelta(minutes=lead(service)):
+    special = reopened(service,start,end,now)
+    if start <= now or (start < now + timedelta(minutes=lead(service)) and not special):
         return False
-    if deadline(service, start, now) and deadline(service, start, now) <= now:
+    due = deadline(service,start,now,special)
+    if due and due <= now:
         return False
     if service.booking_type in ("fixed","hourly"):
         rules = Availability.query.filter_by(business_id=service.business_id, weekday=start.weekday()).all()
@@ -65,3 +87,21 @@ def validate_period(service, start, end, exclude=None):
             return False
     return available_seats(service,start,end,exclude)>0
 
+
+def reopened_intervals(service, now=None):
+    now = now or datetime.now()
+    if not service.last_minute_enabled or service.booking_type == "request":
+        return []
+    rows = Booking.query.filter(Booking.service_id==service.id, Booking.status=="cancelled",
+        Booking.cancelled_by=="customer", Booking.start_dt>now,
+        Booking.start_dt<now+timedelta(minutes=lead(service))).order_by(Booking.start_dt).all()
+    result = {}
+    for b in rows:
+        start,end=b.start_dt,b.end_dt
+        if service.booking_type=="event" and not timedelta(hours=service.min_hours)<=end-start<=timedelta(hours=service.max_hours):
+            continue
+        if reopened(service,start,end,now) and validate_period(service,start,end):
+            key=start.strftime("%Y-%m-%d %H:%M")
+            result[(start,end)]={"start":key,"end":end.strftime("%Y-%m-%d %H:%M"),
+                "available_seats":available_seats(service,start,end)}
+    return list(result.values())

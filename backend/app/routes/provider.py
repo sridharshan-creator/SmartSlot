@@ -120,6 +120,20 @@ def _service_fields(d, s):
     if not 120 <= cancellation <= 43200:
         return "Cancellation notice must be between 2 hours and 30 days"
     s.cancellation_minutes = cancellation
+    for key, default in (("last_minute_enabled",False),("last_minute_approval",True),("last_minute_label",True)):
+        value=d.get(key,getattr(s,key) if getattr(s,key) is not None else default)
+        if type(value) is not bool:
+            return "Last-minute settings must be true or false"
+        setattr(s,key,value)
+    try:
+        notice=int(str(d.get("last_minute_notice",s.last_minute_notice if s.last_minute_notice is not None else 1440)))
+    except (TypeError,ValueError):
+        return "Invalid last-minute advance notice"
+    if not 0<=notice<=10080:
+        return "Last-minute advance notice must be within 7 days"
+    s.last_minute_notice=notice
+    if kind=="request":
+        s.last_minute_enabled=False
     s.capacity = cap
     s.name, s.duration_min, s.price = name, dur, price
     s.description = clean(d.get("description"), 500)

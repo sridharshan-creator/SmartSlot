@@ -42,7 +42,7 @@ def parse_hhmm(s):
 
 
 def generate_slots(service, day, now=None, hours=None):
-    from .scheduling import lead, available_seats
+    from .scheduling import lead, available_seats, reopened, deadline
     now = now or datetime.now()
     if service.booking_type not in ("fixed","hourly"):
         return []
@@ -56,10 +56,12 @@ def generate_slots(service, day, now=None, hours=None):
     for r in Availability.query.filter_by(business_id=service.business_id,weekday=day.weekday()).order_by(Availability.start_time).all():
         cur, end = datetime.combine(day,r.start_time), datetime.combine(day,r.end_time)
         while cur+dur <= end:
-            if cur>now and cur>=now+timedelta(minutes=lead(service)) and (not service.approval_minutes or cur>now+timedelta(minutes=service.cancellation_minutes)):
+            special=reopened(service,cur,cur+dur,now)
+            due=deadline(service,cur,now,special)
+            if cur>now and (cur>=now+timedelta(minutes=lead(service)) or special) and (not due or due>now):
                 n=available_seats(service,cur,cur+dur)
                 key=cur.strftime("%Y-%m-%d %H:%M")
-                out[key]=dict(start=key,time=cur.strftime("%H:%M"),capacity=service.capacity,booked_seats=service.capacity-n,available_seats=n,seats_to_book=1,available=n>0)
+                out[key]=dict(start=key,time=cur.strftime("%H:%M"),capacity=service.capacity,booked_seats=service.capacity-n,available_seats=n,seats_to_book=1,available=n>0,last_minute=special)
             cur+=step
     return list(out.values())
 

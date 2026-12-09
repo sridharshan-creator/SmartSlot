@@ -52,6 +52,7 @@ export default function MyBookings() {
               {b.notes&&<p className="text-sm">Requirements: {b.notes}</p>}
               {b.checked_in_at&&<p className="text-xs text-green-700">Checked in: {b.checked_in_at.replace("T"," ").slice(0,16)}</p>}
               {b.status==="confirmed"&&b.cancellation_deadline&&<p className="text-xs text-slate-500">Cancel or change your booking by {b.cancellation_deadline.replace("T"," ").slice(0,16)} ({friendlyDuration(b.cancellation_minutes??120)} before start).</p>}
+              {b.last_minute&&<p className="text-xs text-indigo-700">Reopened booking · 2-hour cancellation notice</p>}
               {b.status_reason && <p className="text-sm">{b.status_reason}</p>}
               {b.status === "pending" && <p className="text-sm">Awaiting approval until {b.response_deadline?.replace("T"," ").slice(0,16)}</p>}
               <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]}`}>{b.status}</span>

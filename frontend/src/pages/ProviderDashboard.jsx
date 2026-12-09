@@ -70,7 +70,7 @@ function TimeFields({label,value,onChange,max=10080,min=0,help}){
 }
 
 function Services() {
-  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0, cancellation_minutes:120, booking_type:"fixed", min_hours:1,max_hours:8,turnaround_days:3 };
+  const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0, cancellation_minutes:120, last_minute_enabled:false,last_minute_notice:1440,last_minute_approval:true,last_minute_label:true, booking_type:"fixed", min_hours:1,max_hours:8,turnaround_days:3 };
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(empty);
   const [editId, setEditId] = useState(null);
@@ -108,6 +108,7 @@ function Services() {
         {![120,360,720,1440,2880,4320,10080].includes(Number(f.cancellation_minutes))&&<label className="block text-sm">Custom notice in minutes<input className="input" type="number" min="120" max="43200" value={f.cancellation_minutes} onChange={e=>setF({...f,cancellation_minutes:e.target.value})}/></label>}
         <p className="text-xs text-slate-500">Applies to both customer and provider cancellations and rescheduling. Existing bookings keep their original policy.</p>
         <TimeFields label="Approval response time" value={f.approval_minutes} onChange={v=>setF(prev=>({...prev,approval_minutes:v}))} help={["event","request"].includes(f.booking_type)?"How much time do you need to send a price offer? If both fields are zero, the default is 24 hours.":"How much time do you need to accept or reject a request? Set both fields to zero to confirm bookings automatically."}/>
+        {f.booking_type!=="request"&&<fieldset className="rounded-lg border p-3 space-y-2"><legend className="font-medium text-sm">Last-minute availability</legend><label className="flex gap-2 text-sm"><input type="checkbox" checked={!!f.last_minute_enabled} onChange={e=>setF({...f,last_minute_enabled:e.target.checked})}/>Allow customers to book times released by cancellations</label>{f.last_minute_enabled&&<><TimeFields label="Minimum advance notice" value={f.last_minute_notice??1440} onChange={v=>setF(prev=>({...prev,last_minute_notice:v}))}/><label className="flex gap-2 text-sm"><input type="checkbox" checked={f.last_minute_approval!==false} onChange={e=>setF({...f,last_minute_approval:e.target.checked})}/>Require manual approval for reopened times (standard approval rules still apply)</label><label className="flex gap-2 text-sm"><input type="checkbox" checked={f.last_minute_label!==false} onChange={e=>setF({...f,last_minute_label:e.target.checked})}/>Display a last-minute availability label</label><p className="text-xs text-slate-500">Reopened bookings have a 2-hour cancellation notice. Event quotations remain mandatory. Only times released by customer cancellations qualify.</p></>}</fieldset>}
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex gap-2">
           <button className="btn">{editId ? "Update" : "Add"}</button>

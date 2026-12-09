@@ -4,7 +4,7 @@ from flask import Blueprint, request, jsonify, current_app
 from ..extensions import db
 from ..models import Booking, Closure, Business
 from ..utils import roles_required, err
-from ..scheduling import notify, validate_period, available_seats
+from ..scheduling import notify, validate_period, available_seats, reopened
 bp=Blueprint("flexible",__name__,url_prefix="/api")
 
 @bp.post("/provider/bookings/<int:bid>/quote")
@@ -94,6 +94,8 @@ def reschedule(u,bid):
     if start-now<timedelta(minutes=b.cancellation_minutes):
         return err("The new time must also allow the required cancellation notice",409)
     end=start+(b.end_dt-b.start_dt)
+    if reopened(b.service,start,end,now):
+        return err("Please make a new booking to use a reopened last-minute time",409)
     if end>now+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]) or not validate_period(b.service,start,end,exclude=b.id):
         return err("New time unavailable",409)
     if Booking.query.filter(Booking.id!=b.id,Booking.customer_id==b.customer_id,Booking.service_id==b.service_id,Booking.status.in_(["confirmed","pending","quoted"]),Booking.start_dt<end,Booking.end_dt>start).first():
