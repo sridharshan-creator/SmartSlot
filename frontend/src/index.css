@@ -290,3 +290,21 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
 @media(prefers-reduced-motion:reduce) {
  .route-enter > div > :is(.discovery-panel,.provider-hero),.route-enter[data-page="profile"] .profile-page > h1,.route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card,.admin-metric,.provider-metric { animation:none; }
 }
+
+/* Match the theme studio motion: one animation per surface, no stacked fades. */
+.route-enter { animation:none; }
+.route-enter > div > :is(h1,.page-title) { animation:studio-heading .72s var(--arrival-ease) backwards; }
+@keyframes studio-heading { from { opacity:.3; translate:0 8px; } to { opacity:1; translate:0 0; } }
+.route-enter > div > :is(.discovery-panel,.provider-hero) { animation:glass-morph-arrive .82s var(--arrival-ease) backwards; }
+@keyframes glass-morph-arrive { from { opacity:.4; translate:0 10px; scale:.975; } to { opacity:1; translate:0 0; scale:1; } }
+.route-enter[data-page="home"] .business-tile,.route-enter[data-page="my-bookings"] .booking-tile { animation:none; }
+.admin-metric,.provider-metric { animation:metric-arrive .72s var(--arrival-ease) backwards; }
+.admin-metric:nth-child(2),.provider-metric:nth-child(2) { animation-delay:75ms; }
+.admin-metric:nth-child(3),.provider-metric:nth-child(3) { animation-delay:150ms; }
+.admin-metric:nth-child(4),.provider-metric:nth-child(4) { animation-delay:225ms; }
+@keyframes metric-arrive { from { opacity:.2; translate:0 12px; } to { opacity:1; translate:0 0; } }
+@keyframes focus-arrive { from { opacity:.3; filter:blur(2px); } to { opacity:1; filter:blur(0); } }
+.route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card { animation:focus-arrive .78s var(--arrival-ease) backwards; }
+.route-enter[data-page="profile"] .profile-page > h1 { animation:focus-arrive .78s var(--arrival-ease) backwards; }
+@media(max-width:640px) { .route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card { animation:profile-form-arrive .78s var(--arrival-ease) backwards; } }
+@media(prefers-reduced-motion:reduce) { .route-enter > div > :is(h1,.page-title,.discovery-panel,.provider-hero),.route-enter[data-page="profile"] .profile-page > h1,.route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card,.admin-metric,.provider-metric { animation:none; } }

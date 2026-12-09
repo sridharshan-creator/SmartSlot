@@ -226,7 +226,7 @@ export default function Home() {
 
       <motion.div  className="grid gap-3 sm:grid-cols-2" aria-busy={loading}>
         <AnimatePresence initial={false}>{list.map((b,i) => (
-          <motion.div  key={b.id} initial={reduce?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.65,delay:reduce?0:Math.min(i,4)*.045,ease:[.25,.48,.22,1]}}><Link
+          <motion.div  key={b.id} initial={reduce?false:{opacity:.2,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.72,delay:reduce?0:Math.min(i,2)*.07,ease:[.25,.48,.22,1]}}><Link
             key={b.id}
             to={`/business/${b.id}`}
             className="card business-tile"
