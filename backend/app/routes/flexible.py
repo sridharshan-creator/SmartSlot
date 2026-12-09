@@ -56,13 +56,22 @@ def accept_quote(u,bid):
 @roles_required("provider")
 def qr_checkin(u):
     code=(request.get_json(silent=True) or {}).get("code","")
-    if not isinstance(code,str):
-        return err("Invalid code")
-    b=Booking.query.filter_by(code=code.removeprefix("SMARTSLOT:"),business_id=u.business.id).first()
+    if not isinstance(code,str) or len(code)>100:
+        return err("Enter a valid SmartSlot booking code")
+    b=Booking.query.filter_by(code=code.strip().removeprefix("SMARTSLOT:"),business_id=u.business.id).first()
     now=datetime.now()
-    if not b or b.status!="confirmed" or b.booking_type=="request" or b.checked_in_at or not b.start_dt<=now<b.end_dt:
-        return err("Invalid or unavailable check-in",409)
+    if not b:
+        return err("Booking not found for your business",404)
+    if b.status!="confirmed" or b.booking_type=="request":
+        return err("Only confirmed timed bookings can be checked in",409)
+    if b.checked_in_at:
+        return err("This customer has already checked in",409)
+    if now<b.start_dt:
+        return err(f"Check-in opens at {b.start_dt:%d %b %Y, %I:%M %p}",409)
+    if now>=b.end_dt:
+        return err("The scheduled booking time has ended",409)
     b.checked_in_at=now
+    notify(b.customer_id,f"Checked in successfully for appointment #{b.id}")
     db.session.commit()
     return jsonify(b.to_dict())
 

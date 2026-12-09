@@ -1,5 +1,6 @@
 import {useState,useEffect} from "react";
 import api,{errMsg} from "../api";
+import QRCheckin from "./QRCheckin";
 function useAction(onChange){
   const [error,setError]=useState(""),[busy,setBusy]=useState(false);
   const run=async(url,data)=>{setBusy(true);setError("");try{await api.post(url,data);await onChange?.();}catch(e){setError(errMsg(e));}finally{setBusy(false);}};
@@ -25,11 +26,7 @@ export function Reschedule({booking:b,provider=false,onChange}){
  {b.proposed_start&&<p>Proposed new time: {b.proposed_start.replace("T"," ").slice(0,16)}{!provider&&["accept","decline"].map(action=><button key={action} className="btn-ghost" disabled={busy} onClick={()=>run(url,{action})}>{action}</button>)}</p>}
  <form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();run(url,{start});}}><input aria-label="New appointment time" className="input max-w-xs" type="datetime-local" required value={start} onChange={e=>setStart(e.target.value)}/><button className="btn-ghost" disabled={busy}>{provider?"Propose new time":"Reschedule"}</button></form>{error&&<p className="text-red-600">{error}</p>}</div>;
 }
-export function CodeCheckin({onChange}){
- const [code,setCode]=useState(""),[msg,setMsg]=useState("");
- const {error,busy,run}=useAction(async()=>{setCode("");setMsg("Checked in successfully");await onChange();});
- return <form className="card space-y-2" onSubmit={e=>{e.preventDefault();setMsg("");run("/provider/check-in",{code});}}><label>QR pass code<input className="input" required value={code} onChange={e=>setCode(e.target.value)} placeholder="Scan with a QR reader or paste SMARTSLOT code"/></label><button className="btn" disabled={busy}>Verify check-in</button>{error&&<p className="text-red-600">{error}</p>}{msg&&<p>{msg}</p>}</form>;
-}
+export function CodeCheckin(props){return <QRCheckin {...props}/>;}
 function dateKey(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 export function CalendarView(){
  const [rows,setRows]=useState([]),[closures,setClosures]=useState([]),[day,setDay]=useState(dateKey(new Date())),[error,setError]=useState("");
