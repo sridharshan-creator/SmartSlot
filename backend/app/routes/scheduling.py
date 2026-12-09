@@ -1,10 +1,10 @@
 from datetime import datetime, timedelta
-from flask import Blueprint, request, jsonify
-from sqlalchemy import or_
+from flask import Blueprint, request, jsonify, current_app
+from sqlalchemy import or_, text
 from ..extensions import db
-from ..models import Closure, Booking, Service, Notification
+from ..models import Closure, Booking, Service, Notification, Availability
 from ..utils import roles_required, err, clean
-from ..scheduling import notify
+from ..scheduling import notify, lead, deadline, validate_period, available_seats
 
 bp = Blueprint("scheduling", __name__, url_prefix="/api")
 
@@ -43,14 +43,16 @@ def create_closure(u):
     if d.get("preview") is True:
         return jsonify(affected=[b.to_dict() for b in rows])
     if rows and d.get("confirm_cancel") is not True:
-        return err("Confirm affected appointment cancellations first", 409)
+        return err("Confirm closure and replacement options first", 409)
     c = Closure(business_id=u.business.id,service_id=sid,start_dt=start,end_dt=end,reason=reason,emergency=emergency)
     db.session.add(c)
     for b in rows:
         b.status, b.cancelled_by, b.status_reason = "cancelled", "provider", reason
-        notify(b.customer_id, f"Appointment #{b.id} cancelled due to closure: {reason}")
+        b.proposed_start = b.proposed_until = None
+        b.replacement_eligible = b.booking_type != "request" and b.checked_in_at is None
+        notify(b.customer_id, f"Appointment #{b.id} affected by closure: {reason}. " + ("Choose a replacement time in My Bookings or keep the cancellation." if b.replacement_eligible else "Your booking has been cancelled. Contact the provider if needed."))
     db.session.commit()
-    return jsonify(closure=c.to_dict(), cancelled=len(rows)), 201
+    return jsonify(closure=c.to_dict(), cancelled=len(rows), replacement_options=sum(b.replacement_eligible for b in rows)), 201
 
 @bp.delete("/provider/closures/<int:cid>")
 @roles_required("provider")
@@ -77,3 +79,104 @@ def read_notifications(u):
     Notification.query.filter_by(user_id=u.id,read=False).update({"read":True})
     db.session.commit()
     return jsonify(ok=True)
+
+
+def replacement_owner(u,bid):
+    return Booking.query.filter_by(id=bid,customer_id=u.id,status="cancelled",replacement_eligible=True,replacement_booking_id=None).first()
+
+def replacement_valid(b,start,now):
+    s=b.service
+    end=start+(b.end_dt-b.start_dt)
+    if not s.active or not s.business.is_active or s.booking_type!=b.booking_type:
+        return False
+    if start<=now or end.date()>now.date()+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
+        return False
+    if start<now+timedelta(minutes=max(lead(s),b.cancellation_minutes)):
+        return False
+    if s.booking_type=="fixed" and end-start!=timedelta(minutes=s.duration_min):
+        return False
+    if s.booking_type in ("event","hourly") and not timedelta(hours=s.min_hours)<=end-start<=timedelta(hours=s.max_hours):
+        return False
+    if not validate_period(s,start,end):
+        return False
+    return not Booking.query.filter(Booking.customer_id==b.customer_id,Booking.service_id==b.service_id,
+        or_(Booking.status.in_(["confirmed","pending","quoted"]), (Booking.status=="completed") & (Booking.end_dt>now)),
+        Booking.start_dt<end,Booking.end_dt>start).first()
+
+@bp.get("/bookings/<int:bid>/replacement")
+@roles_required("customer")
+def replacement_options(u,bid):
+    b=replacement_owner(u,bid)
+    if not b:
+        return err("Replacement option no longer available",404)
+    now=datetime.now()
+    s=b.service
+    duration=b.end_dt-b.start_dt
+    first=max(now+timedelta(minutes=max(lead(s),b.cancellation_minutes)+1),now)
+    first=first.replace(second=0,microsecond=0)
+    options=[]
+    for offset in range(current_app.config["BOOKING_WINDOW_DAYS"]+1):
+        day=first.date()+timedelta(days=offset)
+        if day>now.date()+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
+            break
+        if s.booking_type=="event":
+            candidates=[datetime.combine(day,b.start_dt.time())]
+        else:
+            step=timedelta(minutes=30 if s.booking_type=="hourly" else s.duration_min)
+            candidates=[]
+            for rule in Availability.query.filter_by(business_id=b.business_id,weekday=day.weekday()).order_by(Availability.start_time).all():
+                cur=datetime.combine(day,rule.start_time)
+                end=datetime.combine(day,rule.end_time)
+                while cur+duration<=end:
+                    candidates.append(cur)
+                    cur+=step
+        for start in sorted(set(candidates)):
+            if start>=first and replacement_valid(b,start,now):
+                options.append({"start":start.strftime("%Y-%m-%d %H:%M"),"end":(start+duration).strftime("%Y-%m-%d %H:%M")})
+                if len(options)>=12:
+                    return jsonify(options)
+    return jsonify(options)
+
+@bp.post("/bookings/<int:bid>/replacement")
+@roles_required("customer")
+def choose_replacement(u,bid):
+    # Serialize this operation with other SQLite writers while checking the slot.
+    uid=u.id
+    db.session.rollback()
+    if db.engine.dialect.name=="sqlite":
+        db.session.execute(text("BEGIN IMMEDIATE"))
+    b=Booking.query.filter_by(id=bid,customer_id=uid,status="cancelled",replacement_eligible=True,replacement_booking_id=None).first()
+    if not b:
+        return err("Replacement option no longer available",409)
+    d=request.get_json(silent=True) or {}
+    if d.get("action")=="decline":
+        b.replacement_eligible=False
+        db.session.commit()
+        return jsonify(ok=True)
+    try:
+        start=datetime.strptime(d["start"],"%Y-%m-%d %H:%M")
+    except (KeyError,TypeError,ValueError):
+        return err("Choose a valid replacement time")
+    now=datetime.now()
+    if not replacement_valid(b,start,now):
+        return err("That replacement time is no longer available. Please choose another.",409)
+    s=b.service
+    end=start+(b.end_dt-b.start_dt)
+    new=Booking(customer_id=uid,business_id=b.business_id,service_id=b.service_id,
+        booking_type=b.booking_type,start_dt=start,end_dt=end,notes=b.notes,
+        cancellation_minutes=s.cancellation_minutes,last_minute=False,
+        total_price=b.total_price if b.total_price is not None else s.price,
+        status="confirmed")
+    # Request a new quotation for events; other timed replacements follow current approval rules.
+    due=deadline(s,start,now)
+    if due:
+        new.status="pending"
+        new.response_deadline=due
+    db.session.add(new)
+    db.session.flush()
+    b.replacement_booking_id=new.id
+    b.replacement_eligible=False
+    notify(uid,f"Replacement booking #{new.id} created for appointment #{b.id}: {new.status}.")
+    notify(s.business.owner_id,f"Customer selected replacement booking #{new.id} for cancelled appointment #{b.id}.")
+    db.session.commit()
+    return jsonify(new.to_dict()),201

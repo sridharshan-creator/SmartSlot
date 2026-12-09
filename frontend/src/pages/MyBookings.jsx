@@ -4,6 +4,7 @@ import { QrCode, FileText } from "lucide-react";
 import api, { errMsg } from "../api";
 import { ReviewEditor } from "../components/Reviews";
 import { QuoteDecision, Reschedule } from "../components/Flexible";
+import ClosureReplacement from "../components/ClosureReplacement";
 import { Notifications } from "../components/Scheduling";
 
 const badge = { confirmed: "bg-green-100 text-green-700", cancelled: "bg-slate-200 text-slate-600", completed: "bg-blue-100 text-blue-700" };
@@ -63,6 +64,8 @@ export default function MyBookings() {
               {["confirmed","pending","quoted"].includes(b.status) && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}
               {b.status === "confirmed" && !b.can_customer_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes {friendlyDuration(b.cancellation_minutes??120)} before the appointment.</p>}
             </div>
+            {b.replacement_eligible&&<ClosureReplacement booking={b} onChange={load}/>}
+            {b.replacement_booking_id&&<p className="w-full text-sm text-indigo-700">Replacement booking #{b.replacement_booking_id} created.</p>}
             {b.status === "quoted" && <QuoteDecision booking={b} onChange={load}/>}
             {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} onChange={load}/>}
             {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}

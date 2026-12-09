@@ -15,11 +15,12 @@ export function Closures(){
   const save=async e=>{e.preventDefault();setError("");try{
     const d={...f,service_id:f.service_id?Number(f.service_id):null};
     const r=await api.post("/provider/closures",{...d,preview:true});
-    if(!confirm("Close availability and cancel "+r.data.affected.length+" upcoming appointments? Customers will be notified."))return;
+    if(!confirm("Close availability and release "+r.data.affected.length+" upcoming appointments? Customers will be notified and eligible bookings will receive replacement options."))return;
     await api.post("/provider/closures",{...d,confirm_cancel:true});await load();
   }catch(e){setError(errMsg(e))}};
   return <div className="space-y-3"><form className="card space-y-2" onSubmit={save}>
     <h2 className="font-semibold">Planned leave / emergency closure</h2>
+    <p className="text-sm text-slate-500">SmartSlot notifies affected customers and lets them choose another available appointment. You do not need to reschedule each customer manually.</p>
     <label><input type="checkbox" checked={f.emergency} onChange={e=>setF({...f,emergency:e.target.checked})}/> Emergency (close now)</label>
     <select className="input" value={f.service_id} onChange={set("service_id")}><option value="">Entire business</option>{services.filter(s=>s.active).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>
     {!f.emergency&&<label className="block">Start (24 hours notice)<input className="input" type="datetime-local" required value={f.start} onChange={set("start")}/></label>}

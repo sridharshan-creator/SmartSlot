@@ -105,6 +105,8 @@ class Availability(db.Model):
 
 
 class Booking(db.Model):
+    replacement_eligible = db.Column(db.Boolean, nullable=False, default=False)
+    replacement_booking_id = db.Column(db.Integer)
     last_minute = db.Column(db.Boolean, nullable=False, default=False)
     cancellation_minutes = db.Column(db.Integer, nullable=False, default=120)
     booking_type = db.Column(db.String(20), nullable=False, default="fixed")
@@ -145,6 +147,8 @@ class Booking(db.Model):
                 "response_deadline": self.response_deadline.isoformat() if self.response_deadline else None,
                 "checked_in_at": self.checked_in_at.isoformat() if self.checked_in_at else None,
                 "last_minute": self.last_minute,
+                "replacement_eligible": self.replacement_eligible and self.status == "cancelled" and self.replacement_booking_id is None,
+                "replacement_booking_id": self.replacement_booking_id,
                 "cancellation_minutes": self.cancellation_minutes,
                 "cancellation_deadline": (self.start_dt-timedelta(minutes=self.cancellation_minutes)).isoformat() if self.booking_type!="request" else None,
                 "status_reason": self.status_reason, "cancelled_by": self.cancelled_by,
