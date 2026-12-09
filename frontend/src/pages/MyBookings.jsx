@@ -53,8 +53,8 @@ export default function MyBookings() {
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}{label}</button>)}</div>
       <div className="space-y-3" aria-busy={loading}><AnimatePresence>
-        {visible.map((b,i) => (
-          <motion.div  initial={reduce?false:{opacity:.2,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.72,delay:reduce?0:Math.min(i,2)*.07,ease:[.25,.48,.22,1]}} key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
+        {visible.map((b) => (
+          <motion.div  initial={false} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.2}} key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
               <div className="text-sm text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"} · ₹{b.total_price ?? b.service.price}</div>

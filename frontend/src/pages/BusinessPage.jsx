@@ -73,8 +73,8 @@ export default function BusinessPage() {
 
       <h2 className="mb-3 section-title">Choose a service</h2>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
-        {biz.services.map((s,i) => (
-          <motion.button initial={reduce?false:{opacity:.2,y:12}} animate={{opacity:1,y:0}} transition={{duration:reduce?0:.72,delay:reduce?0:Math.min(i,2)*.07,ease:[.25,.48,.22,1]}} key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {setSvc(s);setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
+        {biz.services.map((s) => (
+          <motion.button initial={false} transition={{duration:reduce?0:.2}} key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {setSvc(s);setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
             className={`card service-tile text-left ${svc?.id === s.id ? "border-indigo-500 ring-1 ring-indigo-500" : ""}`}>
             <div className="flex justify-between gap-2 font-semibold">{s.name}{svc?.id===s.id&&<Check size={18} className="text-indigo-600"/>}</div>
             <div className="text-sm text-slate-500">{s.booking_type==="hourly"?"Hourly":s.booking_type==="event"?"Event package":s.booking_type==="request"?"Custom quote":s.duration_min+" min"} · ₹{s.price}{s.booking_type==="hourly"?"/hr":""}</div>

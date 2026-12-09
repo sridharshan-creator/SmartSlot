@@ -348,6 +348,6 @@ export default function ProviderDashboard() {
       {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
     </nav>
     <Notifications/>
-    <motion.section key={tab} initial={reduce?false:{opacity:.65}} animate={{opacity:1}} transition={{duration:reduce?0:.72,ease:[.25,.48,.22,1]}}><View/></motion.section>
+    <motion.section key={tab} initial={false}><View/></motion.section>
   </div>;
 }

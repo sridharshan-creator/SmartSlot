@@ -320,3 +320,44 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
 .booking-page .service-tile { -webkit-backdrop-filter:none; backdrop-filter:none; }
 .booking-motion-row > .booking-tile { -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(145deg,#f1faffed,#dceffbe8); }
 @media(prefers-reduced-motion:reduce) { .booking-stage,.booking-summary { animation:none; } .booking-slot-grid > button:active { transform:none; } }
+
+/* Unified card motion. Each mounted surface enters independently, using the
+   same timing and no index-based delay. Nested cards do not animate twice. */
+:root {
+ --card-arrival-duration: .82s;
+ --card-hover-duration: .58s;
+}
+@keyframes unified-card-arrive {
+ from { opacity:.35; translate:0 10px; }
+ to { opacity:1; translate:0 0; }
+}
+/* Remove earlier stage-level animations; children use the same surface rule. */
+.route-enter,.booking-stage { animation:none; }
+.route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet):not([role="status"]):not(:has(.skeleton)):not(:is(.card,.discovery-panel,.provider-metric,.auth-card) :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card)) {
+ animation:unified-card-arrive var(--card-arrival-duration) var(--arrival-ease) backwards;
+ animation-delay:0s;
+}
+.route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet):is([role="status"],:has(.skeleton),:is(.card,.discovery-panel,.provider-metric,.auth-card) :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card)) {
+ animation:none;
+}
+/* Match headings to the same entrance duration without moving the entire page. */
+.route-enter > div > :is(h1,.page-title) {
+ animation:unified-card-arrive var(--card-arrival-duration) var(--arrival-ease) backwards;
+}
+.route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet) {
+ transition:translate var(--card-hover-duration) var(--arrival-ease),
+ transform var(--card-hover-duration) var(--arrival-ease),
+ box-shadow var(--card-hover-duration) var(--arrival-ease),
+ border-color .3s,background-color .3s,color .3s;
+}
+@media(hover:hover) and (pointer:fine) {
+ .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet):not(:has(.card)):hover {
+  translate:0 -3px;
+ }
+ .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):focus-within { translate:0 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card),
+ .route-enter > div > :is(h1,.page-title) { animation:none!important; }
+ .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):hover { translate:none!important; }
+}
