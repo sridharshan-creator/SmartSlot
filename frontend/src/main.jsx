@@ -26,7 +26,7 @@ function Protected({ role, children }) {
 function PageLayout(){
  const location=useLocation();
  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
- return <><Navbar/><main className="app-shell"><div className="route-enter" key={location.pathname}>
+ return <><Navbar/><main className="app-shell"><div className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
  <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />

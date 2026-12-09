@@ -34,14 +34,14 @@ export default function Navbar(){
  const home={customer:"/my-bookings",provider:"/provider",admin:"/admin"}[user?.role];
  const items=[{to:"/",label:"Home",Icon:House},...(user?[{to:home,label:user.role==="customer"?"Bookings":"Dashboard",Icon:user.role==="customer"?CalendarDays:LayoutDashboard},{to:"/profile",label:"Profile",Icon:UserRound}]:[{to:"/login",label:"Log in",Icon:LogIn},{to:"/register",label:"Sign up",Icon:UserPlus}])];
  return <>
- <header className="app-header"><div className="header-inner">
-  <Link to="/" className="flex items-center gap-2.5 font-bold text-lg tracking-tight"><span className="brand-mark"><CalendarCheck size={20}/></span>SmartSlot</Link>
+ <header className="app-header"><div className={`header-inner ${user?"signed-in":""}`}>
+  <Link to="/" className="header-brand flex items-center gap-2.5 font-bold text-lg tracking-tight"><span className="brand-mark"><CalendarCheck size={20}/></span>SmartSlot</Link>
   <Navigation items={items}/>
   {user?<div className="header-account">
    <Link to="/profile" className="header-identity" title={user.name}><span className="header-avatar"><UserRound size={17}/></span><span className="header-user-copy"><strong>{user.name}</strong><span className="header-status"><span className={user.is_active===false?"status-dot inactive":"status-dot"}/>{user.is_active===false?"Inactive":"Active"}</span></span></Link>
    <LiveClock/>
    <button className="btn-ghost header-logout" aria-label="Log out" onClick={()=>{logout();nav("/")}}><LogOut size={16}/><span>Log out</span></button>
-  </div>:<span className="text-xs font-medium text-slate-500 hidden sm:inline">Appointment booking</span>}
+  </div>:<span className="header-guest text-xs font-medium text-slate-500 hidden sm:inline">Appointment booking</span>}
  </div></header>
  <Navigation items={items} mobile/>
  </>;

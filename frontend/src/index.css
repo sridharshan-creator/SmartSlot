@@ -180,3 +180,57 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
 @media(max-width:1020px) { .header-inner { flex-wrap:wrap; } .desktop-nav.local-nav { order:3; margin-inline:auto; } }
 @media(max-width:640px) { .header-inner { padding:10px 12px; gap:8px; } .header-account { gap:7px; flex-wrap:wrap; justify-content:flex-end; } .header-user-copy strong { max-width:95px; } .header-avatar { display:none; } .header-clock { font-size:10px; } .header-clock svg { display:none; } .header-logout { padding:8px; min-height:34px; } .header-logout span { display:none; } .mobile-nav .local-nav-bubble { top:6px; bottom:6px; } }
 @media(prefers-reduced-motion:reduce) { .route-enter { animation:none; } .local-nav-bubble { transition:none; } }
+
+/* Stable header grid: clock digits never determine navigation geometry. */
+.header-inner { display:grid; grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr); align-items:center; column-gap:20px; row-gap:12px; max-width:1440px; }
+.header-inner.signed-in { grid-template-columns:minmax(150px,1fr) auto minmax(370px,1fr); }
+.header-brand { justify-self:start; white-space:nowrap; }
+.desktop-nav.local-nav { justify-self:center; margin:0; order:0; }
+.header-account { justify-self:end; display:grid; grid-template-columns:minmax(132px,180px) 120px auto; gap:16px; align-items:center; }
+.header-identity { gap:10px; padding-block:3px; }
+.header-avatar { width:40px; height:40px; }
+.header-user-copy { gap:5px; line-height:1.2; }
+.header-user-copy strong { font-size:14px; max-width:100%; font-weight:650; }
+.header-status { font-size:12px; gap:6px; }
+.header-clock { width:120px; min-width:120px; max-width:120px; justify-content:center; font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; font-size:12px; padding:8px 6px; border-left:1px solid #a7cde580; }
+.header-clock time { display:block; width:92px; text-align:center; font-family:ui-monospace,Consolas,monospace; font-size:12px; white-space:nowrap; }
+.header-clock svg { flex-shrink:0; }
+.header-logout { padding-inline:13px; }
+.header-guest { justify-self:end; }
+@media(max-width:1100px) {
+ .header-inner,.header-inner.signed-in { grid-template-columns:minmax(0,1fr) auto; }
+ .desktop-nav.local-nav { grid-column:1/-1; grid-row:2; justify-self:center; }
+ .header-account { grid-column:2; grid-row:1; }
+ .header-guest { grid-column:2; grid-row:1; }
+}
+@media(max-width:640px) {
+ .header-inner,.header-inner.signed-in { grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:10px 14px; }
+ .header-inner.signed-in .header-brand { grid-column:1; grid-row:1; }
+ .header-account { grid-column:1/-1; grid-row:2; justify-self:stretch; grid-template-columns:minmax(0,1fr) 108px auto; gap:10px; }
+ .header-avatar { display:grid; width:32px; height:32px; }
+ .header-user-copy strong { max-width:100%; font-size:13px; }
+ .header-user-copy { gap:4px; }
+ .header-status { font-size:11px; }
+ .header-clock { width:108px; min-width:108px; max-width:108px; }
+ .header-clock time { width:92px; font-size:11px; }
+ .header-logout { padding:8px 10px; }
+}
+/* One entry animation per route; small stagger on visible primary content. */
+.route-enter { animation:route-arrive .46s var(--motion) backwards; }
+@keyframes route-arrive { from { opacity:.52; } to { opacity:1; } }
+.route-enter > div > :is(h1,.discovery-panel,.provider-hero,.page-title),
+.route-enter > form.auth-card { animation:content-arrive .52s var(--motion) backwards; }
+.route-enter[data-page="home"] .business-tile,
+.route-enter[data-page="my-bookings"] .booking-tile { animation:tile-arrive .48s var(--motion) backwards; }
+@keyframes content-arrive { from { translate:0 9px; opacity:.7; } to { translate:0 0; opacity:1; } }
+@keyframes tile-arrive { from { opacity:.65; translate:0 6px; } to { opacity:1; translate:0 0; } }
+/* Independent translate property avoids fighting Framer Motion transforms. */
+.card,.provider-metric,.discovery-panel { transition:translate .42s var(--motion),box-shadow .42s var(--motion),border-color .25s; }
+@media(hover:hover) and (pointer:fine) {
+ .card:not(:has(.card)):not(.app-sheet):hover,.provider-metric:hover,.discovery-panel:hover { translate:0 -3px; box-shadow:0 12px 28px #17567f22,inset 0 1px 0 #fff; }
+ .card:focus-within,.discovery-panel:focus-within { translate:0 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .route-enter,.route-enter > div > :is(h1,.discovery-panel,.provider-hero,.page-title),.route-enter > form.auth-card,.route-enter[data-page="home"] .business-tile,.route-enter[data-page="my-bookings"] .booking-tile { animation:none; }
+ .card:hover,.provider-metric:hover,.discovery-panel:hover { translate:none!important; }
+}
