@@ -531,3 +531,20 @@ body { color:var(--editorial-ink); }
  .discovery-search { scroll-margin-top:130px; }
 }
 @media(prefers-reduced-motion:reduce) { .editorial-hero { animation:none; } }
+
+/* Booking screens use the same entrance keyframes, duration and easing
+   as the Profile cards. Apply motion to each ready group, not its children. */
+.route-enter:is([data-page="business"],[data-page="my-bookings"]) .booking-profile-arrival {
+ animation:unified-card-arrive var(--card-arrival-duration) var(--arrival-ease) backwards!important;
+ animation-delay:0s!important;
+}
+@media(hover:hover) and (pointer:fine) {
+ .route-enter[data-page="my-bookings"] .booking-tile:hover {
+  translate:0 -2px; box-shadow:var(--spatial-raised); border-color:#a9c3d5;
+ }
+ .route-enter[data-page="my-bookings"] .booking-tile:focus-within { translate:0 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .route-enter:is([data-page="business"],[data-page="my-bookings"]) .booking-profile-arrival { animation:none!important; }
+ .route-enter[data-page="my-bookings"] .booking-tile:hover { translate:none!important; }
+}

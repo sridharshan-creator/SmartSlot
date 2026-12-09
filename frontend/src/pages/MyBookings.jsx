@@ -48,12 +48,12 @@ export default function MyBookings() {
 
   return (
     <div className="customer-page">
-      <div className="workspace-heading"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>
+      <div className="workspace-heading booking-profile-arrival"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>
       <Notifications />
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}{label}</button>)}</div>
       <div className="space-y-3" aria-busy={loading}>
-        {!loading&&<div key={filter} className="sync-arrival space-y-3">
+        {!loading&&<div key={filter} className="booking-profile-arrival space-y-3">
         {visible.map((b) => (
           <div key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
             <div>
@@ -80,9 +80,10 @@ export default function MyBookings() {
             {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} onChange={load}/>}
             {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}
           </div></div>
-        ))}</div>}
+        ))}
+        {!visible.length && <div className="card py-8 text-center text-slate-500">{rows.length?"No bookings in this view.":"No bookings yet."}</div>}
+        </div>}
         {loading&&<div className="card space-y-3"><div className="skeleton h-5 w-1/2"/><div className="skeleton h-4 w-2/3"/><div className="skeleton h-10 w-full"/></div>}
-        {!loading&&!visible.length && <div className="card py-8 text-center text-slate-500">{rows.length?"No bookings in this view.":"No bookings yet."}</div>}
       </div>
       <AnimatePresence onExitComplete={()=>{if(!qr)setQrUrl(null)}}>{qr && (
         <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.68,ease:[.25,.48,.22,1]}} onClick={() => setQr(null)}>

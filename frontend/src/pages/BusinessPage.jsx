@@ -61,7 +61,7 @@ export default function BusinessPage() {
 
   if (!biz) return msg.text?<p role="alert">{msg.text}</p>:<div className="card space-y-4" role="status" aria-label="Loading business"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-24 w-full"/></div>;
   return (
-    <div className="customer-page booking-page sync-arrival">
+    <div className="customer-page booking-page booking-profile-arrival">
       <button className="btn-ghost mb-4" onClick={()=>nav("/")}><ChevronLeft size={16}/> All businesses</button>
       <section className="discovery-panel workspace-hero mb-5"><span className="eyebrow">Discover / {biz.category}</span><h1 className="page-title">{biz.name}</h1>
       <p className="text-slate-500">{biz.category} · {biz.city} {biz.phone && `· ${biz.phone}`}</p>
@@ -81,7 +81,7 @@ export default function BusinessPage() {
         ))}
       </div>
 
-      {svc&&<div key={svc.id} className="booking-stage sync-arrival"><BookingRules service={svc} business={biz}/>
+      {svc&&<div key={svc.id} className="booking-stage booking-profile-arrival"><BookingRules service={svc} business={biz}/>
       {svc?.last_minute_enabled&&reopenedTimes.length>0&&<section className="card mb-4 space-y-2"><h2 className="font-semibold">{svc.last_minute_label?"Last-minute availability":"Recently available times"}</h2><p className="text-sm">These times are available again after a cancellation. Reopened bookings can be cancelled at least 2 hours before the start.</p>{reopenedTimes.map(t=><button type="button" key={t.start+t.end} className="btn-ghost block text-left" onClick={()=>{setSpecialSelection(true);if(svc.booking_type==="event"){setEventStart(t.start.replace(" ","T"));setEventEnd(t.end.replace(" ","T"));}else{if(svc.booking_type==="hourly")setHours(Math.round((new Date(t.end.replace(" ","T"))-new Date(t.start.replace(" ","T")))/3600000));setDate(t.start.slice(0,10));}}}>{t.start} to {t.end}</button>)}</section>}
       {svc && ["event","request"].includes(svc.booking_type) && <div className="card space-y-3">
         <h2 className="font-semibold">{svc.booking_type==="event"?"Event request":"Project request"}</h2>
@@ -105,7 +105,7 @@ export default function BusinessPage() {
           
 <div className="booking-slot-grid mb-4 flex flex-wrap gap-2" aria-busy={slotsLoading}>
   {slotsLoading&&<div className="flex flex-wrap gap-2" role="status" aria-label="Loading appointment times">{[0,1,2,3].map(i=><div key={i} className="skeleton h-12 w-24"/>)}</div>}
-  {!slotsLoading&&<div key={svc.id+":"+date+":"+hours+":"+slotRefresh} className="sync-arrival flex flex-wrap gap-2 w-full">{slots.map((s) => (
+  {!slotsLoading&&<div key={svc.id+":"+date+":"+hours+":"+slotRefresh} className="booking-profile-arrival flex flex-wrap gap-2 w-full">{slots.map((s) => (
     <button
       key={s.start}
       disabled={!s.available}
@@ -132,7 +132,7 @@ export default function BusinessPage() {
 
          
 {slot && selectedSlot && (
-  <div className="card booking-summary sync-arrival max-w-lg space-y-2">
+  <div className="card booking-summary booking-profile-arrival max-w-lg space-y-2">
     <h3 className="mb-3 text-lg font-semibold">
       Booking Summary
     </h3>
