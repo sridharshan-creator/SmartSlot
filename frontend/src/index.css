@@ -361,3 +361,31 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
  .route-enter > div > :is(h1,.page-title) { animation:none!important; }
  .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):hover { translate:none!important; }
 }
+
+/* Synchronized group motion for booking and dashboard views.
+   A single compositor-friendly fade avoids competing per-card layers and
+   staggered paints. Keep the working Home and Profile motion unchanged. */
+.route-enter:is([data-page="business"],[data-page="my-bookings"],[data-page="provider"],[data-page="admin"]) :is(.card,.discovery-panel,.provider-metric,.admin-metric,.booking-stage,.booking-summary,.page-title):not(.app-sheet) {
+ animation:none!important;
+}
+.route-enter:is([data-page="business"],[data-page="my-bookings"],[data-page="provider"],[data-page="admin"]) .sync-arrival {
+ animation:sync-group-arrive .82s var(--arrival-ease) backwards;
+ animation-delay:0s;
+}
+@keyframes sync-group-arrive {
+ from { opacity:.48; }
+ to { opacity:1; }
+}
+/* The summary is itself a card: opt it back into the group motion. */
+.route-enter[data-page="business"] .booking-summary.sync-arrival { animation:sync-group-arrive .82s var(--arrival-ease) backwards!important; }
+.route-enter:is([data-page="business"],[data-page="my-bookings"],[data-page="provider"],[data-page="admin"]) .sync-arrival.sync-arrival.booking-stage { animation:sync-group-arrive .82s var(--arrival-ease) backwards!important; }
+/* Keep translucent appearance but avoid dozens of expensive live blur layers. */
+.route-enter:is([data-page="business"],[data-page="my-bookings"],[data-page="provider"],[data-page="admin"]) :is(.card,.provider-metric,.discovery-panel):not(.app-sheet) {
+ -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric):not(.app-sheet) {
+ transition:translate .58s var(--arrival-ease),transform .58s var(--arrival-ease),box-shadow .58s var(--arrival-ease),border-color .3s,background-color .3s;
+}
+@media(prefers-reduced-motion:reduce) {
+ .route-enter .sync-arrival,.route-enter[data-page="business"] .booking-summary.sync-arrival,.route-enter:is([data-page="business"],[data-page="my-bookings"],[data-page="provider"],[data-page="admin"]) .sync-arrival.sync-arrival.booking-stage { animation:none!important; }
+}

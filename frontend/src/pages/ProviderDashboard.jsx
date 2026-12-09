@@ -13,9 +13,10 @@ const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures",
 
 function Bookings() {
   const [rows, setRows] = useState([]);
+  const [ready,setReady]=useState(false);
   const [filter,setFilter]=useState("all");
   const [error, setError] = useState("");
-  const load = () => api.get("/provider/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e)));
+  const load = () => api.get("/provider/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e))).finally(()=>setReady(true));
   useEffect(() => {
     load();
     const timer = setInterval(load, 10000);
@@ -24,8 +25,9 @@ function Bookings() {
   const mark = async (id, status) => {
     try { await api.post(`/provider/bookings/${id}/status`, { status }); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
   };
+  if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading bookings"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-28 w-full"/></div>;
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 sync-arrival">
       <CodeCheckin onChange={load}/>
       {error && <p className="text-red-600">{error}</p>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 mb-4">{[["Confirmed",rows.filter(b=>b.status==="confirmed").length],["Awaiting response",rows.filter(b=>["pending","quoted"].includes(b.status)).length],["Completed",rows.filter(b=>b.status==="completed").length],["Total loaded",rows.length]].map(([label,value])=><div key={label} className="provider-metric"><p className="text-xs text-slate-600">{label}</p><strong className="text-2xl text-indigo-700 tabular-nums">{value}</strong></div>)}</div>
@@ -75,12 +77,13 @@ function TimeFields({label,value,onChange,max=10080,min=0,help}){
 }
 
 function Services() {
+  const [ready,setReady]=useState(false);
   const empty = { name: "", description: "", duration_min: 30, price: 0, capacity: 1, lead_minutes: 0, approval_minutes: 0, cancellation_minutes:120, last_minute_enabled:false,last_minute_notice:1440,last_minute_approval:true,last_minute_label:true, booking_type:"fixed", min_hours:1,max_hours:8,turnaround_days:3 };
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(empty);
   const [editId, setEditId] = useState(null);
   const [error, setError] = useState("");
-  const load = () => api.get("/provider/services").then((r) => setRows(r.data.filter((s) => s.active)));
+  const load = () => api.get("/provider/services").then((r) => setRows(r.data.filter((s) => s.active))).catch(e=>setError(errMsg(e))).finally(()=>setReady(true));
   useEffect(() => { load(); }, []);
 
   const save = async (e) => {
@@ -94,8 +97,9 @@ function Services() {
   };
   const del = async (id) => { if (confirm("Remove this service?")) { await api.delete(`/provider/services/${id}`); load(); } };
 
+  if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading services"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-40 w-full"/></div>;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 sync-arrival">
       <form onSubmit={save} className="card provider-form space-y-4">
         <h3 className="section-title">{editId ? "Edit service" : "Add service"}</h3>
         <label className="block text-sm font-medium">Service name<input className="input mt-1" placeholder="Name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
@@ -348,6 +352,6 @@ export default function ProviderDashboard() {
       {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
     </nav>
     <Notifications/>
-    <motion.section key={tab} initial={false}><View/></motion.section>
+    <section key={tab} className={["Bookings","Services"].includes(tab)?"":"sync-arrival"}><View/></section>
   </div>;
 }

@@ -52,9 +52,10 @@ export default function MyBookings() {
       <Notifications />
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}{label}</button>)}</div>
-      <div className="space-y-3" aria-busy={loading}><AnimatePresence>
+      <div className="space-y-3" aria-busy={loading}>
+        {!loading&&<div key={filter} className="sync-arrival space-y-3">
         {visible.map((b) => (
-          <motion.div  initial={false} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.2}} key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
+          <div key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
               <div className="text-sm text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"} · ₹{b.total_price ?? b.service.price}</div>
@@ -78,8 +79,8 @@ export default function MyBookings() {
             {b.status === "quoted" && <QuoteDecision booking={b} onChange={load}/>}
             {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} onChange={load}/>}
             {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}
-          </div></motion.div>
-        ))}</AnimatePresence>
+          </div></div>
+        ))}</div>}
         {loading&&<div className="card space-y-3"><div className="skeleton h-5 w-1/2"/><div className="skeleton h-4 w-2/3"/><div className="skeleton h-10 w-full"/></div>}
         {!loading&&!visible.length && <div className="card py-8 text-center text-slate-500">{rows.length?"No bookings in this view.":"No bookings yet."}</div>}
       </div>

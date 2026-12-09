@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, Check, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -13,7 +12,6 @@ export default function BusinessPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const nav = useNavigate();
-  const reduce=useReducedMotion();
   const [biz, setBiz] = useState(null);
   const [svc, setSvc] = useState(null);
   const [date, setDate] = useState(today());
@@ -63,7 +61,7 @@ export default function BusinessPage() {
 
   if (!biz) return msg.text?<p role="alert">{msg.text}</p>:<div className="card space-y-4" role="status" aria-label="Loading business"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-24 w-full"/></div>;
   return (
-    <div className="customer-page booking-page">
+    <div className="customer-page booking-page sync-arrival">
       <button className="btn-ghost mb-4" onClick={()=>nav("/")}><ChevronLeft size={16}/> All businesses</button>
       <section className="discovery-panel mb-5"><h1 className="page-title">{biz.name}</h1>
       <p className="text-slate-500">{biz.category} · {biz.city} {biz.phone && `· ${biz.phone}`}</p>
@@ -74,16 +72,16 @@ export default function BusinessPage() {
       <h2 className="mb-3 section-title">Choose a service</h2>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
         {biz.services.map((s) => (
-          <motion.button initial={false} transition={{duration:reduce?0:.2}} key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {setSvc(s);setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
+          <button key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {setSvc(s);setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
             className={`card service-tile text-left ${svc?.id === s.id ? "border-indigo-500 ring-1 ring-indigo-500" : ""}`}>
             <div className="flex justify-between gap-2 font-semibold">{s.name}{svc?.id===s.id&&<Check size={18} className="text-indigo-600"/>}</div>
             <div className="text-sm text-slate-500">{s.booking_type==="hourly"?"Hourly":s.booking_type==="event"?"Event package":s.booking_type==="request"?"Custom quote":s.duration_min+" min"} · ₹{s.price}{s.booking_type==="hourly"?"/hr":""}</div>
             <div className="mt-2 text-xs text-slate-600">{s.booking_type==="request"?"Estimated delivery: "+s.turnaround_days+" days":((s.effective_lead_minutes??s.lead_minutes)>0?"Book at least "+friendlyDuration(s.effective_lead_minutes??s.lead_minutes)+" ahead":"Choose any available future time")} · {(s.effective_approval_minutes??s.approval_minutes)>0?"Wait for provider response":"Confirmed instantly"}</div>
-          </motion.button>
+          </button>
         ))}
       </div>
 
-      {svc&&<div key={svc.id} className="booking-stage"><BookingRules service={svc} business={biz}/>
+      {svc&&<div key={svc.id} className="booking-stage sync-arrival"><BookingRules service={svc} business={biz}/>
       {svc?.last_minute_enabled&&reopenedTimes.length>0&&<section className="card mb-4 space-y-2"><h2 className="font-semibold">{svc.last_minute_label?"Last-minute availability":"Recently available times"}</h2><p className="text-sm">These times are available again after a cancellation. Reopened bookings can be cancelled at least 2 hours before the start.</p>{reopenedTimes.map(t=><button type="button" key={t.start+t.end} className="btn-ghost block text-left" onClick={()=>{setSpecialSelection(true);if(svc.booking_type==="event"){setEventStart(t.start.replace(" ","T"));setEventEnd(t.end.replace(" ","T"));}else{if(svc.booking_type==="hourly")setHours(Math.round((new Date(t.end.replace(" ","T"))-new Date(t.start.replace(" ","T")))/3600000));setDate(t.start.slice(0,10));}}}>{t.start} to {t.end}</button>)}</section>}
       {svc && ["event","request"].includes(svc.booking_type) && <div className="card space-y-3">
         <h2 className="font-semibold">{svc.booking_type==="event"?"Event request":"Project request"}</h2>
@@ -107,7 +105,7 @@ export default function BusinessPage() {
           
 <div className="booking-slot-grid mb-4 flex flex-wrap gap-2" aria-busy={slotsLoading}>
   {slotsLoading&&<div className="flex flex-wrap gap-2" role="status" aria-label="Loading appointment times">{[0,1,2,3].map(i=><div key={i} className="skeleton h-12 w-24"/>)}</div>}
-  {!slotsLoading&&slots.map((s) => (
+  {!slotsLoading&&<div key={svc.id+":"+date+":"+hours+":"+slotRefresh} className="sync-arrival flex flex-wrap gap-2 w-full">{slots.map((s) => (
     <button
       key={s.start}
       disabled={!s.available}
@@ -123,7 +121,7 @@ export default function BusinessPage() {
         {s.available_seats} {s.available_seats === 1 ? "seat" : "seats"} left
       </div>
     </button>
-  ))}
+  ))}</div>}
 
   {!slotsLoading&&!slots.length && (
     <p className="text-sm text-slate-500">
@@ -134,7 +132,7 @@ export default function BusinessPage() {
 
          
 {slot && selectedSlot && (
-  <div className="card booking-summary max-w-lg space-y-2">
+  <div className="card booking-summary sync-arrival max-w-lg space-y-2">
     <h3 className="mb-3 text-lg font-semibold">
       Booking Summary
     </h3>
