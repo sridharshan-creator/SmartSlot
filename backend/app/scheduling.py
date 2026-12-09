@@ -54,7 +54,9 @@ def deadline(service, start, now, last_minute=False):
 def available_seats(service, start, end, exclude=None):
     now = datetime.now()
     q = Booking.query.filter(Booking.business_id == service.business_id,
-        or_(Booking.status == "confirmed", Booking.status.in_(["pending","quoted"]) & (Booking.response_deadline > now)))
+        or_(Booking.status == "confirmed",
+            (Booking.status == "completed") & (Booking.booking_type != "request") & (Booking.end_dt > now),
+            Booking.status.in_(["pending","quoted"]) & (Booking.response_deadline > now)))
     if exclude is not None:
         q = q.filter(Booking.id != exclude)
     if blocked(service, start, end):

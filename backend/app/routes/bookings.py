@@ -65,7 +65,7 @@ def create(u):
     if not ok:
         return err("Project capacity is full" if kind=="request" else "Selected time is outside working hours or has no remaining capacity",409)
     # Prevent overlapping bookings for the same customer and service
-    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, Booking.status.in_(["confirmed", "pending", "quoted"]),
+    clash = Booking.query.filter(Booking.customer_id == u.id, Booking.service_id == s.id, (Booking.status.in_(["confirmed", "pending", "quoted"]) | ((Booking.status == "completed") & (Booking.booking_type != "request") & (Booking.end_dt > now))),
                                  Booking.start_dt < end, Booking.end_dt > start).first()
     if clash:
         return err("You already have a booking for this service at that time", 409)

@@ -41,7 +41,8 @@ function Bookings() {
               <button className="btn-ghost disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_complete} onClick={() => mark(b.id, "completed")}>Complete</button>
               <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_cancel} onClick={() => mark(b.id, "cancelled")}>Cancel</button>
               {!b.can_provider_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes {friendlyDuration(b.cancellation_minutes??120)} before the appointment.</p>}
-              {!b.can_provider_complete && <p className="w-full text-xs text-slate-500">Completion requires customer check-in.</p>}
+              {!b.can_provider_complete && <p className="w-full text-xs text-slate-500">{!b.checked_in_at?"Check in the customer before completing the appointment.":b.completion_available_at?"You can complete this appointment from "+new Date(b.completion_available_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"medium"})+". At least half the scheduled time must pass.":"Completion is not available yet."}</p>}
+              {b.can_provider_complete&&b.booking_type!=="request"&&<p className="w-full text-xs text-slate-500">Mark complete when the service is finished. The original time remains reserved until "+b.end+".</p>}
             </div>
           )}
         </div>

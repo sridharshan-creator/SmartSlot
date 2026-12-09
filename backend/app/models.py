@@ -129,6 +129,13 @@ class Booking(db.Model):
     business = db.relationship("Business")
     service = db.relationship("Service")
 
+    @property
+    def completion_available_at(self):
+        return self.start_dt + (self.end_dt - self.start_dt) / 2 if self.booking_type != "request" else None
+
+    def can_complete(self, now):
+        return self.status == "confirmed" and (self.booking_type == "request" or (self.checked_in_at is not None and now >= self.completion_available_at))
+
     def to_dict(self):
         now = datetime.now()
         return {"id": self.id, "code": self.code, "status": self.status, "notes": self.notes,
@@ -146,7 +153,8 @@ class Booking(db.Model):
                 "review": self.review.to_dict() if self.review else None,
                 "can_customer_cancel": self.status in ("pending", "quoted") or (self.status == "confirmed" and self.start_dt - now >= timedelta(minutes=self.cancellation_minutes)),
                 "can_provider_cancel": self.status == "confirmed" and self.start_dt - now >= timedelta(minutes=self.cancellation_minutes),
-                "can_provider_complete": self.status == "confirmed" and (self.booking_type == "request" or (self.checked_in_at is not None and now >= self.start_dt)),
+                "can_provider_complete": self.can_complete(now),
+                "completion_available_at": self.completion_available_at.isoformat() if self.completion_available_at else None,
                 "start": self.start_dt.strftime("%Y-%m-%d %H:%M"), "end": self.end_dt.strftime("%Y-%m-%d %H:%M"),
                 "customer": {"id": self.customer.id, "name": self.customer.name, "email": self.customer.email},
                 "business": {"id": self.business.id, "name": self.business.name, "city": self.business.city},

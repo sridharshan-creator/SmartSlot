@@ -249,8 +249,10 @@ def set_status(u, bid):
             b.cancelled_by = "customer"
             b.status_reason = "Customer did not arrive (provider reported)"
         elif status == "completed":
-            if b.booking_type != "request" and (not b.checked_in_at or now < b.start_dt):
-                return err("Check in the customer first", 409)
+            if not b.can_complete(now):
+                if not b.checked_in_at:
+                    return err("Check in the customer first", 409)
+                return err(f"You can complete this booking from {b.completion_available_at:%d %b %Y, %I:%M:%S %p}, after half the scheduled duration has passed", 409)
         elif status == "cancelled":
             if b.start_dt - now < timedelta(minutes=b.cancellation_minutes):
                 return err(f"Normal cancellation requires {b.cancellation_minutes/60:g} hours notice", 409)

@@ -98,7 +98,7 @@ def reschedule(u,bid):
         return err("Please make a new booking to use a reopened last-minute time",409)
     if end>now+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]) or not validate_period(b.service,start,end,exclude=b.id):
         return err("New time unavailable",409)
-    if Booking.query.filter(Booking.id!=b.id,Booking.customer_id==b.customer_id,Booking.service_id==b.service_id,Booking.status.in_(["confirmed","pending","quoted"]),Booking.start_dt<end,Booking.end_dt>start).first():
+    if Booking.query.filter(Booking.id!=b.id,Booking.customer_id==b.customer_id,Booking.service_id==b.service_id,(Booking.status.in_(["confirmed","pending","quoted"]) | ((Booking.status=="completed") & (Booking.booking_type!="request") & (Booking.end_dt>now))),Booking.start_dt<end,Booking.end_dt>start).first():
         return err("Customer already booked that service",409)
     if u.role=="provider":
         b.proposed_start=start
