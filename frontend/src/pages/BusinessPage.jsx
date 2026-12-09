@@ -74,7 +74,7 @@ export default function BusinessPage() {
         ))}
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>{svc&&<motion.div key={svc.id} initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:reduce?0:.24}}><BookingRules service={svc} business={biz}/></motion.div>}</AnimatePresence>
+      <AnimatePresence mode="wait" initial={false}>{svc&&<motion.div key={svc.id} initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:reduce?0:.4,ease:[.22,.75,.18,1]}}><BookingRules service={svc} business={biz}/></motion.div>}</AnimatePresence>
       {svc?.last_minute_enabled&&reopenedTimes.length>0&&<section className="card mb-4 space-y-2"><h2 className="font-semibold">{svc.last_minute_label?"Last-minute availability":"Recently available times"}</h2><p className="text-sm">These times are available again after a cancellation. Reopened bookings can be cancelled at least 2 hours before the start.</p>{reopenedTimes.map(t=><button type="button" key={t.start+t.end} className="btn-ghost block text-left" onClick={()=>{setSpecialSelection(true);if(svc.booking_type==="event"){setEventStart(t.start.replace(" ","T"));setEventEnd(t.end.replace(" ","T"));}else{if(svc.booking_type==="hourly")setHours(Math.round((new Date(t.end.replace(" ","T"))-new Date(t.start.replace(" ","T")))/3600000));setDate(t.start.slice(0,10));}}}>{t.start} to {t.end}</button>)}</section>}
       {svc && ["event","request"].includes(svc.booking_type) && <div className="card space-y-3">
         <h2 className="font-semibold">{svc.booking_type==="event"?"Event request":"Project request"}</h2>
@@ -124,7 +124,7 @@ export default function BusinessPage() {
 
          
 {slot && selectedSlot && (
-  <motion.div className="card max-w-lg space-y-2" initial={reduce?false:{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={reduce?{duration:0}:{type:"spring",stiffness:280,damping:30}}>
+  <motion.div className="card max-w-lg space-y-2" initial={reduce?false:{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={reduce?{duration:0}:{duration:.48,ease:[.22,.75,.18,1]}}>
     <h3 className="mb-3 text-lg font-semibold">
       Booking Summary
     </h3>

@@ -345,9 +345,9 @@ export default function ProviderDashboard() {
   return <div>
     <section className="discovery-panel provider-hero"><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
     <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">
-      {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{duration:reduce?0:.3,ease:[.22,1,.36,1]}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
+      {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
     </nav>
     <Notifications/>
-    <motion.section key={tab} initial={reduce?false:{opacity:.4}} animate={{opacity:1}} transition={{duration:reduce?0:.23,ease:[.22,1,.36,1]}}><View/></motion.section>
+    <motion.section key={tab} initial={reduce?false:{opacity:.4}} animate={{opacity:1}} transition={{duration:reduce?0:.42,ease:[.22,.75,.18,1]}}><View/></motion.section>
   </div>;
 }

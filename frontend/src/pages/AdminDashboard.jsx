@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from "framer-motion";
+import { Users, Store, CalendarDays, CalendarCheck, LayoutDashboard } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import api, { errMsg } from "../api";
@@ -6,6 +8,7 @@ import { ReviewPanel } from "../components/Reviews";
 import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
 export default function AdminDashboard() {
+  const reduce=useReducedMotion();
   const [stats, setStats] = useState(null);
   const [tab,setTab]=useState("Overview");
   const [expanded,setExpanded]=useState({});
@@ -42,15 +45,15 @@ export default function AdminDashboard() {
       load();
     } catch (e) { setError(errMsg(e)); } finally { setBusyId(null); }
   };
-  if (!stats) return <p>{error || "Loading…"}</p>;
+  if (!stats) return error?<p role="alert">{error}</p>:<div className="card space-y-4" role="status" aria-label="Loading dashboard"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-24 w-full"/><div className="skeleton h-40 w-full"/></div>;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Admin dashboard</h1>
+      <section className="discovery-panel"><h1 className="page-title">Admin dashboard</h1><p className="mt-2 text-sm text-slate-600">Monitor platform activity and manage providers and customers.</p></section>
       {error && <p className="text-red-600">{error}</p>}
-      <nav className="flex flex-wrap gap-2">{["Overview","Providers","Customers"].map(t=><button key={t} className={tab===t?"btn":"btn-ghost"} onClick={()=>setTab(t)}>{t}{t==="Providers"?" ("+biz.length+")":t==="Customers"?" ("+users.filter(u=>u.role==="customer").length+")":""}</button>)}</nav>
-      {tab==="Overview"&&<><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[["Customers", users.filter(u=>u.role==="customer").length], ["Providers", stats.businesses], ["Bookings", stats.bookings], ["Upcoming/active", stats.confirmed]].map(([k, v]) => (
-          <div key={k} className="card"><div className="text-sm text-slate-500">{k}</div><div className="text-2xl font-bold">{v}</div></div>
+      <nav className="provider-tabs" aria-label="Admin dashboard sections">{["Overview","Providers","Customers"].map(t=><button key={t} className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="admin-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}{t==="Overview"?<LayoutDashboard size={17}/>:t==="Providers"?<Store size={17}/>:<Users size={17}/>} {t}{t==="Providers"?" ("+biz.length+")":t==="Customers"?" ("+users.filter(u=>u.role==="customer").length+")":""}</button>)}</nav>
+      <motion.div key={tab} initial={reduce?false:{opacity:.3}} animate={{opacity:1}} transition={{duration:reduce?0:.42,ease:[.22,.75,.18,1]}} className="space-y-5">{tab==="Overview"&&<><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[["Customers", users.filter(u=>u.role==="customer").length,Users], ["Providers", stats.businesses,Store], ["Bookings", stats.bookings,CalendarDays], ["Upcoming/active", stats.confirmed,CalendarCheck]].map(([k, v,Icon]) => (
+          <div key={k} className="card admin-metric"><div className="flex items-center justify-between gap-2 text-sm text-slate-600">{k}<Icon size={20} className="text-indigo-600"/></div><div className="text-3xl font-bold text-indigo-800 tabular-nums">{v}</div></div>
         ))}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -58,7 +61,7 @@ export default function AdminDashboard() {
           <div key={title} className="card h-64">
             <h3 className="mb-2 text-sm font-semibold">{title}</h3>
             <ResponsiveContainer width="100%" height="85%">
-              <BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey={key} fontSize={12} /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#4f46e5" /></BarChart>
+              <BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey={key} fontSize={12} /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#159bdc" radius={[5,5,0,0]} isAnimationActive={!reduce} animationDuration={550} /></BarChart>
             </ResponsiveContainer>
           </div>
         ))}
@@ -72,7 +75,7 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {["", ...groupNames].map(c => {
             const count = c ? biz.filter(b => groupOf(b) === c).length : biz.length;
-            return <button key={c || "all"} className={"card text-left " + (categoryFilter === c ? "ring-2 ring-indigo-500" : "")} onClick={() => setCategoryFilter(c)}>
+            return <button key={c || "all"} className="card admin-category" aria-pressed={categoryFilter===c} onClick={() => setCategoryFilter(c)}>
               <span className="text-sm text-slate-500">{c === "Clinic" ? "Clinic / Medical" : c || "All businesses"}</span>
               <div className="text-xl font-bold">{count}</div>
             </button>;
@@ -84,7 +87,7 @@ export default function AdminDashboard() {
           if (!rows.length) return null;
           return <div key={c} className="space-y-2">
             <h3 className="font-semibold">{c === "Clinic" ? "Clinic / Medical" : c} ({rows.length})</h3>
-            {rows.map(b => <div key={b.id} className="card flex flex-wrap items-center justify-between gap-3">
+            {rows.map(b => <div key={b.id} className="card provider-row">
               <div className="flex-1"><b>{b.name}</b><p className="text-sm text-slate-500">{b.city || "Location not set"} · {b.category}</p>
                 <p className="text-sm">Owner: {b.owner?.name} · {b.owner?.email}</p><p className="text-xs">Account: {b.owner?.is_active?"Active":"Disabled"} · {b.services?.length||0} services</p><span className={"text-xs " + (b.is_active ? "text-green-700" : "text-red-600")}>{b.is_active ? "Active" : "Inactive"}</span></div>
               <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +97,7 @@ export default function AdminDashboard() {
                 <button className="btn-ghost" disabled={busyId === b.id || !drafts[b.id] || drafts[b.id] === b.category} onClick={() => changeCategory(b)}>Save category</button>
                 <button className="btn-ghost" onClick={() => toggle("businesses", b.id, !b.is_active)}>{b.is_active ? "Deactivate" : "Activate"}</button>
               </div>
-              {expanded[b.id]&&<div className="w-full overflow-x-auto border-t pt-3"><table className="w-full text-sm"><thead><tr>{["Service ID","Service","Booking type","Price (₹)","Duration / limits","Capacity","Advance / approval","Cancellation notice","Status"].map(h=><th className="p-2 text-left" key={h}>{h}</th>)}</tr></thead><tbody>{(b.services||[]).map(s=><tr className="border-t" key={s.id}>{[s.id,s.name,s.booking_type,s.price+(s.booking_type==="hourly"?"/hr":""),s.booking_type==="hourly"?s.min_hours+"–"+s.max_hours+" hrs":s.booking_type==="event"?"Up to "+s.max_hours+" hrs":s.booking_type==="request"?s.turnaround_days+" days":s.duration_min+" min",s.capacity,s.lead_minutes+" min / "+(s.approval_minutes?s.approval_minutes+" min":"instant"),(s.cancellation_minutes??120)/60+" hrs",s.active?"Active":"Inactive"].map((v,i)=><td key={i} className="p-2">{v}</td>)}</tr>)}</tbody></table>{!b.services?.length&&<p>No services</p>}</div>}
+              {expanded[b.id]&&<div className="w-full overflow-x-auto border-t pt-3"><table className="w-full text-sm admin-table"><thead><tr>{["Service ID","Service","Booking type","Price (₹)","Duration / limits","Capacity","Advance / approval","Cancellation notice","Status"].map(h=><th className="p-2 text-left" key={h}>{h}</th>)}</tr></thead><tbody>{(b.services||[]).map(s=><tr className="border-t" key={s.id}>{[s.id,s.name,s.booking_type,s.price+(s.booking_type==="hourly"?"/hr":""),s.booking_type==="hourly"?s.min_hours+"–"+s.max_hours+" hrs":s.booking_type==="event"?"Up to "+s.max_hours+" hrs":s.booking_type==="request"?s.turnaround_days+" days":s.duration_min+" min",s.capacity,s.lead_minutes+" min / "+(s.approval_minutes?s.approval_minutes+" min":"instant"),(s.cancellation_minutes??120)/60+" hrs",s.active?"Active":"Inactive"].map((v,i)=><td key={i} className="p-2">{v}</td>)}</tr>)}</tbody></table>{!b.services?.length&&<p>No services</p>}</div>}
             </div>)}
           </div>;
         })}
@@ -104,13 +107,13 @@ export default function AdminDashboard() {
         <h2 className="mb-2 font-semibold">Customers</h2><input className="input mb-3" placeholder="Search customer name or email" value={customerSearch} onChange={e=>setCustomerSearch(e.target.value)}/>
         <div className="space-y-2">
           {users.filter(u=>u.role==="customer"&&[u.name,u.email].some(v=>v.toLowerCase().includes(customerSearch.toLowerCase()))).map((u) => (
-            <div key={u.id} className="card flex items-center justify-between">
+            <div key={u.id} className="card provider-row">
               <span>{u.name} <span className="text-sm text-slate-500">{u.email} · {u.role}</span></span>
               {u.role !== "admin" && <button className="btn-ghost" onClick={() => toggle("users", u.id, !u.is_active)}>{u.is_active ? "Disable" : "Enable"}</button>}
             </div>
           ))}
         </div>
-      </section>}
+      </section>}</motion.div>
     </div>
   );
 }

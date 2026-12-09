@@ -49,10 +49,10 @@ export default function MyBookings() {
       <h1 className="page-title mb-2">My bookings</h1><p className="mb-5 text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p>
       <Notifications />
       {error && <p className="mb-2 text-red-600">{error}</p>}
-      <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{type:"spring",stiffness:350,damping:32}}/>}{label}</button>)}</div>
+      <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}{label}</button>)}</div>
       <motion.div  className="space-y-3"><AnimatePresence initial={false}>
         {visible.map((b) => (
-          <motion.div  initial={reduce?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.2}} key={b.id} className="card booking-tile flex flex-wrap items-center justify-between">
+          <motion.div  initial={reduce?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.36,ease:[.22,.75,.18,1]}} key={b.id} className="card booking-tile flex flex-wrap items-center justify-between">
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
               <div className="text-sm text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"} · ₹{b.total_price ?? b.service.price}</div>
@@ -82,8 +82,8 @@ export default function MyBookings() {
         {!loading&&!visible.length && <div className="card py-8 text-center text-slate-500">{rows.length?"No bookings in this view.":"No bookings yet."}</div>}
       </motion.div>
       <AnimatePresence>{qr && (
-        <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => setQr(null)}>
-          <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:36,scale:.98,opacity:0}} animate={{y:0,scale:1,opacity:1}} exit={{y:24,opacity:0}} transition={reduce?{duration:0}:{type:"spring",stiffness:280,damping:29}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
+        <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.4,ease:[.22,.75,.18,1]}} onClick={() => setQr(null)}>
+          <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:36,scale:.98,opacity:0}} animate={{y:0,scale:1,opacity:1}} exit={{y:24,opacity:0}} transition={reduce?{duration:0}:{duration:.5,ease:[.22,.75,.18,1]}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
             <p className="text-xs break-all">Check-in code: SMARTSLOT:{qr.b.code}</p>
             <img src={qr.url} alt="QR pass" className="mx-auto w-56" />
             <p className="mt-2 text-sm">{qr.b.service.name} · {qr.b.start}</p>

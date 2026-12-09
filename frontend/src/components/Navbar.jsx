@@ -8,7 +8,7 @@ function Navigation({items,id}){
  return items.map(({to,label,Icon})=>{
   const active=to==="/"?location.pathname==="/":location.pathname===to||location.pathname.startsWith(to+"/");
   return <NavLink key={to} to={to} end={to==="/"} className="nav-pill" aria-current={active?"page":undefined}>
-    {active&&<motion.span className="nav-indicator" layoutId={id} transition={reduce?{duration:0}:{duration:.3,ease:[.22,1,.36,1]}}/>}
+    {active&&<motion.span className="nav-indicator" layoutId={id} transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}
     <Icon size={18} strokeWidth={1.8}/><span>{label}</span>
   </NavLink>;
  });

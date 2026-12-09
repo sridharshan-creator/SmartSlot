@@ -26,7 +26,7 @@ function Protected({ role, children }) {
 function PageLayout(){
  const location=useLocation(),reduce=useReducedMotion();
  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
- return <><Navbar/><main className="app-shell"><motion.div key={location.pathname} initial={reduce?false:{opacity:.35}} animate={{opacity:1}} transition={{duration:reduce?0:.26,ease:[.22,1,.36,1]}}>
+ return <><Navbar/><main className="app-shell"><motion.div key={location.pathname} initial={reduce?false:{opacity:.25}} animate={{opacity:1}} transition={{duration:reduce?0:.48,ease:[.22,.75,.18,1]}}>
  <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
