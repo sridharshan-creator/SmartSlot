@@ -108,7 +108,7 @@ export default function Home() {
   };
 
   return (
-    <div className="customer-page">
+    <div className="customer-page workspace-discovery">
       <h1 className="page-title mb-2">
         Book any service, in one place
       </h1>
