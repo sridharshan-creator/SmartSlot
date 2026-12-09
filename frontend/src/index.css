@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Satoshi", "DM Sans Variable", "Segoe UI", sans-serif;
+  --font-sans: "Chillax", "DM Sans Variable", "Segoe UI", sans-serif;
   --color-indigo-50: #f0f9ff;
   --color-indigo-100: #e0f2fe;
   --color-indigo-200: #bae6fd;
@@ -14,7 +14,7 @@
   --color-indigo-900: #0c4a6e;
 }
 :root {
-  font-family: "Satoshi", "DM Sans Variable", "Segoe UI", sans-serif;
+  font-family: "Chillax", "DM Sans Variable", "Segoe UI", sans-serif;
   color: #17212b;
   background: #f5f7fa;
   font-synthesis: none;
@@ -308,3 +308,15 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
 .route-enter[data-page="profile"] .profile-page > h1 { animation:focus-arrive .78s var(--arrival-ease) backwards; }
 @media(max-width:640px) { .route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card { animation:profile-form-arrive .78s var(--arrival-ease) backwards; } }
 @media(prefers-reduced-motion:reduce) { .route-enter > div > :is(h1,.page-title,.discovery-panel,.provider-hero),.route-enter[data-page="profile"] .profile-page > h1,.route-enter[data-page="profile"] .profile-form,.route-enter > form.auth-card,.admin-metric,.provider-metric { animation:none; } }
+
+/* Booking content enters as individual surfaces; avoid competing motion and
+   avoid a full-page transform that would disturb fixed dialogs. */
+.booking-stage { animation:booking-stage-arrive .82s var(--arrival-ease) backwards; }
+.booking-summary { animation:booking-stage-arrive .78s var(--arrival-ease) backwards; }
+@keyframes booking-stage-arrive { from { opacity:.25; translate:0 12px; } to { opacity:1; translate:0 0; } }
+.booking-slot-grid { min-height:52px; }
+.booking-slot-grid > button { transition:background-color .32s,border-color .32s,box-shadow .32s,transform .58s var(--arrival-ease); }
+.booking-slot-grid > button:not(:disabled):active { transform:scale(.97); }
+.booking-page .service-tile { -webkit-backdrop-filter:none; backdrop-filter:none; }
+.booking-motion-row > .booking-tile { -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(145deg,#f1faffed,#dceffbe8); }
+@media(prefers-reduced-motion:reduce) { .booking-stage,.booking-summary { animation:none; } .booking-slot-grid > button:active { transform:none; } }

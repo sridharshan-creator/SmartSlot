@@ -16,6 +16,7 @@ export default function MyBookings() {
   const [filter,setFilter]=useState("all");
   const reduce=useReducedMotion();
   const [qr, setQr] = useState(null);
+  const [qrUrl,setQrUrl]=useState(null);
   const [error, setError] = useState("");
 
   const load = () => api.get("/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e))).finally(()=>setLoading(false));
@@ -25,7 +26,8 @@ export default function MyBookings() {
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(()=>{if(!qr)return;const close=e=>{if(e.key==="Escape")setQr(null)};window.addEventListener("keydown",close);return()=>{window.removeEventListener("keydown",close);URL.revokeObjectURL(qr.url)}},[qr]);
+  useEffect(()=>{if(!qr)return;const close=e=>{if(e.key==="Escape")setQr(null)};window.addEventListener("keydown",close);return()=>{window.removeEventListener("keydown",close)}},[qr]);
+  useEffect(()=>()=>{if(qrUrl)URL.revokeObjectURL(qrUrl)},[qrUrl]);
   const visible=rows.filter(b=>filter==="all"||(filter==="active"?["confirmed","pending","quoted"].includes(b.status)||b.replacement_eligible:!["confirmed","pending","quoted"].includes(b.status)&&!b.replacement_eligible));
   const cancel = async (id) => {
     if (!confirm("Cancel this booking?")) return;
@@ -34,7 +36,7 @@ export default function MyBookings() {
   const showQr = async (b) => {
     try {
       const r = await api.get(`/bookings/${b.id}/qr`, { responseType: "blob" });
-      setQr({ url: URL.createObjectURL(r.data), b });
+      const url=URL.createObjectURL(r.data);setQrUrl(url);setQr({url,b});
     } catch (e) { setError(errMsg(e)); }
   };
   const pdf = async (b) => {
@@ -50,9 +52,9 @@ export default function MyBookings() {
       <Notifications />
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}{label}</button>)}</div>
-      <motion.div  className="space-y-3"><AnimatePresence initial={false}>
+      <div className="space-y-3" aria-busy={loading}><AnimatePresence>
         {visible.map((b,i) => (
-          <motion.div  initial={reduce?false:{opacity:.2,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.72,delay:reduce?0:Math.min(i,2)*.07,ease:[.25,.48,.22,1]}} key={b.id} className="card booking-tile flex flex-wrap items-center justify-between">
+          <motion.div  initial={reduce?false:{opacity:.2,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.72,delay:reduce?0:Math.min(i,2)*.07,ease:[.25,.48,.22,1]}} key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
               <div className="text-sm text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"} · ₹{b.total_price ?? b.service.price}</div>
@@ -76,12 +78,12 @@ export default function MyBookings() {
             {b.status === "quoted" && <QuoteDecision booking={b} onChange={load}/>}
             {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} onChange={load}/>}
             {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}
-          </motion.div>
+          </div></motion.div>
         ))}</AnimatePresence>
         {loading&&<div className="card space-y-3"><div className="skeleton h-5 w-1/2"/><div className="skeleton h-4 w-2/3"/><div className="skeleton h-10 w-full"/></div>}
         {!loading&&!visible.length && <div className="card py-8 text-center text-slate-500">{rows.length?"No bookings in this view.":"No bookings yet."}</div>}
-      </motion.div>
-      <AnimatePresence>{qr && (
+      </div>
+      <AnimatePresence onExitComplete={()=>{if(!qr)setQrUrl(null)}}>{qr && (
         <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.68,ease:[.25,.48,.22,1]}} onClick={() => setQr(null)}>
           <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:64,scale:.985,opacity:.45}} animate={{y:0,scale:1,opacity:1}} exit={reduce?{opacity:1}:{y:42,scale:.99,opacity:0}} transition={reduce?{duration:0}:{duration:.78,ease:[.25,.48,.22,1]}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
             <p className="text-xs break-all">Check-in code: SMARTSLOT:{qr.b.code}</p>
