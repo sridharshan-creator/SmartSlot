@@ -147,3 +147,12 @@ body { background:radial-gradient(ellipse at 12% 14%,#b8e5fd 0%,transparent 56%)
 .admin-table tr { border-color:#c5dfed; }
 @media(max-width:640px) { body { background-attachment:scroll; } .card,.provider-metric { -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); } }
 @media(prefers-reduced-motion:reduce) { .business-tile:hover,.business-tile:active,.service-tile:active,.category-chip:active,.btn:active:not(:disabled),.btn-ghost:active:not(:disabled) { transform:none; } }
+
+/* Restore capsule-shaped glass navigation across all roles. */
+.nav-group,.provider-tabs,.mobile-nav { border-radius:999px; }
+.nav-pill,.nav-indicator,.provider-tabs .nav-pill,.mobile-nav .nav-pill { border-radius:999px; }
+.provider-tabs { width:fit-content; max-width:100%; padding:5px; }
+.nav-group { padding:5px; }
+.mobile-nav { padding:6px; }
+.category-chip { border-radius:999px; }
+@media(max-width:640px) { .provider-tabs { width:100%; } .mobile-nav .nav-pill { min-height:52px; } }
