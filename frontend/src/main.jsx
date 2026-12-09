@@ -26,7 +26,7 @@ function Protected({ role, children }) {
 function PageLayout(){
  const location=useLocation();
  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
- return <div className="workspace-frame"><Navbar/><main className="app-shell workspace-content"><div className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
+ return <><Navbar/><main className="app-shell"><div className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
  <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
@@ -38,7 +38,7 @@ function PageLayout(){
             <Route path="/admin" element={<Protected role="admin"><AdminDashboard /></Protected>} />
             <Route path="*" element={<p className="p-8">Page not found.</p>} />
           </Routes>
- </div></main></div>
+ </div></main></>;
 }
 function App(){
  return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><PageLayout/></MotionConfig></BrowserRouter></AuthProvider>;
