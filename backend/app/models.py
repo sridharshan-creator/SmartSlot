@@ -105,6 +105,9 @@ class Availability(db.Model):
 
 
 class Booking(db.Model):
+    reminder_day_start = db.Column(db.DateTime)
+    reminder_hour_start = db.Column(db.DateTime)
+    reminder_response_key = db.Column(db.String(80))
     replacement_eligible = db.Column(db.Boolean, nullable=False, default=False)
     replacement_booking_id = db.Column(db.Integer)
     last_minute = db.Column(db.Boolean, nullable=False, default=False)

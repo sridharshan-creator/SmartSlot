@@ -1,10 +1,22 @@
 import { useEffect, useState } from "react";
+import { Bell, CheckCheck } from "lucide-react";
 import api, { errMsg } from "../api";
 export function Notifications(){
-  const [rows,setRows]=useState([]),[open,setOpen]=useState(false),[error,setError]=useState("");
-  const load=()=>api.get("/notifications").then(r=>setRows(r.data)).catch(e=>setError(errMsg(e)));
+  const [rows,setRows]=useState([]),[open,setOpen]=useState(false),[error,setError]=useState(""),[filter,setFilter]=useState("all"),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+  const load=()=>api.get("/notifications").then(r=>{setRows(r.data);setError("")}).catch(e=>setError(errMsg(e))).finally(()=>setLoading(false));
   useEffect(()=>{load();const t=setInterval(load,10000);return()=>clearInterval(t)},[]);
-  return <div className="mb-3"><button className="btn-ghost" onClick={()=>setOpen(!open)}>Notifications ({rows.filter(n=>!n.read).length})</button>{open&&<div className="card space-y-2"><button className="btn-ghost" onClick={()=>api.post("/notifications/read").then(load).catch(e=>setError(errMsg(e)))}>Mark all read</button>{error&&<p>{error}</p>}{rows.map(n=><p key={n.id} className={n.read?"text-sm text-slate-500":"text-sm font-medium"}>{n.message}</p>)}</div>}</div>;
+  const unread=rows.filter(n=>!n.read).length;
+  const visible=filter==="unread"?rows.filter(n=>!n.read):rows;
+  const mark=async()=>{setBusy(true);try{await api.post("/notifications/read");await load()}catch(e){setError(errMsg(e))}finally{setBusy(false)}};
+  return <div className="mb-3">
+    <button type="button" className="btn-ghost" aria-expanded={open} onClick={()=>setOpen(!open)}><Bell size={16}/> Notifications {unread>0&&<span className="rounded-full bg-indigo-100 px-2 text-xs text-indigo-800">{unread}</span>}</button>
+    {open&&<section className="card mt-2 space-y-3" aria-label="Notification centre">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="section-title">Notifications</h2><button type="button" className="btn-ghost" disabled={busy||!unread} onClick={mark}><CheckCheck size={16}/> Mark all read</button></div>
+      <div className="flex gap-2">{[["all","All"],["unread","Unread"]].map(([k,label])=><button key={k} type="button" className="category-chip" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{label}</button>)}</div>
+      {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
+      {loading?<p className="text-sm text-slate-500">Loading notifications…</p>:!visible.length?<p className="text-sm text-slate-500">{filter==="unread"?"You're all caught up.":"No notifications yet."}</p>:<div className="max-h-96 overflow-auto">{visible.map(n=><article key={n.id} className="border-b border-slate-200 py-3 last:border-0"><div className="flex items-start gap-2">{!n.read&&<span aria-label="Unread" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-600"/>}<div><p className={n.read?"text-sm text-slate-600":"text-sm font-medium"}>{n.message}</p><time className="text-xs text-slate-500" dateTime={n.created_at}>{new Date(n.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</time></div></div></article>)}</div>}
+    </section>}
+  </div>;
 }
 export function Closures(){
   const [rows,setRows]=useState([]),[services,setServices]=useState([]),[error,setError]=useState("");

@@ -10,9 +10,14 @@ def expire_requests(now=None):
     now = now or datetime.now()
     rows = Booking.query.filter(Booking.status.in_(["pending", "quoted"]), Booking.response_deadline <= now).all()
     for b in rows:
-        b.status, b.status_reason = "expired", "Provider response deadline passed"
-        notify(b.customer_id, f"Appointment #{b.id} expired: {b.service.name}")
-        notify(b.business.owner_id, f"Appointment #{b.id} expired")
+        old_status = b.status
+        reason = "Customer quote response deadline passed" if old_status == "quoted" else "Provider response deadline passed"
+        changed = Booking.query.filter(Booking.id == b.id, Booking.status == old_status,
+            Booking.response_deadline == b.response_deadline, Booking.response_deadline <= now).update(
+            {"status": "expired", "status_reason": reason}, synchronize_session=False)
+        if changed:
+            notify(b.customer_id, f"Appointment #{b.id} expired: {b.service.name}. {reason}.")
+            notify(b.business.owner_id, f"Appointment #{b.id} expired. {reason}.")
     if rows:
         db.session.commit()
 
