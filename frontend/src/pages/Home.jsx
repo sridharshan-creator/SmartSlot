@@ -224,9 +224,9 @@ export default function Home() {
 
       {loading && !list.length && <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Finding services">{[0,1,2,3].map(i=><div key={i} className="card space-y-3"><div className="skeleton h-5 w-2/3"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-12 w-full"/></div>)}</div>}
 
-      <motion.div layout={!reduce} className="grid gap-3 sm:grid-cols-2" aria-busy={loading}>
+      <motion.div  className="grid gap-3 sm:grid-cols-2" aria-busy={loading}>
         <AnimatePresence initial={false}>{list.map((b) => (
-          <motion.div layout={!reduce} key={b.id} initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:reduce?0:.22}}><Link
+          <motion.div  key={b.id} initial={reduce?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.22}}><Link
             key={b.id}
             to={`/business/${b.id}`}
             className="card business-tile"

@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useLayoutEffect} from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "@fontsource-variable/dm-sans";
@@ -25,7 +25,8 @@ function Protected({ role, children }) {
 
 function PageLayout(){
  const location=useLocation(),reduce=useReducedMotion();
- return <><Navbar/><main className="app-shell"><AnimatePresence mode="wait" initial={false}><motion.div key={location.pathname} initial={reduce?false:{opacity:0,y:12,scale:.992}} animate={{opacity:1,y:0,scale:1}} exit={reduce?{opacity:1}:{opacity:0,y:-5,scale:.998,transition:{duration:.13,ease:[.4,0,1,1]}}} transition={reduce?{duration:0}:{opacity:{duration:.24,ease:[.2,.75,.2,1]},y:{type:"spring",stiffness:280,damping:30,mass:.9},scale:{type:"spring",stiffness:300,damping:32}}}>
+ useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
+ return <><Navbar/><main className="app-shell"><motion.div key={location.pathname} initial={reduce?false:{opacity:.35}} animate={{opacity:1}} transition={{duration:reduce?0:.26,ease:[.22,1,.36,1]}}>
  <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
@@ -37,7 +38,7 @@ function PageLayout(){
             <Route path="/admin" element={<Protected role="admin"><AdminDashboard /></Protected>} />
             <Route path="*" element={<p className="p-8">Page not found.</p>} />
           </Routes>
- </motion.div></AnimatePresence></main></>;
+ </motion.div></main></>;
 }
 function App(){
  return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><PageLayout/></MotionConfig></BrowserRouter></AuthProvider>;

@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from "framer-motion";
+import { CalendarDays, BriefcaseBusiness, Clock, Store, Star, CalendarOff, CalendarRange } from "lucide-react";
 import { friendlyDuration } from "../components/BookingRules";
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
@@ -11,6 +13,7 @@ const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures",
 
 function Bookings() {
   const [rows, setRows] = useState([]);
+  const [filter,setFilter]=useState("all");
   const [error, setError] = useState("");
   const load = () => api.get("/provider/bookings").then((r) => setRows(r.data)).catch((e) => setError(errMsg(e)));
   useEffect(() => {
@@ -25,11 +28,12 @@ function Bookings() {
     <div className="space-y-2">
       <CodeCheckin onChange={load}/>
       {error && <p className="text-red-600">{error}</p>}
-      {rows.map((b) => (
-        <div key={b.id} className="card flex flex-wrap items-center justify-between gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 mb-4">{[["Confirmed",rows.filter(b=>b.status==="confirmed").length],["Awaiting response",rows.filter(b=>["pending","quoted"].includes(b.status)).length],["Completed",rows.filter(b=>b.status==="completed").length],["Total loaded",rows.length]].map(([label,value])=><div key={label} className="provider-metric"><p className="text-xs text-slate-600">{label}</p><strong className="text-2xl text-indigo-700 tabular-nums">{value}</strong></div>)}</div>
+      <div className="scroll-strip" aria-label="Booking filters">{[["all","All"],["confirmed","Confirmed"],["pending","Pending"],["quoted","Quoted"],["completed","Completed"],["cancelled","Cancelled"],["no_show","No-show"]].map(([k,label])=><button key={k} className="category-chip" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{label}</button>)}</div>
+      {rows.filter(b=>filter==="all"||b.status===filter).map((b) => (
+        <div key={b.id} className="card provider-row booking-tile">
           <div>
-            <b>{b.service.name}</b> — {b.customer.name} ({b.customer.email})
-            <div className="text-sm text-slate-500">{b.start} · {b.status}{b.notes && ` · "${b.notes}"`}</div>
+            <div className="flex flex-wrap items-center gap-2"><b>{b.service.name}</b><span className={`rounded-full px-2 py-1 text-xs ${b.status==="confirmed"?"bg-green-100 text-green-800":b.status==="pending"||b.status==="quoted"?"bg-amber-100 text-amber-800":"bg-indigo-100 text-indigo-800"}`}>{b.status.replaceAll("_"," ")}</span></div><p className="text-sm">{b.customer.name} · {b.customer.email}</p><div className="text-sm text-slate-500">{b.start} – {b.end}{b.notes && ` · "${b.notes}"`}</div>
           </div>
           {b.status === "pending" && ["event","request"].includes(b.booking_type) && <QuoteForm booking={b} onChange={load}/>}
           {b.status === "pending" && <div className="flex gap-2">{!["event","request"].includes(b.booking_type)&&<button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button>}<button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
@@ -47,7 +51,7 @@ function Bookings() {
           )}
         </div>
       ))}
-      {!rows.length && <p className="text-slate-500">No bookings yet.</p>}
+      {!rows.some(b=>filter==="all"||b.status===filter)&&<div className="card text-center text-slate-500 py-6">No bookings in this view.</div>}
     </div>
   );
 }
@@ -92,8 +96,8 @@ function Services() {
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <form onSubmit={save} className="card space-y-2">
-        <h3 className="font-semibold">{editId ? "Edit service" : "Add service"}</h3>
+      <form onSubmit={save} className="card provider-form space-y-4">
+        <h3 className="section-title">{editId ? "Edit service" : "Add service"}</h3>
         <label className="block text-sm font-medium">Service name<input className="input mt-1" placeholder="Name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
         <label className="block text-sm font-medium">Description<input className="input mt-1" placeholder="Description" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
         <label className="block text-sm">Booking type<select className="input" value={f.booking_type||"fixed"} onChange={e=>setF({...f,booking_type:e.target.value})}>{["fixed","hourly","event","request"].map(k=><option key={k}>{k}</option>)}</select></label>
@@ -118,7 +122,7 @@ function Services() {
       </form>
       <div className="space-y-2">
         {rows.map((s) => (
-          <div key={s.id} className="card flex items-center justify-between">
+          <div key={s.id} className="card provider-row">
             <div><b>{s.name}</b><div className="text-sm text-slate-500">{s.booking_type==="event"||s.booking_type==="hourly"?s.min_hours+"–"+s.max_hours+" hours":s.booking_type==="request"?s.turnaround_days+" days estimated delivery":friendlyDuration(s.duration_min)} · ₹{s.price}{s.booking_type==="hourly"?"/hour":""} · {s.capacity} {s.booking_type==="request"?"projects":"places"}</div></div>
             <div className="flex gap-2">
               <button className="btn-ghost" onClick={() => { setEditId(s.id); setF(s); }}>Edit</button>
@@ -140,11 +144,11 @@ function Hours() {
     try { await api.put("/provider/availability", rules); setMsg("Saved."); } catch (e) { setMsg(errMsg(e)); }
   };
   return (
-    <div className="card max-w-xl space-y-2">
+    <div className="card provider-form max-w-3xl space-y-3">
       <p className="text-sm text-slate-500">Weekly working hours. Add several rows for a day to create breaks.</p>
       {rules.map((r, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <select className="input w-24" value={r.weekday} onChange={(e) => upd(i, "weekday", +e.target.value)}>
+        <div key={i} className="grid grid-cols-[minmax(65px,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_auto] items-center gap-2">
+          <select className="input min-w-0" value={r.weekday} onChange={(e) => upd(i, "weekday", +e.target.value)}>
             {DAYS.map((d, n) => <option key={d} value={n}>{d}</option>)}
           </select>
           <input className="input" type="time" value={r.start} onChange={(e) => upd(i, "start", e.target.value)} />
@@ -234,7 +238,7 @@ function Profile() {
   };
 
   return (
-    <form onSubmit={save} className="card max-w-md space-y-3">
+    <form onSubmit={save} className="card provider-form max-w-2xl space-y-4">
 
       <h2 className="text-lg font-semibold">
         Business Profile
@@ -335,18 +339,15 @@ function Profile() {
 }
 function ProviderReviews() { return <ReviewPanel endpoint="/provider/reviews" />; }
 export default function ProviderDashboard() {
-  const [tab, setTab] = useState("Bookings");
-  const View = { Bookings, Services, Hours, Profile, Reviews: ProviderReviews, Closures, Calendar: CalendarView }[tab];
-  return (
-    <div>
-      <h1 className="mb-3 text-2xl font-bold">Provider dashboard</h1>
-      <div className="mb-4 flex gap-2">
-        {tabs.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? "bg-indigo-600 text-white" : "bg-white border"}`}>{t}</button>
-        ))}
-      </div>
-      <Notifications />
-      <View />
-    </div>
-  );
+  const [tab,setTab]=useState("Bookings"),reduce=useReducedMotion();
+  const View={Bookings,Services,Hours,Profile,Reviews:ProviderReviews,Closures,Calendar:CalendarView}[tab];
+  const icons={Bookings:CalendarDays,Services:BriefcaseBusiness,Hours:Clock,Profile:Store,Reviews:Star,Closures:CalendarOff,Calendar:CalendarRange};
+  return <div>
+    <section className="discovery-panel provider-hero"><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
+    <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">
+      {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{duration:reduce?0:.3,ease:[.22,1,.36,1]}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
+    </nav>
+    <Notifications/>
+    <motion.section key={tab} initial={reduce?false:{opacity:.4}} animate={{opacity:1}} transition={{duration:reduce?0:.23,ease:[.22,1,.36,1]}}><View/></motion.section>
+  </div>;
 }
