@@ -48,7 +48,7 @@ export default function MyBookings() {
 
   return (
     <div className="customer-page">
-      <h1 className="page-title mb-2">My bookings</h1><p className="mb-5 text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p>
+      <div className="workspace-heading"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>
       <Notifications />
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}{label}</button>)}</div>

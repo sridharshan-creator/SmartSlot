@@ -36,10 +36,10 @@ export default function MyProfile(){
    try{await api.post("/auth/me/password",{current_password:pw.current_password,new_password:pw.new_password});setPw({current_password:"",new_password:"",confirm:""});alert("Password changed. Sign in again with your new password.");logout();}
    catch(e){setPwError(errMsg(e))}finally{setPwBusy(false)}
  };
- return <div className="customer-page customer-stack profile-page"><h1 className="page-title">My profile</h1>
+ return <div className="customer-page customer-stack profile-page"><div className="workspace-heading"><span className="eyebrow">Account / Settings</span><h1 className="page-title">My profile</h1></div>
    <div className="discovery-panel flex items-center gap-4"><div className="rounded-full bg-indigo-100 p-4 text-indigo-700"><UserRound size={32}/></div><div><h2 className="text-2xl font-bold">{user.name}</h2><p className="capitalize text-slate-500">{user.role} · Account #{user.id}</p><p className="text-sm text-slate-500">Member since {user.created_at?.slice(0,10)||"—"} · {user.is_active===false?"Inactive":"Active"}</p></div></div>
    <Notifications/>
-   <div className="grid gap-4 md:grid-cols-2">
+   <div className="profile-grid grid gap-4 md:grid-cols-2">
    <form className="card space-y-3 profile-form" onSubmit={save}>
      <h2 className="section-title">Personal information</h2>
      {[["name","Full name","text",80],["email","Email","email",120],["phone","Phone","tel",30],["city","City","text",80]].map(([k,label,type,max])=><label key={k} className="block text-sm">{label}<input className="input" type={type} maxLength={max} required={k==="name"||k==="email"} value={f[k]??""} onChange={set(k)}/></label>)}

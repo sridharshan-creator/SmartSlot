@@ -108,17 +108,22 @@ export default function Home() {
   };
 
   return (
-    <div className="customer-page">
-      <h1 className="page-title mb-2">
-        Book any service, in one place
-      </h1>
-
-      <p className="mb-4 text-slate-500">
-        Clinics, salons, repair centers, tutors and more.
-      </p>
+    <div className="customer-page discovery-workspace">
+      <section className="editorial-hero">
+        <div className="editorial-copy">
+          <span className="eyebrow">SmartSlot / Local services</span>
+          <h1>Make time for<br/><span>what matters.</span></h1>
+          <p>Find local services and book appointments that fit your day.</p>
+          <button type="button" className="btn" onClick={()=>document.getElementById("discover-services")?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}>Explore services <ChevronRight size={17}/></button>
+        </div>
+        <div className="hero-composition" aria-hidden="true">
+          <div className="hero-calendar"><div className="hero-calendar-top"><CalendarDays size={21}/><span>YOUR SCHEDULE</span></div><div className="hero-calendar-week">{["M","T","W","T","F","S","S"].map((d,i)=><span key={i}>{d}</span>)}</div><div className="hero-calendar-days">{[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21].map(d=><span key={d} className={d===12?"hero-calendar-selected":""}>{d}</span>)}</div><div className="hero-calendar-bottom"><span className="hero-dot"/> Choose your time</div></div>
+          <div className="hero-location"><MapPin size={21}/><div><strong>Local discovery</strong><small>Within 25 km</small></div></div>
+        </div>
+      </section>
 
       {/* Location search */}
-      <div className="discovery-panel mb-5 space-y-4">
+      <div id="discover-services" className="discovery-panel discovery-search mb-5 space-y-4">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-semibold">
@@ -212,7 +217,7 @@ export default function Home() {
       </label>
       {sort === "recommended" && <p className="mb-3 text-xs text-slate-500">Ranked by positive feedback with review-count adjustment. Unrated providers appear last.</p>}
       {/* Results */}
-      <div className="mb-3 flex items-center justify-between">
+      <div className="results-heading mb-3 flex items-center justify-between">
         <h2 className="font-semibold">
           {location ? "Nearby Services" : "Available Businesses"}
         </h2>
@@ -224,13 +229,14 @@ export default function Home() {
 
       {loading && !list.length && <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Finding services">{[0,1,2,3].map(i=><div key={i} className="card space-y-3"><div className="skeleton h-5 w-2/3"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-12 w-full"/></div>)}</div>}
 
-      <motion.div  className="grid gap-3 sm:grid-cols-2" aria-busy={loading}>
+      <motion.div className="business-grid grid gap-3 sm:grid-cols-2" aria-busy={loading}>
         <AnimatePresence initial={false}>{list.map((b) => (
           <motion.div  key={b.id} initial={false} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.2}}><Link
             key={b.id}
             to={`/business/${b.id}`}
             className="card business-tile"
           >
+            <div className="business-symbol" aria-hidden="true">{b.name.slice(0,1).toUpperCase()}</div>
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-lg font-semibold">
                 {b.name}

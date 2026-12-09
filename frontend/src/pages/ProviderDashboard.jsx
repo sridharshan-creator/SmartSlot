@@ -30,7 +30,7 @@ function Bookings() {
     <div className="space-y-2 sync-arrival">
       <CodeCheckin onChange={load}/>
       {error && <p className="text-red-600">{error}</p>}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 mb-4">{[["Confirmed",rows.filter(b=>b.status==="confirmed").length],["Awaiting response",rows.filter(b=>["pending","quoted"].includes(b.status)).length],["Completed",rows.filter(b=>b.status==="completed").length],["Total loaded",rows.length]].map(([label,value])=><div key={label} className="provider-metric"><p className="text-xs text-slate-600">{label}</p><strong className="text-2xl text-indigo-700 tabular-nums">{value}</strong></div>)}</div>
+      <div className="metric-bento grid grid-cols-2 gap-2 sm:grid-cols-4 mb-4">{[["Confirmed",rows.filter(b=>b.status==="confirmed").length],["Awaiting response",rows.filter(b=>["pending","quoted"].includes(b.status)).length],["Completed",rows.filter(b=>b.status==="completed").length],["Total loaded",rows.length]].map(([label,value])=><div key={label} className="provider-metric"><p className="text-xs text-slate-600">{label}</p><strong className="text-2xl text-indigo-700 tabular-nums">{value}</strong></div>)}</div>
       <div className="scroll-strip" aria-label="Booking filters">{[["all","All"],["confirmed","Confirmed"],["pending","Pending"],["quoted","Quoted"],["completed","Completed"],["cancelled","Cancelled"],["no_show","No-show"]].map(([k,label])=><button key={k} className="category-chip" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{label}</button>)}</div>
       {rows.filter(b=>filter==="all"||b.status===filter).map((b) => (
         <div key={b.id} className="card provider-row booking-tile">
@@ -346,8 +346,8 @@ export default function ProviderDashboard() {
   const [tab,setTab]=useState("Bookings"),reduce=useReducedMotion();
   const View={Bookings,Services,Hours,Profile,Reviews:ProviderReviews,Closures,Calendar:CalendarView}[tab];
   const icons={Bookings:CalendarDays,Services:BriefcaseBusiness,Hours:Clock,Profile:Store,Reviews:Star,Closures:CalendarOff,Calendar:CalendarRange};
-  return <div>
-    <section className="discovery-panel provider-hero"><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
+  return <div className="workspace-page">
+    <section className="discovery-panel provider-hero workspace-hero"><span className="eyebrow">Business / Workspace</span><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
     <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">
       {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
     </nav>

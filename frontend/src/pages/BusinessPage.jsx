@@ -63,13 +63,13 @@ export default function BusinessPage() {
   return (
     <div className="customer-page booking-page sync-arrival">
       <button className="btn-ghost mb-4" onClick={()=>nav("/")}><ChevronLeft size={16}/> All businesses</button>
-      <section className="discovery-panel mb-5"><h1 className="page-title">{biz.name}</h1>
+      <section className="discovery-panel workspace-hero mb-5"><span className="eyebrow">Discover / {biz.category}</span><h1 className="page-title">{biz.name}</h1>
       <p className="text-slate-500">{biz.category} · {biz.city} {biz.phone && `· ${biz.phone}`}</p>
       <p className="my-3">{biz.description}</p>
       <RatingSummary data={biz} /></section>
       <ReviewPanel key={id} endpoint={`/businesses/${id}/reviews`} />
 
-      <h2 className="mb-3 section-title">Choose a service</h2>
+      <h2 className="mb-3 section-title step-heading"><span>01</span> Choose a service</h2>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
         {biz.services.map((s) => (
           <button key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {setSvc(s);setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
@@ -99,7 +99,7 @@ export default function BusinessPage() {
       </div>}
       {svc && !["event","request"].includes(svc.booking_type) && (
         <>
-          <h2 className="mb-3 section-title">Pick a date and time</h2>
+          <h2 className="mb-3 section-title step-heading"><span>02</span> Pick a date and time</h2>
           {svc.booking_type==="hourly"&&<label className="block mb-2">How many hours do you need?<input className="input" type="number" min={svc.min_hours} max={svc.max_hours} value={hours} onChange={e=>{setSlot("");setSlots([]);setSlotsLoading(true);setHours(Number(e.target.value))}}/></label>}
           <input type="date" className="input mb-3 max-w-xs" min={svc.last_minute_enabled?today():earliestStart(svc).slice(0,10)} value={date} onChange={(e) => {setSlot("");setSlots([]);setSlotsLoading(true);setDate(e.target.value)}} />
           

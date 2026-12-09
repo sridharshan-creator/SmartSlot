@@ -28,7 +28,7 @@ export default function Register() {
   };
 
   return (
-    <form onSubmit={submit} className="card auth-card space-y-4">
+    <form onSubmit={submit} className="card auth-card editorial-auth space-y-4">
       <h1 className="page-title">Create your account</h1><p className="text-sm text-slate-500">Choose how you want to use SmartSlot.</p>
       <div className="nav-group">
         {["customer", "provider"].map((r) => (
