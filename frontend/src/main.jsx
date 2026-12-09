@@ -25,7 +25,7 @@ function Protected({ role, children }) {
 
 function PageLayout(){
  const location=useLocation(),reduce=useReducedMotion();
- return <><Navbar/><main className="app-shell"><AnimatePresence mode="wait" initial={false}><motion.div key={location.pathname} initial={reduce?false:{opacity:0,y:7}} animate={{opacity:1,y:0}} exit={reduce?{opacity:1}:{opacity:0,y:-4}} transition={{duration:reduce?0:.2,ease:[.2,.8,.2,1]}}>
+ return <><Navbar/><main className="app-shell"><AnimatePresence mode="wait" initial={false}><motion.div key={location.pathname} initial={reduce?false:{opacity:0,y:12,scale:.992}} animate={{opacity:1,y:0,scale:1}} exit={reduce?{opacity:1}:{opacity:0,y:-5,scale:.998,transition:{duration:.13,ease:[.4,0,1,1]}}} transition={reduce?{duration:0}:{opacity:{duration:.24,ease:[.2,.75,.2,1]},y:{type:"spring",stiffness:280,damping:30,mass:.9},scale:{type:"spring",stiffness:300,damping:32}}}>
  <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />

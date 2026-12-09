@@ -1,4 +1,5 @@
 import { friendlyDuration } from "../components/BookingRules";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { QrCode, FileText } from "lucide-react";
 import api, { errMsg } from "../api";
@@ -7,10 +8,12 @@ import { QuoteDecision, Reschedule } from "../components/Flexible";
 import ClosureReplacement from "../components/ClosureReplacement";
 import { Notifications } from "../components/Scheduling";
 
-const badge = { confirmed: "bg-green-100 text-green-700", cancelled: "bg-slate-200 text-slate-600", completed: "bg-blue-100 text-blue-700" };
+const badge = { pending:"bg-amber-100 text-amber-800",quoted:"bg-sky-100 text-sky-800",expired:"bg-slate-100 text-slate-600",rejected:"bg-red-100 text-red-700",no_show:"bg-amber-100 text-amber-800", confirmed: "bg-green-100 text-green-700", cancelled: "bg-slate-200 text-slate-600", completed: "bg-blue-100 text-blue-700" };
 
 export default function MyBookings() {
   const [rows, setRows] = useState([]);
+  const [filter,setFilter]=useState("all");
+  const reduce=useReducedMotion();
   const [qr, setQr] = useState(null);
   const [error, setError] = useState("");
 
@@ -21,6 +24,8 @@ export default function MyBookings() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(()=>{if(!qr)return;const close=e=>{if(e.key==="Escape")setQr(null)};window.addEventListener("keydown",close);return()=>{window.removeEventListener("keydown",close);URL.revokeObjectURL(qr.url)}},[qr]);
+  const visible=rows.filter(b=>filter==="all"||(filter==="active"?["confirmed","pending","quoted"].includes(b.status)||b.replacement_eligible:!["confirmed","pending","quoted"].includes(b.status)&&!b.replacement_eligible));
   const cancel = async (id) => {
     if (!confirm("Cancel this booking?")) return;
     try { await api.post(`/bookings/${id}/cancel`); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
@@ -39,13 +44,14 @@ export default function MyBookings() {
   };
 
   return (
-    <div>
-      <h1 className="mb-3 text-2xl font-bold">My bookings</h1>
+    <div className="customer-page">
+      <h1 className="page-title mb-2">My bookings</h1><p className="mb-5 text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p>
       <Notifications />
       {error && <p className="mb-2 text-red-600">{error}</p>}
-      <div className="space-y-3">
-        {rows.map((b) => (
-          <div key={b.id} className="card flex flex-wrap items-center justify-between gap-2">
+      <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{type:"spring",stiffness:350,damping:32}}/>}{label}</button>)}</div>
+      <motion.div layout={!reduce} className="space-y-3"><AnimatePresence initial={false}>
+        {visible.map((b) => (
+          <motion.div layout={!reduce} initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:reduce?0:.2}} key={b.id} className="card booking-tile flex flex-wrap items-center justify-between">
             <div>
               <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
               <div className="text-sm text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"} · ₹{b.total_price ?? b.service.price}</div>
@@ -56,7 +62,7 @@ export default function MyBookings() {
               {b.last_minute&&<p className="text-xs text-indigo-700">Reopened booking · 2-hour cancellation notice</p>}
               {b.status_reason && <p className="text-sm">{b.status_reason}</p>}
               {b.status === "pending" && <p className="text-sm">Awaiting approval until {b.response_deadline?.replace("T"," ").slice(0,16)}</p>}
-              <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]}`}>{b.status}</span>
+              <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]||"bg-slate-100 text-slate-600"}`}>{b.status.replaceAll("_"," ")}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {b.status === "confirmed" && b.booking_type!=="request" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
@@ -69,20 +75,20 @@ export default function MyBookings() {
             {b.status === "quoted" && <QuoteDecision booking={b} onChange={load}/>}
             {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} onChange={load}/>}
             {b.status === "completed" && <ReviewEditor booking={b} onChange={load} />}
-          </div>
-        ))}
-        {!rows.length && <p className="text-slate-500">No bookings yet.</p>}
-      </div>
-      {qr && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50" onClick={() => setQr(null)}>
-          <div className="card text-center" onClick={(e) => e.stopPropagation()}>
+          </motion.div>
+        ))}</AnimatePresence>
+        {!visible.length && <div className="card py-8 text-center text-slate-500">{rows.length?"No bookings in this view.":"No bookings yet."}</div>}
+      </motion.div>
+      <AnimatePresence>{qr && (
+        <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => setQr(null)}>
+          <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:36,scale:.98,opacity:0}} animate={{y:0,scale:1,opacity:1}} exit={{y:24,opacity:0}} transition={reduce?{duration:0}:{type:"spring",stiffness:280,damping:29}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
             <p className="text-xs break-all">Check-in code: SMARTSLOT:{qr.b.code}</p>
             <img src={qr.url} alt="QR pass" className="mx-auto w-56" />
             <p className="mt-2 text-sm">{qr.b.service.name} · {qr.b.start}</p>
             <button className="btn mt-3" onClick={() => setQr(null)}>Close</button>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        </motion.div>
+      )}</AnimatePresence>
     </div>
   );
 }

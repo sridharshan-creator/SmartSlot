@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, MapPin } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Search, MapPin, ChevronRight, CalendarDays } from "lucide-react";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
 import { RatingSummary } from "../components/Reviews";
 
 export default function Home() {
   const {user}=useAuth();
+  const reduce=useReducedMotion();
   const [list, setList] = useState([]);
   const [cats, setCats] = useState([]);
   const [q, setQ] = useState("");
@@ -15,7 +17,7 @@ export default function Home() {
   const [location, setLocation] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Load categories
   useEffect(() => {
@@ -26,6 +28,7 @@ export default function Home() {
 
   // Load businesses
   useEffect(() => {
+    let active=true;
     const timer = setTimeout(() => {
       setLoading(true);
 
@@ -40,6 +43,7 @@ export default function Home() {
 
       api.get("/businesses", { params })
         .then((r) => {
+          if(!active)return;
           setList(r.data);
           setError("");
           setMessage(
@@ -49,14 +53,15 @@ export default function Home() {
           );
         })
         .catch((e) => {
+          if(!active)return;
           setError(errMsg(e));
           setList([]);
         })
-        .finally(() => setLoading(false));
+        .finally(() => {if(active)setLoading(false)});
 
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {active=false;clearTimeout(timer)};
   }, [q, cat, location, sort]);
 
   // Detect customer location
@@ -103,8 +108,8 @@ export default function Home() {
   };
 
   return (
-    <div>
-      <h1 className="mb-1 text-2xl font-bold">
+    <div className="customer-page">
+      <h1 className="page-title mb-2">
         Book any service, in one place
       </h1>
 
@@ -113,7 +118,7 @@ export default function Home() {
       </p>
 
       {/* Location search */}
-      <div className="card mb-4 space-y-3">
+      <div className="discovery-panel mb-5 space-y-4">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-semibold">
@@ -167,14 +172,14 @@ export default function Home() {
 
       {/* Search and category filters */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
+        <div className="search-field flex-1">
           <Search
             size={16}
             className="absolute left-3 top-3 text-slate-400"
           />
 
           <input
-            className="input pl-9"
+            className="input" aria-label="Search businesses"
             placeholder="Search businesses..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -182,7 +187,7 @@ export default function Home() {
         </div>
 
         <select
-          className="input sm:w-48"
+          className="input sm:w-48" aria-label="Category"
           value={cat}
           onChange={(e) => setCat(e.target.value)}
         >
@@ -196,6 +201,7 @@ export default function Home() {
         </select>
       </div>
 
+      <div className="scroll-strip mb-3" aria-label="Browse categories">{["",...cats].map(c=><button key={c||"all"} type="button" className="category-chip" aria-pressed={cat===c} onClick={()=>setCat(c)}>{c||"All services"}</button>)}</div>
       <label className="mb-3 flex items-center gap-2 text-sm">Sort by
         <select className="input max-w-xs" value={sort} onChange={e => setSort(e.target.value)}>
           <option value="default">{location ? "Nearest first" : "Name"}</option>
@@ -216,21 +222,17 @@ export default function Home() {
         </span>
       </div>
 
-      {loading && (
-        <p className="py-4 text-slate-500">
-          Finding services...
-        </p>
-      )}
+      {loading && !list.length && <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Finding services">{[0,1,2,3].map(i=><div key={i} className="card space-y-3"><div className="skeleton h-5 w-2/3"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-12 w-full"/></div>)}</div>}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {list.map((b) => (
-          <Link
+      <motion.div layout={!reduce} className="grid gap-3 sm:grid-cols-2" aria-busy={loading}>
+        <AnimatePresence initial={false}>{list.map((b) => (
+          <motion.div layout={!reduce} key={b.id} initial={reduce?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}} transition={{duration:reduce?0:.22}}><Link
             key={b.id}
             to={`/business/${b.id}`}
-            className="card hover:border-indigo-400"
+            className="card business-tile"
           >
             <div className="flex items-start justify-between gap-2">
-              <h2 className="font-semibold">
+              <h2 className="text-lg font-semibold">
                 {b.name}
               </h2>
 
@@ -246,7 +248,7 @@ export default function Home() {
 
             {location && b.distance_km !== undefined && (
               <p className="mt-2 text-sm font-semibold text-green-700">
-                📍 {b.distance_km} km away
+                {b.distance_km} km away
               </p>
             )}
 
@@ -259,12 +261,12 @@ export default function Home() {
               {b.services?.length || 0} service(s)
             </p>
 
-            <p className="mt-3 text-sm font-medium text-indigo-600">
-              View services →
+            <p className="mt-auto flex items-center justify-between text-sm font-semibold text-indigo-600">
+              View services <ChevronRight size={17}/>
             </p>
-          </Link>
-        ))}
-      </div>
+          </Link></motion.div>
+        ))}</AnimatePresence>
+      </motion.div>
 
       {!loading && !list.length && !error && (
         <div className="card py-8 text-center">

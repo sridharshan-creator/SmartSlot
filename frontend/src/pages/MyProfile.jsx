@@ -36,12 +36,12 @@ export default function MyProfile(){
    catch(e){setPwError(errMsg(e))}finally{setPwBusy(false)}
  };
  if(!f)return <p>{error||"Loading profile..."}</p>;
- return <div className="space-y-4">
-   <div className="card flex items-center gap-4"><div className="rounded-full bg-indigo-100 p-4 text-indigo-700"><UserRound size={32}/></div><div><h1 className="text-2xl font-bold">{user.name}</h1><p className="capitalize text-slate-500">{user.role} · Account #{user.id}</p><p className="text-sm text-slate-500">Member since {user.created_at?.slice(0,10)} · {user.is_active?"Active":"Inactive"}</p></div></div>
+ return <div className="customer-page customer-stack"><h1 className="page-title">My profile</h1>
+   <div className="discovery-panel flex items-center gap-4"><div className="rounded-full bg-indigo-100 p-4 text-indigo-700"><UserRound size={32}/></div><div><h2 className="text-2xl font-bold">{user.name}</h2><p className="capitalize text-slate-500">{user.role} · Account #{user.id}</p><p className="text-sm text-slate-500">Member since {user.created_at?.slice(0,10)} · {user.is_active?"Active":"Inactive"}</p></div></div>
    <Notifications/>
    <div className="grid gap-4 md:grid-cols-2">
    <form className="card space-y-3" onSubmit={save}>
-     <h2 className="font-semibold text-lg">Personal information</h2>
+     <h2 className="section-title">Personal information</h2>
      {[["name","Full name","text",80],["email","Email","email",120],["phone","Phone","tel",30],["city","City","text",80]].map(([k,label,type,max])=><label key={k} className="block text-sm">{label}<input className="input" type={type} maxLength={max} required={k==="name"||k==="email"} value={f[k]??""} onChange={set(k)}/></label>)}
      <label className="block text-sm">Address (optional)<textarea className="input" maxLength={300} value={f.address||""} onChange={set("address")}/></label>
      {f.email.trim().toLowerCase()!==user.email&&<label className="block text-sm">Current password to change email<input className="input" type="password" autoComplete="current-password" required value={f.current_password} onChange={set("current_password")}/></label>}
@@ -50,7 +50,7 @@ export default function MyProfile(){
      <button className="btn" disabled={busy}>Save profile</button>
    </form>
    <form className="card space-y-3" onSubmit={changePassword}>
-     <h2 className="font-semibold text-lg flex gap-2 items-center"><Lock size={18}/> Change password</h2>
+     <h2 className="section-title flex gap-2 items-center"><Lock size={18}/> Change password</h2>
      {[["current_password","Current password"],["new_password","New password"],["confirm","Confirm new password"]].map(([k,label])=><label key={k} className="block text-sm">{label}<input type="password" autoComplete={k==="current_password"?"current-password":"new-password"} className="input" required minLength={k==="current_password"?1:8} maxLength={128} value={pw[k]} onChange={e=>setPw(prev=>({...prev,[k]:e.target.value}))}/></label>)}
      <p className="text-xs text-slate-500">Minimum 8 characters. Your existing password is never displayed.</p>
      {pwError&&<p className="text-sm text-red-600">{pwError}</p>}
