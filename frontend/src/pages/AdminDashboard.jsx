@@ -1,3 +1,4 @@
+import LoadingScreen from "../components/LoadingScreen";
 import {confirmAction} from "../uiFeedback";
 import { motion, useReducedMotion } from "framer-motion";
 import { Users, Store, CalendarDays, CalendarCheck, LayoutDashboard } from "lucide-react";
@@ -48,12 +49,12 @@ export default function AdminDashboard() {
       load();
     } catch (e) { setError(errMsg(e)); } finally { setBusyId(null); }
   };
-  if (!stats) return error?<p role="alert">{error}</p>:<div className="card space-y-4" role="status" aria-label="Loading dashboard"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-24 w-full"/><div className="skeleton h-40 w-full"/></div>;
+  if (!stats) return error?<p role="alert">{error}</p>:<LoadingScreen message="Preparing administration"/>;
   return (
     <div className="workspace-page admin-workspace">
       <section className="discovery-panel workspace-hero"><span className="eyebrow">Management / Overview</span><h1 className="page-title">Administration</h1><p className="mt-2 text-sm text-slate-600">Monitor platform activity and manage providers and customers.</p></section>
       {error && <p className="text-red-600">{error}</p>}
-      <nav className="provider-tabs" aria-label="Admin dashboard sections">{["Overview","Providers","Customers","Reports"].map(t=><button key={t} className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="admin-tab" transition={{type:reduce?"tween":"spring",duration:reduce?0:.38,bounce:.12}}/>}{t==="Overview"?<LayoutDashboard size={17}/>:t==="Providers"?<Store size={17}/>:<Users size={17}/>} {t}{t==="Providers"?" ("+biz.length+")":t==="Customers"?" ("+users.filter(u=>u.role==="customer").length+")":""}</button>)}</nav>
+      <nav className="provider-tabs" aria-label="Admin dashboard sections">{["Overview","Providers","Customers","Reports"].map(t=><button key={t} className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="admin-tab" transition={{type:reduce?"tween":"spring",duration:reduce?0:.78,bounce:.06}}/>}{t==="Overview"?<LayoutDashboard size={17}/>:t==="Providers"?<Store size={17}/>:<Users size={17}/>} {t}{t==="Providers"?" ("+biz.length+")":t==="Customers"?" ("+users.filter(u=>u.role==="customer").length+")":""}</button>)}</nav>
       <div key={tab} className="admin-content sync-arrival">{tab==="Reports"&&<Reports role="admin"/>}{tab==="Overview"&&<><div className="metric-bento admin-overview-bento">
         {[["Customers", users.filter(u=>u.role==="customer").length,Users], ["Providers", stats.businesses,Store], ["Bookings", stats.bookings,CalendarDays], ["Upcoming/active", stats.confirmed,CalendarCheck]].map(([k, v,Icon]) => (
           <div key={k} className="card admin-metric"><div className="flex items-center justify-between gap-2 text-sm text-slate-600">{k}<Icon size={20} className="text-indigo-600"/></div><div className="text-3xl font-bold text-indigo-800 tabular-nums">{v}</div></div>
@@ -64,7 +65,7 @@ export default function AdminDashboard() {
           <div key={title} className="card h-64">
             <h3 className="mb-2 text-sm font-semibold">{title}</h3>
             <ResponsiveContainer width="100%" height="85%">
-              <BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey={key} fontSize={12} /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="var(--accent)" radius={[5,5,0,0]} isAnimationActive={!reduce} animationDuration={480} /></BarChart>
+              <BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey={key} fontSize={12} /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="var(--accent)" radius={[5,5,0,0]} isAnimationActive={!reduce} animationDuration={1000} /></BarChart>
             </ResponsiveContainer>
           </div>
         ))}

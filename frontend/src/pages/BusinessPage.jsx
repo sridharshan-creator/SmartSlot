@@ -1,3 +1,4 @@
+import LoadingScreen from "../components/LoadingScreen";
 import {DateCalendar} from "../components/WorkspaceDesign";
 import { ChevronLeft, Check, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -67,7 +68,7 @@ export default function BusinessPage() {
     } catch (e) { setMsg({ type: "err", text: errMsg(e) }); loadSlots(); } finally {setBusy(false);}
   };
 
-  if (!biz) return msg.text?<p role="alert">{msg.text}</p>:<div className="card space-y-4" role="status" aria-label="Loading business"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-24 w-full"/></div>;
+  if (!biz) return msg.text?<p role="alert">{msg.text}</p>:<LoadingScreen message="Loading business details"/>;
   return (
     <div className="customer-page booking-page booking-profile-arrival">
       <button className="btn-ghost mb-4" onClick={()=>nav("/")}><ChevronLeft size={16}/> All businesses</button>

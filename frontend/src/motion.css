@@ -1,0 +1,27 @@
+
+/* Final motion rhythm. Preserve immediate user actions, animate presentation only. */
+:root{
+ --motion:cubic-bezier(.22,.75,.18,1);--arrival-ease:var(--motion);--liquid-ease:var(--motion);
+ --motion-control:.42s;--motion-hover:.65s;--motion-nav:.78s;--motion-enter:.9s;
+ --card-arrival-duration:.9s;--card-hover-duration:.65s;
+}
+:root .local-nav-bubble{transition:transform var(--motion-nav) var(--motion),width var(--motion-nav) var(--motion),opacity .32s var(--motion);}
+:root :is(.nav-pill,.category-chip,.booking-slot-grid button,.month-grid button,.btn,.btn-ghost){transition:background-color var(--motion-control) var(--motion),color var(--motion-control) var(--motion),border-color var(--motion-control),box-shadow var(--motion-hover) var(--motion),transform var(--motion-hover) var(--motion),scale var(--motion-control) var(--motion),translate var(--motion-hover) var(--motion);}
+:root :is(.input,input,textarea,select){transition:background-color .4s var(--motion),border-color .4s var(--motion),box-shadow .45s var(--motion);}
+:root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card,.business-tile,.service-tile,.admin-category):not(.app-sheet){transition:translate var(--motion-hover) var(--motion),transform var(--motion-hover) var(--motion),box-shadow var(--motion-hover) var(--motion),border-color var(--motion-control),background-color var(--motion-control);}
+:root .route-enter :is(.workspace-heading,.workspace-hero,.editorial-hero,.sync-arrival,.booking-profile-arrival,.profile-form,.booking-stage,.booking-summary){animation-duration:var(--motion-enter)!important;animation-timing-function:var(--motion)!important;}
+:root .smart-confirm[open]{animation:confirm-arrive .78s var(--motion) both;}
+:root .smart-toast{animation:toast-arrive .65s var(--motion) both;}
+:root .skeleton{animation-duration:2.8s;}
+:root .cursor-aura{transition:transform .65s var(--motion),opacity .85s var(--motion);}
+:root .liquid-parallax{transition:transform 1.4s var(--motion);}
+:root[data-live-effects="off"] .smart-loading :is(.loading-ring,.loading-brand,.loading-track span){animation-play-state:paused;}
+:root[data-live-effects="off"] .next-appointment{animation-play-state:paused;}
+/* Keep visible controls responsive, even when their polished visual easing is slow. */
+:root :is(.btn,.btn-ghost,.category-chip,.month-grid button,.booking-slot-grid button):not(:disabled):active{transition-duration:.16s;scale:.98;}
+@media(prefers-reduced-motion:reduce){
+ :root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card,.workspace-heading,.workspace-hero,.editorial-hero,.sync-arrival,.booking-profile-arrival,.profile-form,.booking-stage,.booking-summary),:root .smart-confirm[open],:root .smart-toast{animation:none!important;}
+ :root :is(.local-nav-bubble,.nav-pill,.category-chip,.booking-slot-grid button,.month-grid button,.btn,.btn-ghost,.input,input,textarea,select,.cursor-aura,.liquid-parallax),:root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card,.business-tile,.service-tile,.admin-category){transition:none!important;}
+ :root :is(.btn,.btn-ghost,.category-chip,.month-grid button,.booking-slot-grid button):active{scale:none;transform:none;}
+ :root .skeleton{animation:none!important;}
+}

@@ -1,3 +1,4 @@
+import LoadingScreen from "../components/LoadingScreen";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -212,11 +213,11 @@ export default function Home() {
         </span>
       </div>
 
-      {loading && !list.length && <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Finding services">{[0,1,2,3].map(i=><div key={i} className="card space-y-3"><div className="skeleton h-5 w-2/3"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-12 w-full"/></div>)}</div>}
+      {loading && !list.length && <LoadingScreen message="Finding local services"/>}
 
       <motion.div className="business-grid directory-grid" aria-busy={loading}>
         <AnimatePresence initial={false}>{list.map((b) => (
-          <motion.div className="flex-col gap-2 business-grid-item" key={b.id} initial={reduce?false:{opacity:0,y:6}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.14}}} transition={{duration:reduce?0:.28,ease:[.22,.8,.24,1]}}><Link
+          <motion.div className="flex-col gap-2 business-grid-item" key={b.id} initial={reduce?false:{opacity:0,y:6}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.42}}} transition={{duration:reduce?0:.7,ease:[.22,.75,.18,1]}}><Link
             key={b.id}
             to={`/business/${b.id}`}
             className="card business-tile"

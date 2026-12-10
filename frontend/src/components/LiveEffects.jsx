@@ -1,25 +1,18 @@
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from "react";
-import {Sparkles,Pause} from "lucide-react";
 
 const EffectsContext=createContext(null);
 const media="(prefers-reduced-motion: reduce)";
-function savedPreference(){try{return localStorage.getItem("smartslot-live-effects")!=="off"}catch{return true}}
 export function LiveEffectsProvider({children}){
- const [wanted,setWanted]=useState(savedPreference),[reduce,setReduce]=useState(()=>window.matchMedia(media).matches),[hidden,setHidden]=useState(()=>document.hidden);
+ const [reduce,setReduce]=useState(()=>window.matchMedia(media).matches),[hidden,setHidden]=useState(()=>document.hidden);
  useEffect(()=>{
-   const mq=window.matchMedia(media),motion=()=>setReduce(mq.matches),visibility=()=>setHidden(document.hidden),storage=e=>{if(e.key==="smartslot-live-effects")setWanted(e.newValue!=="off")};
-   mq.addEventListener("change",motion);document.addEventListener("visibilitychange",visibility);window.addEventListener("storage",storage);
-   return()=>{mq.removeEventListener("change",motion);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("storage",storage)};
+   const mq=window.matchMedia(media),motion=()=>setReduce(mq.matches),visibility=()=>setHidden(document.hidden);
+   mq.addEventListener("change",motion);document.addEventListener("visibilitychange",visibility);
+   return()=>{mq.removeEventListener("change",motion);document.removeEventListener("visibilitychange",visibility)};
  },[]);
- useLayoutEffect(()=>{try{localStorage.setItem("smartslot-live-effects",wanted?"on":"off")}catch{}},[wanted]);
- const enabled=wanted&&!reduce&&!hidden;
+ useEffect(()=>{try{localStorage.removeItem("smartslot-live-effects")}catch{}},[]);
+ const enabled=!reduce&&!hidden;
  useLayoutEffect(()=>{document.documentElement.dataset.liveEffects=enabled?"on":"off";return()=>{delete document.documentElement.dataset.liveEffects}},[enabled]);
- return <EffectsContext.Provider value={{enabled,wanted,reduce,toggle:()=>setWanted(v=>!v)}}>{children}</EffectsContext.Provider>
-}
-export function EffectsToggle(){
- const {wanted,reduce,toggle}=useContext(EffectsContext);
- const label=reduce?"Live effects disabled by reduced-motion preference":wanted?"Pause live visual effects":"Enable live visual effects";
- return <button className="btn-ghost theme-toggle effects-toggle" type="button" disabled={reduce} aria-pressed={wanted&&!reduce} aria-label={label} title={label} onClick={toggle}>{wanted&&!reduce?<Pause size={16}/>:<Sparkles size={17}/>}</button>
+ return <EffectsContext.Provider value={{enabled}}>{children}</EffectsContext.Provider>
 }
 const tiltSelector=".business-tile,.service-tile,.admin-category,.category-gallery .category-chip";
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));

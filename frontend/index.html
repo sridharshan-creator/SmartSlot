@@ -5,11 +5,37 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SmartSlot</title>
+    <style>
+
+/* Available before the JavaScript bundle is downloaded, and reused by React. */
+.smart-loading{--load-bg:var(--spatial-canvas,#179b81);--load-panel:var(--spatial-surface,#a7bea2);--load-ink:var(--outer-ink,#071b14);--load-accent:var(--accent,#000);--load-on:var(--on-accent,#a7bea2);box-sizing:border-box;position:relative;display:grid;place-items:center;min-height:340px;width:100%;padding:32px 16px;text-align:center;color:var(--load-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate}
+html[data-theme="night"] .smart-loading{--load-bg:var(--spatial-canvas,#0d3d34);--load-panel:var(--spatial-surface,#294b40);--load-ink:var(--outer-ink,#e1ecdb);--load-accent:var(--accent,#a7bea2);--load-on:var(--on-accent,#000)}
+.smart-loading-full{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 15% 8%,color-mix(in srgb,var(--load-panel) 42%,transparent),transparent 60%),radial-gradient(ellipse at 85% 90%,#063b2d50,transparent 55%),var(--load-bg)}
+.smart-loading-content{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%;animation:loading-reveal .85s cubic-bezier(.22,.75,.18,1) both}
+.smart-loading-orbit{position:relative;width:138px;height:138px;display:grid;place-items:center;margin-bottom:8px;perspective:700px}
+.loading-ring{position:absolute;inset:0;border:1px solid color-mix(in srgb,var(--load-ink) 20%,transparent);border-radius:50%;pointer-events:none}
+.ring-outer{border-top:2px solid var(--load-accent);border-right:2px solid transparent;animation:loading-orbit 3.2s linear infinite}
+.ring-inner{inset:10px;border-bottom:2px solid color-mix(in srgb,var(--load-panel) 80%,var(--load-ink));border-left-color:transparent;animation:loading-orbit 4.8s linear infinite reverse}
+.loading-brand{width:84px;height:84px;border-radius:25px;background:linear-gradient(145deg,#a7bea23d,transparent 60%),var(--load-accent);color:var(--load-on);border:1px solid #a7bea280;box-shadow:0 14px 30px #063b2d40,inset 0 1px 1px #dce9d280;display:grid;place-items:center;animation:loading-float 3.6s ease-in-out infinite}
+.loading-brand svg{width:37px;height:37px}
+.loading-wordmark{font-size:32px;font-weight:750;letter-spacing:-.055em;line-height:1.1}
+.smart-loading-content p{margin:0;font-size:13px;font-weight:550;opacity:.85}
+.loading-track{position:relative;width:160px;height:5px;border-radius:10px;background:color-mix(in srgb,var(--load-panel) 65%,transparent);overflow:hidden;margin-top:9px}
+.loading-track span{display:block;width:42%;height:100%;background:linear-gradient(90deg,transparent,var(--load-accent),transparent);border-radius:inherit;animation:loading-sweep 2.6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes loading-reveal{from{opacity:.3;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes loading-orbit{to{transform:rotate(360deg)}}
+@keyframes loading-float{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-6px) rotateX(7deg)}}
+@keyframes loading-sweep{from{transform:translateX(-105%)}to{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){.smart-loading-content,.loading-ring,.loading-brand,.loading-track span{animation:none!important}.loading-track span{transform:translateX(70%)}}
+@media(max-width:640px){.smart-loading:not(.smart-loading-full){min-height:280px}.smart-loading-orbit{transform:scale(.88);margin-bottom:0}}
+html,body{margin:0}html{background:#179b81}html[data-theme="night"]{background:#0d3d34}
+</style>
     <link rel="preconnect" href="https://api.fontshare.com" />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=chillax%401&amp;display=swap" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="smart-loading smart-loading-full" role="status" aria-label="Starting SmartSlot"><div class="smart-loading-content"><div class="smart-loading-orbit" aria-hidden="true"><span class="loading-ring ring-outer"></span><span class="loading-ring ring-inner"></span><span class="loading-brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 3 3 5-5"/></svg></span></div><div class="loading-wordmark" aria-hidden="true">SmartSlot</div><p>Preparing your workspace…</p><div class="loading-track" aria-hidden="true"><span></span></div></div></div></div>
+    <noscript><style>#root{display:none}</style><p style="padding:24px;font-family:system-ui">SmartSlot requires JavaScript. Please enable JavaScript to continue.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

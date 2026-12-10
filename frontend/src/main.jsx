@@ -7,6 +7,8 @@ import "./native.css";
 import "./dualtone.css";
 import "./liquid.css";
 import {LiveEffectsProvider,LiveBackdrop} from "./components/LiveEffects";
+import LoadingScreen from "./components/LoadingScreen";
+import "./motion.css";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Navbar from "./components/Navbar";
@@ -22,7 +24,7 @@ const AdminDashboard=lazy(()=>import("./pages/AdminDashboard"));
 
 function Protected({ role, children }) {
   const { user, loading } = useAuth();
-  if (loading) return <p className="p-8">Loading…</p>;
+  if (loading) return <LoadingScreen message="Restoring your session"/>;
   if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) return <Navigate to="/" replace />;
   return children;
@@ -30,9 +32,11 @@ function Protected({ role, children }) {
 
 function PageLayout(){
  const location=useLocation();
+ const {loading}=useAuth();
  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
+ if(loading)return <LoadingScreen full message="Restoring your session"/>;
  return <><Navbar/><main className="app-shell"><div className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
- <Suspense fallback={<div className="card space-y-3" role="status" aria-label="Loading page"><div className="skeleton h-7 w-1/3"/><div className="skeleton h-20 w-full"/><div className="skeleton h-32 w-full"/></div>}><Routes location={location}>
+ <Suspense fallback={<LoadingScreen message="Preparing your workspace"/>}><Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
             <Route path="/login" element={<Login />} />
@@ -46,7 +50,7 @@ function PageLayout(){
  </div></main></>;
 }
 function App(){
- return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><ThemeProvider><LiveEffectsProvider><LiveBackdrop/><PageLayout/><FeedbackHost/></LiveEffectsProvider></ThemeProvider></MotionConfig></BrowserRouter></AuthProvider>;
+ return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user" transition={{duration:.8,ease:[.22,.75,.18,1]}}><ThemeProvider><LiveEffectsProvider><LiveBackdrop/><PageLayout/><FeedbackHost/></LiveEffectsProvider></ThemeProvider></MotionConfig></BrowserRouter></AuthProvider>;
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);

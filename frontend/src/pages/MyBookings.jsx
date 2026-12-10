@@ -1,3 +1,4 @@
+import LoadingScreen from "../components/LoadingScreen";
 import {BookingBento,DateTile} from "../components/WorkspaceDesign";
 import {confirmAction} from "../uiFeedback";
 import {BookingDetails,ScheduleDetails,StatusLabel} from "../components/BookingDetails";
@@ -52,6 +53,7 @@ export default function MyBookings() {
     } catch (e) { setError(errMsg(e)); }
   };
 
+  if(loading)return <LoadingScreen message="Loading your appointments"/>;
   return (
     <div className="customer-page appointments-page">
       <div className="workspace-heading booking-profile-arrival"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>
@@ -59,7 +61,7 @@ export default function MyBookings() {
       <BookingBento rows={rows} onView={id=>{setFilter("all");setStatus("all");setQuery("");requestAnimationFrame(()=>document.getElementById("booking-"+id)?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}))}}/>
       <div className="booking-export"><button className="btn-ghost" type="button" aria-expanded={showReports} onClick={()=>setShowReports(v=>!v)}>Export booking history</button>{showReports&&<Reports role="customer"/>}</div>
       {error && <p className="mb-2 text-red-600">{error}</p>}
-      <div className="card booking-filter-panel"><div className="nav-group w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{type:"spring",duration:.38,bounce:.12}}/>}{label}</button>)}</div>
+      <div className="card booking-filter-panel"><div className="nav-group w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{type:"spring",duration:.78,bounce:.06}}/>}{label}</button>)}</div>
       <div className="booking-filter-grid"><input className="input" aria-label="Search bookings" placeholder="Business, service or booking ID" value={query} onChange={e=>setQuery(e.target.value)}/><select className="input" aria-label="Booking status" value={status} onChange={e=>setStatus(e.target.value)}>{["all","confirmed","pending","quoted","completed","cancelled","rejected","expired","no_show"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select className="input" aria-label="Sort bookings" value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Latest scheduled first</option><option value="oldest">Earliest scheduled first</option></select></div></div>
       <div className="booking-list" aria-busy={loading}>
         {!loading&&<div key={filter} className="booking-profile-arrival booking-list-inner">
@@ -89,8 +91,8 @@ export default function MyBookings() {
         {loading&&<div className="card space-y-3"><div className="skeleton h-5 w-1/2"/><div className="skeleton h-4 w-2/3"/><div className="skeleton h-10 w-full"/></div>}
       </div>
       <AnimatePresence onExitComplete={()=>{if(!qr)setQrUrl(null)}}>{qr && (
-        <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.23,ease:[.22,.8,.24,1]}} onClick={() => setQr(null)}>
-          <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:64,scale:.985,opacity:.45}} animate={{y:0,scale:1,opacity:1}} exit={reduce?{opacity:1}:{y:42,scale:.99,opacity:0}} transition={reduce?{duration:0}:{duration:.78,ease:[.25,.48,.22,1]}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
+        <motion.div className="app-sheet-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduce?0:.52,ease:[.22,.75,.18,1]}} onClick={() => setQr(null)}>
+          <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:64,scale:.985,opacity:.45}} animate={{y:0,scale:1,opacity:1}} exit={reduce?{opacity:1}:{y:42,scale:.99,opacity:0}} transition={reduce?{duration:0}:{duration:1.05,ease:[.22,.75,.18,1]}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
             <p className="text-xs break-all">Check-in code: SMARTSLOT:{qr.b.code}</p>
             <img src={qr.url} alt="QR pass" className="mx-auto w-56" />
             <h3 className="booking-service-title mt-3">{qr.b.service.name}</h3><ScheduleDetails start={qr.b.start} end={qr.b.end}/>

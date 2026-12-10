@@ -22,13 +22,13 @@ body{background:var(--spatial-canvas);}
 #root{isolation:isolate;min-height:100vh;min-height:100dvh;}
 /* Background stays behind every interaction, including scrollable pages. */
 .liquid-backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;background:var(--spatial-canvas);}
-.liquid-parallax{position:absolute;inset:-36px;transition:transform .8s var(--liquid-ease);}
+.liquid-parallax{position:absolute;inset:-36px;transition:transform 1.4s var(--liquid-ease);}
 .liquid-orb{position:absolute;display:block;width:min(78vw,900px);height:min(78vw,900px);border-radius:50%;transform-origin:center;opacity:.72;animation-play-state:paused;}
-.orb-one{left:-22%;top:-45%;background:radial-gradient(ellipse at center,var(--liquid-light) 0%,transparent 67%);animation:liquid-drift-one 22s ease-in-out infinite alternate;}
-.orb-two{right:-24%;top:0%;background:radial-gradient(ellipse at center,var(--liquid-deep) 0%,transparent 69%);animation:liquid-drift-two 27s ease-in-out infinite alternate;}
-.orb-three{left:15%;bottom:-50%;background:radial-gradient(ellipse at center,var(--liquid-mid) 0%,transparent 69%);animation:liquid-drift-three 24s ease-in-out infinite alternate;}
-.liquid-ribbon{position:absolute;inset:-30%;background:radial-gradient(ellipse at 45% 54%,transparent 18%,color-mix(in srgb,var(--liquid-light) 18%,transparent) 32%,transparent 49%);transform:rotate(-18deg);animation:liquid-wave 34s ease-in-out infinite alternate;}
-.cursor-aura{position:absolute;top:-250px;left:-250px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--liquid-light) 50%,transparent),transparent 68%);opacity:0;transition:opacity .55s ease;will-change:transform;}
+.orb-one{left:-22%;top:-45%;background:radial-gradient(ellipse at center,var(--liquid-light) 0%,transparent 67%);animation:liquid-drift-one 36s ease-in-out infinite alternate;}
+.orb-two{right:-24%;top:0%;background:radial-gradient(ellipse at center,var(--liquid-deep) 0%,transparent 69%);animation:liquid-drift-two 42s ease-in-out infinite alternate;}
+.orb-three{left:15%;bottom:-50%;background:radial-gradient(ellipse at center,var(--liquid-mid) 0%,transparent 69%);animation:liquid-drift-three 38s ease-in-out infinite alternate;}
+.liquid-ribbon{position:absolute;inset:-30%;background:radial-gradient(ellipse at 45% 54%,transparent 18%,color-mix(in srgb,var(--liquid-light) 18%,transparent) 32%,transparent 49%);transform:rotate(-18deg);animation:liquid-wave 50s ease-in-out infinite alternate;}
+.cursor-aura{position:absolute;top:-250px;left:-250px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--liquid-light) 50%,transparent),transparent 68%);opacity:0;transition:opacity .85s ease,transform .46s var(--liquid-ease);will-change:transform;}
 @keyframes liquid-drift-one{from{transform:translate3d(-4%,0,0) scale(.94)}to{transform:translate3d(24%,19%,0) scale(1.15)}}
 @keyframes liquid-drift-two{from{transform:translate3d(0,-9%,0) scale(1)}to{transform:translate3d(-22%,14%,0) scale(1.17)}}
 @keyframes liquid-drift-three{from{transform:translate3d(-12%,0,0)}to{transform:translate3d(22%,-22%,0) scale(1.14)}}
@@ -70,10 +70,10 @@ body{background:var(--spatial-canvas);}
 }
 :root .btn{
  background-color:var(--accent);background-image:linear-gradient(145deg,var(--liquid-dark-sheen),transparent 60%);box-shadow:0 3px 6px var(--liquid-edge),inset 0 1px 1px var(--liquid-dark-rim);
- transition:transform .24s var(--liquid-ease),box-shadow .24s var(--liquid-ease),background-color .2s;
+ transition:transform .52s var(--liquid-ease),box-shadow .52s var(--liquid-ease),background-color .42s;
 }
-:root .btn-ghost{box-shadow:inset 0 1px 0 var(--liquid-highlight);transition:transform .24s var(--liquid-ease),background-color .2s,box-shadow .24s var(--liquid-ease);}
-:root .input{box-shadow:inset 0 1px 3px var(--liquid-edge);transition:background-color .18s,box-shadow .18s,border-color .18s;}
+:root .btn-ghost{box-shadow:inset 0 1px 0 var(--liquid-highlight);transition:transform .52s var(--liquid-ease),background-color .42s,box-shadow .52s var(--liquid-ease);}
+:root .input{box-shadow:inset 0 1px 3px var(--liquid-edge);transition:background-color .36s,box-shadow .36s,border-color .36s;}
 :root .input:focus{box-shadow:0 0 0 3px var(--theme-focus-ring),inset 0 1px 2px var(--liquid-edge);}
 :root :is(button,a,input,textarea,select):focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
 :root :is(.btn,.btn-ghost,.category-chip,.month-grid button):not(:disabled):active{scale:.98;}
@@ -82,7 +82,7 @@ body{background:var(--spatial-canvas);}
 .effects-toggle:disabled{opacity:.55;}
 /* Transform only interactive leaf tiles, not layout ancestors, forms or dialogs. */
 @media(hover:hover) and (pointer:fine){
- :root .route-enter :is(.business-tile,.service-tile,.admin-category,.category-gallery .category-chip){transform-origin:center;transition:transform .3s var(--liquid-ease),translate .3s var(--liquid-ease),box-shadow .3s var(--liquid-ease),border-color .2s,background-color .2s;}
+ :root .route-enter :is(.business-tile,.service-tile,.admin-category,.category-gallery .category-chip){transform-origin:center;transition:transform .68s var(--liquid-ease),translate .68s var(--liquid-ease),box-shadow .68s var(--liquid-ease),border-color .42s,background-color .42s;}
  :root[data-live-effects="on"] .route-enter :is(.business-tile,.service-tile,.admin-category,.category-gallery .category-chip).liquid-tilting:not(:focus-within):not(:active){
   transform:perspective(950px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));translate:0 -3px;
   background-image:radial-gradient(ellipse at var(--reflect-x,50%) var(--reflect-y,50%),var(--liquid-highlight),transparent 68%),linear-gradient(145deg,var(--liquid-highlight),transparent 55%);
@@ -96,9 +96,9 @@ body{background:var(--spatial-canvas);}
    remain in place, with no staggered entrances for individual form controls. */
 @keyframes liquid-enter{from{opacity:.48;translate:0 9px;scale:.992}to{opacity:1;translate:0 0;scale:1}}
 @keyframes liquid-glass-breathe{0%,100%{box-shadow:var(--liquid-shadow)}50%{box-shadow:var(--liquid-elevated)}}
-:root[data-live-effects="on"] .route-enter :is(.discovery-bento,.appointment-bento,.auth-workspace){animation:liquid-enter .52s var(--liquid-ease) backwards;}
-:root[data-live-effects="on"] .route-enter .workspace-hero{animation:liquid-enter .46s var(--liquid-ease) backwards!important;}
-:root[data-live-effects="on"] .route-enter .next-appointment{animation:liquid-glass-breathe 8s ease-in-out infinite;}
+:root[data-live-effects="on"] .route-enter :is(.discovery-bento,.appointment-bento,.auth-workspace){animation:liquid-enter .95s var(--liquid-ease) backwards;}
+:root[data-live-effects="on"] .route-enter .workspace-hero{animation:liquid-enter .9s var(--liquid-ease) backwards!important;}
+:root[data-live-effects="on"] .route-enter .next-appointment{animation:liquid-glass-breathe 12s ease-in-out infinite;}
 :root .app-sheet img[alt="QR pass"]{background:#fff;box-shadow:none;}
 :root .smart-confirm::backdrop,:root .app-sheet-overlay{background:#09271f90;}
 @media(max-width:1200px){

@@ -100,11 +100,11 @@ h1,h2,h3 {letter-spacing:-.025em;}
 .brand-mark{width:36px;height:36px;border-radius:11px;color:var(--on-accent);background:linear-gradient(150deg,var(--accent-bright),var(--accent));border:1px solid var(--theme-button-border);box-shadow:inset 0 1px 0 #ffffff3d,0 3px 7px #007aff26;}
 :root .nav-group,:root .provider-tabs{background:var(--theme-nav);border:1px solid var(--spatial-border);box-shadow:inset 0 1px 2px #0000000a;padding:4px;}
 :root .provider-tabs{gap:2px;}
-.nav-pill{font-size:13px;font-weight:600;color:var(--editorial-muted);min-height:40px;transition:color .18s var(--motion),background-color .18s var(--motion);}
+.nav-pill{font-size:13px;font-weight:600;color:var(--editorial-muted);min-height:40px;transition:color .42s var(--motion),background-color .42s var(--motion);}
 .nav-pill:hover{color:var(--editorial-ink);}
 :root .nav-indicator,:root .local-nav-bubble{background:var(--nav-selected);border:1px solid var(--nav-selected-edge);box-shadow:0 1px 4px #24344b20,inset 0 1px 0 var(--glass-sheen);}
 :root .nav-pill[aria-current=page],:root .nav-pill[aria-pressed=true],:root .local-nav .nav-pill[data-selected=true]{color:var(--nav-selected-ink);}
-.local-nav-bubble{top:4px;bottom:4px;transition:transform .38s var(--motion),width .38s var(--motion),opacity .14s;}
+.local-nav-bubble{top:4px;bottom:4px;transition:transform .78s var(--motion),width .78s var(--motion),opacity .32s;}
 .header-avatar{background:var(--theme-selected);border:1px solid var(--theme-selected-border);color:var(--accent-text);}
 .header-clock,.header-status{color:var(--editorial-muted);}
 .header-clock time{font-family:inherit;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
@@ -122,7 +122,7 @@ h1,h2,h3 {letter-spacing:-.025em;}
 :root :is(.btn-ghost:hover:not(:disabled),.category-chip:hover:not([aria-pressed=true])){background:var(--theme-hover);}
 :root :is(.category-chip[aria-pressed=true],.service-tile[aria-pressed=true],.admin-category[aria-pressed=true]){background:var(--theme-selected);color:var(--editorial-ink);border-color:var(--theme-selected-border);}
 :root .service-tile[aria-pressed=true] :is(.service-price,.text-slate-500,.text-slate-600,.text-indigo-600,.text-indigo-700,.text-indigo-800),:root .admin-category[aria-pressed=true] :is(.text-slate-500,.text-slate-600,.text-indigo-600,.text-indigo-700,.text-indigo-800){color:var(--accent-text);}
-:root :is(.btn,.btn-ghost,.category-chip,.service-tile,.booking-slot-grid button){transition:background-color .18s ease,border-color .18s ease,box-shadow .22s ease,color .18s ease,transform .22s var(--motion);}
+:root :is(.btn,.btn-ghost,.category-chip,.service-tile,.booking-slot-grid button){transition:background-color .38s ease,border-color .38s ease,box-shadow .48s ease,color .38s ease,transform .48s var(--motion);}
 :root :is(.btn,.btn-ghost,.category-chip,.service-tile,.booking-slot-grid button):active:not(:disabled){transform:scale(.975);}
 :root .booking-slot-grid button:not(:disabled):not(.bg-indigo-600){background:var(--spatial-inset);border-color:var(--spatial-border);}
 :root .booking-slot-grid button.bg-indigo-600:not(:disabled){background:var(--accent);color:var(--on-accent);border-color:var(--theme-button-border);}
@@ -178,8 +178,8 @@ h1,h2,h3 {letter-spacing:-.025em;}
 .app-sheet img[alt="QR pass"]{background:white;padding:10px;border-radius:10px;max-width:100%;image-rendering:pixelated;}
 .sheet-handle{background:var(--spatial-border);}
 .smart-confirm::backdrop{background:#111a2a70;backdrop-filter:blur(4px);}
-.smart-confirm[open]{animation:confirm-arrive .32s var(--motion) both;}
-:root .smart-toast{border-radius:16px;border-left:3px solid var(--accent);box-shadow:var(--spatial-raised);animation:toast-arrive .28s var(--motion) both;}
+.smart-confirm[open]{animation:confirm-arrive .76s var(--motion) both;}
+:root .smart-toast{border-radius:16px;border-left:3px solid var(--accent);box-shadow:var(--spatial-raised);animation:toast-arrive .68s var(--motion) both;}
 :root .toast-error{border-left-color:var(--theme-danger);}
 .toast-error svg{color:var(--theme-danger);}
 .toast-success svg{color:var(--theme-success);}
@@ -188,13 +188,13 @@ h1,h2,h3 {letter-spacing:-.025em;}
 @keyframes native-arrive{from{opacity:.65;translate:0 5px;}to{opacity:1;translate:0 0;}}
 :root .route-enter{animation:none;}
 :root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card,.sync-arrival,.booking-profile-arrival,.booking-stage,.booking-summary,.page-title):not(.app-sheet){animation:none!important;}
-:root .route-enter :is(.workspace-hero,.workspace-heading,.editorial-hero,.auth-card,.sync-arrival,.booking-profile-arrival,.profile-form):not(:is(.sync-arrival,.booking-profile-arrival) :is(.workspace-hero,.workspace-heading,.editorial-hero,.auth-card,.sync-arrival,.booking-profile-arrival,.profile-form)){animation:native-arrive .36s var(--motion) backwards!important;animation-delay:0s!important;}
+:root .route-enter :is(.workspace-hero,.workspace-heading,.editorial-hero,.auth-card,.sync-arrival,.booking-profile-arrival,.profile-form):not(:is(.sync-arrival,.booking-profile-arrival) :is(.workspace-hero,.workspace-heading,.editorial-hero,.auth-card,.sync-arrival,.booking-profile-arrival,.profile-form)){animation:native-arrive .82s var(--motion) backwards!important;animation-delay:0s!important;}
 /* BusinessPage wrapper contains a conditional stage; animate only the ready panels. */
 :root .route-enter[data-page="business"]>.booking-profile-arrival{animation:none!important;}
-:root .route-enter[data-page="business"] :is(.workspace-hero,.booking-stage,.booking-summary,.booking-slot-grid>.booking-profile-arrival){animation:native-arrive .32s var(--motion) backwards!important;}
+:root .route-enter[data-page="business"] :is(.workspace-hero,.booking-stage,.booking-summary,.booking-slot-grid>.booking-profile-arrival){animation:native-arrive .76s var(--motion) backwards!important;}
 :root .route-enter[data-page="business"] .booking-stage :is(.booking-summary,.booking-slot-grid>.booking-profile-arrival){animation:none!important;}
 :root .route-enter .business-grid-item .business-tile{animation:none!important;}
-:root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet){transition:translate .24s var(--motion),transform .24s var(--motion),box-shadow .24s var(--motion),border-color .18s,background-color .18s;}
+:root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet){transition:translate .55s var(--motion),transform .55s var(--motion),box-shadow .55s var(--motion),border-color .18s,background-color .18s;}
 @media(hover:hover) and (pointer:fine){
  :root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet):hover{translate:0 0;box-shadow:var(--glass-shadow);border-color:var(--glass-edge);}
  :root .route-enter :is(.business-tile,.service-tile,.admin-category):hover{translate:0 -2px;box-shadow:var(--spatial-raised);border-color:var(--theme-hover-border);}

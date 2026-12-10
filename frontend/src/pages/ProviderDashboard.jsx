@@ -1,3 +1,4 @@
+import LoadingScreen from "../components/LoadingScreen";
 import {ProviderOverview,DateTile} from "../components/WorkspaceDesign";
 import {confirmAction,toast} from "../uiFeedback";
 import { motion, useReducedMotion } from "framer-motion";
@@ -36,7 +37,7 @@ function Bookings() {
     if(prompts[status]&&!(await confirmAction(prompts[status],{title:"Update appointment",confirmLabel:status==="cancelled"?"Cancel booking":"Confirm"})))return;
     try { await api.post(`/provider/bookings/${id}/status`, { status }); setError(""); load(); } catch (e) { setError(e.response?.data?.toast_only?"":errMsg(e)); load(); }
   };
-  if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading bookings"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-28 w-full"/></div>;
+  if(!ready)return <LoadingScreen message="Loading appointments"/>;
   return (
     <div className="provider-booking-list sync-arrival">
       <CodeCheckin onChange={load}/>
@@ -108,7 +109,7 @@ function Services() {
   };
   const del = async (id) => { if (!(await confirmAction("Remove this service from new bookings? Existing booking history will remain.",{title:"Remove service",confirmLabel:"Remove"})))return;try{await api.delete(`/provider/services/${id}`);load()}catch(e){setError(errMsg(e))} };
 
-  if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading services"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-40 w-full"/></div>;
+  if(!ready)return <LoadingScreen message="Loading services"/>;
   return (
     <div className="grid gap-4 md:grid-cols-2 sync-arrival">
       <form onSubmit={save} className="card provider-form space-y-4">
@@ -360,7 +361,7 @@ export default function ProviderDashboard() {
   return <div className="workspace-page provider-workspace">
     <section className="discovery-panel provider-hero workspace-hero"><span className="eyebrow">Business / Workspace</span><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
     <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">
-      {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{type:reduce?"tween":"spring",duration:reduce?0:.38,bounce:.12}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
+      {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{type:reduce?"tween":"spring",duration:reduce?0:.78,bounce:.06}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
     </nav>
     <Notifications/>
     <section key={tab} className={["Bookings","Services"].includes(tab)?"":"sync-arrival"}>{tab==="Overview"?<ProviderOverview onNavigate={setTab}/>:<View/>}</section>
