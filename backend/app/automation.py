@@ -5,11 +5,13 @@ from sqlalchemy import or_
 from .extensions import db
 from .models import Booking
 from .scheduling import expire_requests, notify
+from .transactions import begin_booking_write
 
 
 def run_automation(now=None):
+    begin_booking_write()
     now = now or datetime.now()
-    expire_requests(now)
+    expire_requests(now, commit=False)
     upcoming = Booking.query.filter(
         Booking.status == "confirmed", Booking.booking_type != "request",
         Booking.start_dt > now, Booking.start_dt <= now + timedelta(hours=24),

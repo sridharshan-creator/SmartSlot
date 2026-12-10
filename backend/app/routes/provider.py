@@ -3,7 +3,7 @@ from flask import Blueprint, request, jsonify
 from ..extensions import db
 from ..models import Service, Availability, Booking
 from ..categories import canonical_category
-from ..scheduling import notify
+from ..scheduling import notify, available_seats
 from ..utils import err, clean, roles_required, parse_hhmm
 
 bp = Blueprint("provider", __name__, url_prefix="/api/provider")
@@ -20,7 +20,7 @@ def get_business(u):
 
 
 @bp.put("/business")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def update_business(u):
     b, d = _biz(u), request.get_json(silent=True) or {}
     for f, n in (("name", 120), ("category", 50), ("city", 80), ("phone", 30), ("description", 1000)):
@@ -147,7 +147,7 @@ def list_services(u):
 
 
 @bp.post("/services")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def add_service(u):
     s = Service(business_id=_biz(u).id)
     e = _service_fields(request.get_json(silent=True) or {}, s)
@@ -164,7 +164,7 @@ def _own_service(u, sid):
 
 
 @bp.put("/services/<int:sid>")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def edit_service(u, sid):
     s = _own_service(u, sid)
     if not s:
@@ -177,7 +177,7 @@ def edit_service(u, sid):
 
 
 @bp.delete("/services/<int:sid>")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def delete_service(u, sid):
     s = _own_service(u, sid)
     if not s:
@@ -195,7 +195,7 @@ def get_availability(u):
 
 
 @bp.put("/availability")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def set_availability(u):
     rules = request.get_json(silent=True)
     if not isinstance(rules, list) or len(rules) > 50:
@@ -224,7 +224,7 @@ def provider_bookings(u):
 
 
 @bp.post("/bookings/<int:bid>/status")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def set_status(u, bid):
     b = Booking.query.get(bid)
     if not b or b.business_id != _biz(u).id:
@@ -236,6 +236,8 @@ def set_status(u, bid):
             return err("Send a quotation first",409)
         if not b.response_deadline or now >= b.response_deadline:
             return err("Request expired", 409)
+        if status == "confirmed" and available_seats(b.service,b.start_dt,b.end_dt,exclude=b.id)<=0:
+            return err("Service capacity or availability has changed",409)
     elif b.status == "confirmed":
         if status == "check_in":
             if b.booking_type == "request" or b.checked_in_at or not b.start_dt <= now < b.end_dt:

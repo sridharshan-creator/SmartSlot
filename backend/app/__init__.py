@@ -52,10 +52,16 @@ def create_app(config=None):
     def big(e):
         return jsonify(error="Request too large"), 413
 
+    from .transactions import BookingBusy
+
+    @app.errorhandler(BookingBusy)
+    def booking_busy(e):
+        return jsonify(error="SmartSlot is busy updating bookings. Please try again."), 503, {"Retry-After": "1"}
+
     @app.before_request
     def expire_pending():
-        from .scheduling import expire_requests
-        expire_requests()
+        from .scheduling import expire_due_requests
+        expire_due_requests()
 
     @app.after_request
     def security_headers(resp):

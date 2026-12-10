@@ -55,4 +55,4 @@ pytest -q
 ## Notes
 - Times are naive server-local time (single-timezone use). Add timezone support before going multi-region.
 - Set `SECRET_KEY` and `JWT_SECRET_KEY` environment variables before any real deployment.
-- Double-booking is prevented by re-checking capacity at booking time; SQLite serialises writes, which is fine for small scale. Move to PostgreSQL + row locking for heavy traffic.
+- Scheduling mutations acquire a SQLite BEGIN IMMEDIATE reservation before reading capacity and booking state. The background worker uses the same reservation. Busy writes return a retryable response. This is designed for local SQLite use; moving to PostgreSQL requires a new transaction/locking strategy. See concurrency tests.

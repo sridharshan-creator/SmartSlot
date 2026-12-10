@@ -8,12 +8,12 @@ from ..scheduling import notify, validate_period, available_seats, reopened
 bp=Blueprint("flexible",__name__,url_prefix="/api")
 
 @bp.post("/provider/bookings/<int:bid>/quote")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def quote(u,bid):
     b=db.session.get(Booking,bid)
     if not b or b.business_id!=u.business.id:
         return err("Booking not found",404)
-    if b.status!="pending" or b.booking_type not in ("event","request"):
+    if b.status!="pending" or b.booking_type not in ("event","request") or not b.response_deadline or b.response_deadline<=datetime.now():
         return err("Not awaiting a quote",409)
     d=request.get_json(silent=True) or {}
     now=datetime.now()
@@ -37,12 +37,12 @@ def quote(u,bid):
     return jsonify(b.to_dict())
 
 @bp.post("/bookings/<int:bid>/quote")
-@roles_required("customer")
+@roles_required("customer", booking_write=True)
 def accept_quote(u,bid):
     b=db.session.get(Booking,bid)
     if not b or b.customer_id!=u.id:
         return err("Booking not found",404)
-    if b.status!="quoted" or b.response_deadline<=datetime.now():
+    if b.status!="quoted" or not b.response_deadline or b.response_deadline<=datetime.now():
         return err("Quote is unavailable",409)
     accept=(request.get_json(silent=True) or {}).get("accept") is True
     if accept and available_seats(b.service,b.start_dt,b.end_dt,exclude=b.id)<=0:
@@ -53,7 +53,7 @@ def accept_quote(u,bid):
     return jsonify(b.to_dict())
 
 @bp.post("/provider/check-in")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def qr_checkin(u):
     code=(request.get_json(silent=True) or {}).get("code","")
     if not isinstance(code,str) or len(code)>100:
@@ -76,7 +76,7 @@ def qr_checkin(u):
     return jsonify(b.to_dict())
 
 @bp.post("/bookings/<int:bid>/reschedule")
-@roles_required("customer","provider")
+@roles_required("customer","provider", booking_write=True)
 def reschedule(u,bid):
     b=db.session.get(Booking,bid)
     if not b or (u.role=="customer" and b.customer_id!=u.id) or (u.role=="provider" and b.business.owner_id!=u.id):

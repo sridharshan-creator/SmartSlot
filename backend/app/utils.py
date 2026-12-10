@@ -4,6 +4,9 @@ from datetime import datetime, timedelta
 from flask import jsonify
 from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
 from .models import User, Booking, Availability
+from .extensions import db
+from .transactions import begin_booking_write, is_busy, BookingBusy
+from sqlalchemy.exc import OperationalError
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -17,17 +20,34 @@ def current_user():
     return User.query.get(int(uid)) if uid else None
 
 
-def roles_required(*roles):
+def roles_required(*roles, booking_write=False):
     def deco(fn):
         @wraps(fn)
         def wrapper(*a, **kw):
             verify_jwt_in_request()
-            u = current_user()
-            if not u or not u.is_active:
-                return err("Account disabled or not found", 401)
-            if u.role not in roles:
-                return err("Forbidden", 403)
-            return fn(u, *a, **kw)
+            try:
+                if booking_write:
+                    # Acquire before loading the user or any scheduling state.
+                    begin_booking_write()
+                u = current_user()
+                if not u or not u.is_active:
+                    return err("Account disabled or not found", 401)
+                if u.role not in roles:
+                    return err("Forbidden", 403)
+                if booking_write:
+                    from .scheduling import expire_requests
+                    # A deadline may have elapsed while waiting for the lock.
+                    expire_requests(commit=False)
+                return fn(u, *a, **kw)
+            except OperationalError as exc:
+                if booking_write and is_busy(exc):
+                    raise BookingBusy() from exc
+                raise
+            finally:
+                if booking_write:
+                    # Release the lock on early validation errors as well.
+                    # Successful routes explicitly commit before returning.
+                    db.session.rollback()
         return wrapper
     return deco
 

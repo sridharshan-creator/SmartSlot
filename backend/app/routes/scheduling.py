@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify, current_app
-from sqlalchemy import or_, text
+from sqlalchemy import or_
 from ..extensions import db
 from ..models import Closure, Booking, Service, Notification, Availability
 from ..utils import roles_required, err, clean
@@ -14,7 +14,7 @@ def closures(u):
     return jsonify([c.to_dict() for c in Closure.query.filter_by(business_id=u.business.id).order_by(Closure.start_dt.desc()).all()])
 
 @bp.post("/provider/closures")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def create_closure(u):
     d = request.get_json(silent=True) or {}
     now = datetime.now()
@@ -55,7 +55,7 @@ def create_closure(u):
     return jsonify(closure=c.to_dict(), cancelled=len(rows), replacement_options=sum(b.replacement_eligible for b in rows)), 201
 
 @bp.delete("/provider/closures/<int:cid>")
-@roles_required("provider")
+@roles_required("provider", booking_write=True)
 def reopen(u,cid):
     c = Closure.query.filter_by(id=cid,business_id=u.business.id).first()
     if not c:
@@ -138,13 +138,10 @@ def replacement_options(u,bid):
     return jsonify(options)
 
 @bp.post("/bookings/<int:bid>/replacement")
-@roles_required("customer")
+@roles_required("customer", booking_write=True)
 def choose_replacement(u,bid):
-    # Serialize this operation with other SQLite writers while checking the slot.
+    # The shared role guard already holds the scheduling write reservation.
     uid=u.id
-    db.session.rollback()
-    if db.engine.dialect.name=="sqlite":
-        db.session.execute(text("BEGIN IMMEDIATE"))
     b=Booking.query.filter_by(id=bid,customer_id=uid,status="cancelled",replacement_eligible=True,replacement_booking_id=None).first()
     if not b:
         return err("Replacement option no longer available",409)

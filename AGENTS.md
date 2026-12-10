@@ -74,7 +74,7 @@ Run from repository root (Windows PowerShell):
 Report exact commands/results and any blockers; never say tests passed if not run.
 
 Priority order:
-1. Security/reliability: serialize all capacity-changing booking writers with an appropriate transaction strategy; test parallel last-seat requests, shared photography capacity, approval/quote acceptance, replacements, reschedule and closure conflicts. SQLite write serialization alone does not guarantee atomic read/check/write. Verify status transitions with expiration worker races.
+1. Security/reliability: shared SQLite BEGIN IMMEDIATE guard added for scheduling mutations and worker. Concurrency regression tests added; run them and expand approval/quote, replacement and expiration race coverage. Verify capacity-policy edits against existing reservations and test before claiming reliability.
 2. Session security: revoke/invalidate old JWTs on password changes, deactivation and reset as appropriate; verify role/ownership checks; secure deployment secrets and configuration. Never expose password hashes or real credentials.
 3. Automation tests: idempotent reminders, expiration without requests, late startup, rescheduling, worker lifecycle, errors and concurrency. Avoid starting worker in seed/test processes.
 4. UI polish only as requested: accessible confirmation dialogs/toasts, responsive screens, synchronized booking motion, readable statuses. Do not change the approved theme or typography without approval.

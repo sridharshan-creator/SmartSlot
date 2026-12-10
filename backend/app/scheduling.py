@@ -2,11 +2,14 @@ from datetime import datetime, timedelta
 from sqlalchemy import or_
 from .extensions import db
 from .models import Booking, Closure, Notification
+from .transactions import begin_booking_write, is_busy, BookingBusy
+from sqlalchemy.exc import OperationalError
 
 def notify(uid, message):
     db.session.add(Notification(user_id=uid, message=message[:500]))
 
-def expire_requests(now=None):
+def expire_requests(now=None, *, commit=True):
+    """Caller must hold the scheduling write reservation."""
     now = now or datetime.now()
     rows = Booking.query.filter(Booking.status.in_(["pending", "quoted"]), Booking.response_deadline <= now).all()
     for b in rows:
@@ -14,12 +17,28 @@ def expire_requests(now=None):
         reason = "Customer quote response deadline passed" if old_status == "quoted" else "Provider response deadline passed"
         changed = Booking.query.filter(Booking.id == b.id, Booking.status == old_status,
             Booking.response_deadline == b.response_deadline, Booking.response_deadline <= now).update(
-            {"status": "expired", "status_reason": reason}, synchronize_session=False)
+            {"status": "expired", "status_reason": reason}, synchronize_session="fetch")
         if changed:
             notify(b.customer_id, f"Appointment #{b.id} expired: {b.service.name}. {reason}.")
             notify(b.business.owner_id, f"Appointment #{b.id} expired. {reason}.")
-    if rows:
+    if commit:
         db.session.commit()
+
+def expire_due_requests():
+    """Cheap read-only probe; serialize only if expiration work is due."""
+    now = datetime.now()
+    due = Booking.query.filter(Booking.status.in_(["pending", "quoted"]),
+        Booking.response_deadline <= now).with_entities(Booking.id).first()
+    db.session.rollback()
+    if due:
+        try:
+            begin_booking_write()
+            expire_requests()
+        except OperationalError as exc:
+            db.session.rollback()
+            if is_busy(exc):
+                raise BookingBusy() from exc
+            raise
 
 def lead(service):
     return max(service.lead_minutes, 120 if service.business.category == "Salon" else 0)

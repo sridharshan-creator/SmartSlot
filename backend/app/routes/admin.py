@@ -31,7 +31,7 @@ def users(u):
 
 
 @bp.post("/users/<int:uid>/active")
-@roles_required("admin")
+@roles_required("admin", booking_write=True)
 def toggle_user(u, uid):
     x = User.query.get(uid)
     if not x:
@@ -50,7 +50,7 @@ def businesses(u):
 
 
 @bp.post("/businesses/<int:bid>/active")
-@roles_required("admin")
+@roles_required("admin", booking_write=True)
 def toggle_business(u, bid):
     b = Business.query.get(bid)
     if not b:
@@ -61,7 +61,7 @@ def toggle_business(u, bid):
 
 
 @bp.put("/businesses/<int:bid>/category")
-@roles_required("admin")
+@roles_required("admin", booking_write=True)
 def change_category(u, bid):
     b = db.session.get(Business, bid)
     if not b:

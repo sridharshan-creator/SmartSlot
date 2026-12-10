@@ -10,7 +10,7 @@ bp = Blueprint("bookings", __name__, url_prefix="/api/bookings")
 
 
 @bp.post("")
-@roles_required("customer")
+@roles_required("customer", booking_write=True)
 def create(u):
     d = request.get_json(silent=True) or {}
     s = Service.query.get(d.get("service_id")) if isinstance(d.get("service_id"), int) else None
@@ -96,7 +96,7 @@ def _own(u, bid):
 
 
 @bp.post("/<int:bid>/cancel")
-@roles_required("customer")
+@roles_required("customer", booking_write=True)
 def cancel(u, bid):
     b = _own(u, bid)
     if not b:
