@@ -2,16 +2,16 @@
 
 @theme {
   --font-sans: "Chillax", "DM Sans Variable", "Segoe UI", sans-serif;
-  --color-indigo-50: #f0f9ff;
-  --color-indigo-100: #e0f2fe;
-  --color-indigo-200: #bae6fd;
-  --color-indigo-300: #7dd3fc;
-  --color-indigo-400: #38bdf8;
-  --color-indigo-500: #0ea5e9;
-  --color-indigo-600: #0276b5;
-  --color-indigo-700: #0369a1;
-  --color-indigo-800: #075985;
-  --color-indigo-900: #0c4a6e;
+  --color-indigo-50: #f1f5eb;
+  --color-indigo-100: #e3eddc;
+  --color-indigo-200: #c7ddbc;
+  --color-indigo-300: #a8c79a;
+  --color-indigo-400: #7ea66e;
+  --color-indigo-500: #548448;
+  --color-indigo-600: #3b6946;
+  --color-indigo-700: #31583b;
+  --color-indigo-800: #28492f;
+  --color-indigo-900: #203b28;
 }
 :root {
   font-family: "Chillax", "DM Sans Variable", "Segoe UI", sans-serif;
@@ -547,4 +547,64 @@ body { color:var(--editorial-ink); }
 @media(prefers-reduced-motion:reduce) {
  .route-enter:is([data-page="business"],[data-page="my-bookings"]) .booking-profile-arrival { animation:none!important; }
  .route-enter[data-page="my-bookings"] .booking-tile:hover { translate:none!important; }
+}
+
+/* Harvest: warm butter-yellow canvas, botanical green controls.
+   Color-only experiment; preserve layout, typography and motion. */
+:root {
+ --accent:#365f45;
+ --spatial-canvas:#eee8cb;
+ --spatial-surface:#f7f3df;
+ --spatial-inset:#eae6cb;
+ --spatial-border:#d7d3b5;
+ --spatial-shadow:0 1px 2px #3b4a290a,0 5px 14px #3b4a290a;
+ --spatial-raised:0 2px 3px #3b4a290d,0 10px 22px #3b4a2916;
+ --editorial-ink:#283c2d;
+ --editorial-muted:#50634c;
+ color:var(--editorial-ink);
+ background:var(--spatial-canvas);
+}
+body { background:var(--spatial-canvas); color:var(--editorial-ink); }
+:focus-visible { outline-color:#365f45; }
+.discovery-panel,.discovery-search { background:#f2eed7; }
+.workspace-hero { background:#e4e8cc; border-color:#c9d0ac; }
+.btn,.brand-mark { background:var(--accent); border-color:var(--accent); box-shadow:0 2px 4px #354d321a; }
+.btn:hover:not(:disabled) { background:#294e36; border-color:#294e36; }
+.input:focus { background:#faf6e6; border-color:#7b9b6b; box-shadow:0 0 0 3px #365f451c; }
+.btn-ghost:hover:not(:disabled),.category-chip:hover:not([aria-pressed=true]) { background:#e2e6cb; }
+.category-chip[aria-pressed=true],.service-tile[aria-pressed=true],.admin-category[aria-pressed=true] {
+ background:#e0e8c9; color:#31583b; border-color:#98ad80;
+}
+.app-header,.mobile-nav { background:rgba(246,242,221,.95); border-color:#d5d2b5; box-shadow:0 2px 12px #354d320b; }
+.nav-group,.provider-tabs { background:#e2e6ca; border-color:#ccd2ae; }
+.nav-indicator,.local-nav-bubble { background:#f6e5a2; border-color:#dac584; box-shadow:0 2px 5px #354d3216; }
+.nav-pill[aria-current=page],.nav-pill[aria-pressed=true],.local-nav .nav-pill[data-selected=true] { color:#304d35; }
+.header-avatar { background:#dbe6c9; color:#365f45; border-color:#becdad; }
+.header-clock { color:#50634c; border-color:#ccd2ae; }
+.app-sheet-overlay { background:#23372250; }
+.app-sheet { box-shadow:0 18px 48px #354d3226; }
+.admin-table th { background:#e6e9ce; color:#304d35; }
+.admin-table tr { border-color:#d7d3b5; }
+.booking-slot-grid button:not(:disabled):not(.bg-indigo-600) { background:#f2eed7; border-color:#d7d3b5; }
+.booking-slot-grid button.bg-indigo-600 { background:var(--accent); border-color:var(--accent); }
+.skeleton { background:linear-gradient(100deg,#e1dfc8 25%,#f2eed7 50%,#e1dfc8 75%); background-size:220% 100%; }
+.editorial-hero { border-color:#c8cba9; }
+.editorial-copy h1 span { color:#55784a; }
+.hero-calendar { background:#f7f3df; border-color:#c8cba9; box-shadow:0 4px 0 #d3d3b4,0 20px 35px #354d3218; }
+.hero-calendar-top,.hero-calendar-week { color:#50634c; }
+.hero-calendar-selected { background:#365f45; color:#fff; }
+.hero-calendar-bottom { border-color:#d7d3b5; }
+.hero-dot { background:#365f45; }
+.hero-location { background:#f1df91; color:#394c2c; border-color:#d7c374; box-shadow:0 7px 16px #354d3217; }
+.results-heading,.workspace-heading { border-color:#c8cba9; }
+.business-symbol { background:#dfe7c9; border-color:#c4d1ae; color:#365f45; }
+.metric-bento > :first-child { background:#e4e9c9; border-color:#c5d0a6; }
+.editorial-auth { border-top-color:#78986b; }
+.step-heading > span { background:#f1e1a4; color:#4c5f37; }
+.booking-page .booking-summary { border-top-color:#8ca37b; }
+.sheet-handle { background:#c8cba9; }
+@media(hover:hover) and (pointer:fine) {
+ .route-enter :is(.business-tile,.service-tile,.admin-category,.provider-metric,.admin-metric):hover,
+ .route-enter[data-page="my-bookings"] .booking-tile:hover { border-color:#a7b58d; }
+ .route-enter :is(.service-tile,.admin-category)[aria-pressed=true]:hover { border-color:#98ad80; }
 }
