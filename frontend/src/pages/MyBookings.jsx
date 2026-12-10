@@ -53,16 +53,16 @@ export default function MyBookings() {
   };
 
   return (
-    <div className="customer-page">
+    <div className="customer-page appointments-page">
       <div className="workspace-heading booking-profile-arrival"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>
       <Notifications />
       <BookingBento rows={rows} onView={id=>{setFilter("all");setStatus("all");setQuery("");requestAnimationFrame(()=>document.getElementById("booking-"+id)?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}))}}/>
-      <div className="mb-4"><button className="btn-ghost" type="button" aria-expanded={showReports} onClick={()=>setShowReports(v=>!v)}>Export booking history</button>{showReports&&<Reports role="customer"/>}</div>
+      <div className="booking-export"><button className="btn-ghost" type="button" aria-expanded={showReports} onClick={()=>setShowReports(v=>!v)}>Export booking history</button>{showReports&&<Reports role="customer"/>}</div>
       {error && <p className="mb-2 text-red-600">{error}</p>}
-      <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{type:"spring",duration:.38,bounce:.12}}/>}{label}</button>)}</div>
-      <div className="grid gap-2 sm:grid-cols-3 mb-4"><input className="input" aria-label="Search bookings" placeholder="Business, service or booking ID" value={query} onChange={e=>setQuery(e.target.value)}/><select className="input" aria-label="Booking status" value={status} onChange={e=>setStatus(e.target.value)}>{["all","confirmed","pending","quoted","completed","cancelled","rejected","expired","no_show"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select className="input" aria-label="Sort bookings" value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Latest scheduled first</option><option value="oldest">Earliest scheduled first</option></select></div>
-      <div className="space-y-3" aria-busy={loading}>
-        {!loading&&<div key={filter} className="booking-profile-arrival space-y-3">
+      <div className="card booking-filter-panel"><div className="nav-group w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{type:"spring",duration:.38,bounce:.12}}/>}{label}</button>)}</div>
+      <div className="booking-filter-grid"><input className="input" aria-label="Search bookings" placeholder="Business, service or booking ID" value={query} onChange={e=>setQuery(e.target.value)}/><select className="input" aria-label="Booking status" value={status} onChange={e=>setStatus(e.target.value)}>{["all","confirmed","pending","quoted","completed","cancelled","rejected","expired","no_show"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select className="input" aria-label="Sort bookings" value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Latest scheduled first</option><option value="oldest">Earliest scheduled first</option></select></div></div>
+      <div className="booking-list" aria-busy={loading}>
+        {!loading&&<div key={filter} className="booking-profile-arrival booking-list-inner">
         {visible.map((b) => (
           <div key={b.id} id={"booking-"+b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
             <div className="booking-card-information">
@@ -70,7 +70,7 @@ export default function MyBookings() {
               <BookingDetails booking={b}/>
               {b.last_minute&&<p className="key-deadline"><strong>Reopened booking</strong><span>2-hour cancellation notice</span></p>}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="booking-actions">
               {["completed","cancelled","expired","rejected","no_show"].includes(b.status)&&<Link className="btn-ghost" to={"/business/"+b.business.id+"?service="+b.service.id}><RotateCcw size={14}/> Book again</Link>}
               {b.status === "confirmed" && b.booking_type!=="request" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
               {["confirmed","completed"].includes(b.status) && <button className="btn-ghost" onClick={() => pdf(b)}><FileText size={14} /> PDF</button>}

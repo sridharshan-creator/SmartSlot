@@ -171,12 +171,12 @@ export default function Home() {
         )}
       </div>
 
-      {user?.role==="customer"&&<div className="mb-4 space-y-2"><button type="button" className="btn-ghost" aria-expanded={showSaved} onClick={()=>setShowSaved(v=>!v)}>Saved businesses ({favourites.rows.length})</button>{showSaved&&<SavedBusinesses favourites={favourites}/>}</div>}
+      {user?.role==="customer"&&<div className="discovery-saved"><button type="button" className="btn-ghost" aria-expanded={showSaved} onClick={()=>setShowSaved(v=>!v)}>Saved businesses ({favourites.rows.length})</button>{showSaved&&<SavedBusinesses favourites={favourites}/>}</div>}
       {/* Search and category filters */}
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+      <div className="discovery-filter-heading">
         <h2 className="section-title flex-1">Explore categories</h2>
         <select
-          className="input sm:w-48" aria-label="Category"
+          className="input category-select" aria-label="Category"
           value={cat}
           onChange={(e) => setCat(e.target.value)}
         >
@@ -191,7 +191,7 @@ export default function Home() {
       </div>
 
       <div className="category-gallery" aria-label="Browse categories">{["",...cats].map(c=>{const Icon=categoryIcons[c]||Store;return <button key={c||"all"} type="button" className="category-chip" aria-pressed={cat===c} onClick={()=>setCat(c)}><Icon size={21}/><span>{c||"All services"}</span></button>})}</div>
-      <label className="mb-3 flex items-center gap-2 text-sm">Sort by
+      <label className="discovery-sort text-sm"><span>Sort by</span>
         <select className="input max-w-xs" value={sort} onChange={e => setSort(e.target.value)}>
           <option value="default">{location ? "Nearest first" : "Name"}</option>
           <option value="recommended">Recommended</option>
@@ -202,7 +202,7 @@ export default function Home() {
       {sort === "recommended" && <p className="mb-3 text-xs text-slate-500">Ranked by positive feedback with review-count adjustment. Unrated providers appear last.</p>}
       {favourites.error&&<p role="alert" className="text-sm">{favourites.error}</p>}
       {/* Results */}
-      <div className="results-heading mb-3 flex items-center justify-between">
+      <div className="results-heading directory-heading">
         <h2 className="font-semibold">
           {location ? "Nearby Services" : "Available Businesses"}
         </h2>
@@ -222,7 +222,7 @@ export default function Home() {
             className="card business-tile"
           >
             <div className="business-symbol" aria-hidden="true">{(()=>{const Icon=categoryIcons[b.category]||Store;return <Icon size={24}/>})()}</div>
-            <div className="flex items-start justify-between gap-2">
+            <div className="business-heading">
               <h2 className="text-lg font-semibold">
                 {b.name}
               </h2>
@@ -252,7 +252,7 @@ export default function Home() {
               {b.services?.length || 0} service(s)
             </p>
 
-            <p className="mt-auto flex items-center justify-between text-sm font-semibold text-indigo-600">
+            <p className="business-footer text-sm font-semibold text-indigo-600">
               View services <ChevronRight size={17}/>
             </p>
           </Link>{user?.role==="customer"&&<FavouriteButton business={b} favourites={favourites}/>}</motion.div>

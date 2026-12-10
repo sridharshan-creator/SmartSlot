@@ -76,11 +76,11 @@ export default function BusinessPage() {
       <p className="my-3">{biz.description}</p>
       <RatingSummary data={biz} />{user?.role==="customer"&&<div className="mt-3"><FavouriteButton business={biz} favourites={favourites}/>{favourites.error&&<p role="alert">{favourites.error}</p>}</div>}</section>
       <details className="card review-disclosure mb-4"><summary>Customer reviews</summary><ReviewPanel key={id} endpoint={`/businesses/${id}/reviews`} /></details>
-      <div className="booking-progress" aria-label="Booking steps">{["Service","Schedule / requirements","Confirm / request"].map((label,i)=><div key={label} data-current={i===(svc?(slot||eventStart||svc.booking_type==="request"?2:1):0)}><span>{i+1}</span>{label}</div>)}</div><div className="booking-workbench"><section className="service-picker">
+      <div className="booking-progress" aria-label="Booking steps">{["Service","Schedule / requirements","Confirm / request"].map((label,i)=><div key={label} data-current={i===(svc?(slot||eventStart||svc.booking_type==="request"?2:1):0)}><span>{i+1}</span>{label}</div>)}</div><div className="booking-workbench"><section className="service-picker card">
 
       {requestedService&&<p className="mb-3 text-sm text-slate-500">Book again using the current price, availability and booking rules. Choose a new date and time or submit a fresh request.</p>}
-      <h2 className="mb-3 section-title step-heading"><span>01</span> Choose a service</h2>
-      <div className="service-list mb-4 grid gap-2">
+      <h2 className="section-title step-heading"><span>01</span> Choose a service</h2>
+      <div className="service-list">
         {biz.services.map((s) => (
           <button key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {if(busy)return;setSvc(s);loadSlots();setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
             className={`card service-tile text-left ${svc?.id === s.id ? "border-indigo-500 ring-1 ring-indigo-500" : ""}`}>

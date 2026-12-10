@@ -38,7 +38,7 @@ function Bookings() {
   };
   if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading bookings"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-28 w-full"/></div>;
   return (
-    <div className="space-y-2 sync-arrival">
+    <div className="provider-booking-list sync-arrival">
       <CodeCheckin onChange={load}/>
       {error && <p className="text-red-600">{error}</p>}
       <div className="metric-bento grid grid-cols-2 gap-2 sm:grid-cols-4 mb-4">{[["Confirmed",rows.filter(b=>b.status==="confirmed").length],["Awaiting response",rows.filter(b=>["pending","quoted"].includes(b.status)).length],["Completed",rows.filter(b=>b.status==="completed").length],["Total loaded",rows.length]].map(([label,value])=><div key={label} className="provider-metric"><p className="text-xs text-slate-600">{label}</p><strong className="text-2xl text-indigo-700 tabular-nums">{value}</strong></div>)}</div>
@@ -50,10 +50,10 @@ function Bookings() {
             <BookingDetails booking={b}/>
           </div>
           {b.status === "pending" && ["event","request"].includes(b.booking_type) && <QuoteForm booking={b} onChange={load}/>}
-          {b.status === "pending" && <div className="flex gap-2">{!["event","request"].includes(b.booking_type)&&<button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button>}<button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
+          {b.status === "pending" && <div className="booking-actions">{!["event","request"].includes(b.booking_type)&&<button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button>}<button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
           {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} provider onChange={load}/>}
           {b.status === "confirmed" && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="booking-actions">
               {b.booking_type!=="request"&&<button className="btn-ghost" disabled={!!b.checked_in_at} onClick={() => mark(b.id,"check_in")}>{b.checked_in_at?"Checked in":"Check in"}</button>}
               <button className="btn-ghost text-red-600" disabled={!b.can_no_show} onClick={() => mark(b.id,"no_show")}>No-show</button>
               <button className="btn-ghost" onClick={() => mark(b.id, "completed")}>Complete</button>
@@ -357,7 +357,7 @@ export default function ProviderDashboard() {
   const [tab,setTab]=useState("Overview"),reduce=useReducedMotion();
   const View={Bookings,Services,Hours,Profile,Reviews:ProviderReviews,Closures,Calendar:CalendarView,Reports:()=> <Reports role="provider"/>}[tab];
   const icons={Overview:Store,Bookings:CalendarDays,Services:BriefcaseBusiness,Hours:Clock,Profile:Store,Reviews:Star,Closures:CalendarOff,Calendar:CalendarRange,Reports:BriefcaseBusiness};
-  return <div className="workspace-page">
+  return <div className="workspace-page provider-workspace">
     <section className="discovery-panel provider-hero workspace-hero"><span className="eyebrow">Business / Workspace</span><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
     <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">
       {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{type:reduce?"tween":"spring",duration:reduce?0:.38,bounce:.12}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}

@@ -105,3 +105,6 @@ Owner requested professional macOS/iOS-inspired styling. Default is now silver/m
 
 ## Approved custom Dual Tone redesign
 Day: exact canvas #179b81, card #a7bea2, accent #000000. Night is derived from teal/sage with light sage action text for contrast. dualtone.css is the final style layer after native.css. New discovery bento/category gallery, booking workbench and calendar, date tiles, live customer booking bento and provider overview, administration metrics, settings and split auth. Preserve existing routes, security, booking rules and contextual timing toasts; no DB changes. Overview uses existing provider endpoint (up to 200 rows), no fabricated statistics. Browser visual testing remains required.
+
+## Spacing refinement
+Keep the approved Dual Tone colours and design. Use a shared 4px-based spacing rhythm, consistent responsive page gutters/panel padding, named section stacks, measured header clearance, clean booking actions and filter panel, aligned discovery cards, and wider calendar events. No backend or data changes. Browser verification is still needed.

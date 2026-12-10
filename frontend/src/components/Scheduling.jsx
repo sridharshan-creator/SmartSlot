@@ -10,9 +10,9 @@ export function Notifications(){
   const unread=rows.filter(n=>!n.read).length;
   const visible=filter==="unread"?rows.filter(n=>!n.read):rows;
   const mark=async()=>{setBusy(true);try{await api.post("/notifications/read");await load()}catch(e){setError(errMsg(e))}finally{setBusy(false)}};
-  return <div className="mb-3">
+  return <div className="notification-section">
     <button type="button" className="btn-ghost" aria-expanded={open} onClick={()=>setOpen(!open)}><Bell size={16}/> Notifications {unread>0&&<span className="rounded-full bg-indigo-100 px-2 text-xs text-indigo-800">{unread}</span>}</button>
-    {open&&<section className="card mt-2 space-y-3" aria-label="Notification centre">
+    {open&&<section className="card notification-panel space-y-3" aria-label="Notification centre">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="section-title">Notifications</h2><button type="button" className="btn-ghost" disabled={busy||!unread} onClick={mark}><CheckCheck size={16}/> Mark all read</button></div>
       <div className="flex gap-2">{[["all","All"],["unread","Unread"]].map(([k,label])=><button key={k} type="button" className="category-chip" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{label}</button>)}</div>
       {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
