@@ -120,7 +120,7 @@ export default function Home() {
           <button type="button" className="btn" onClick={()=>document.getElementById("discover-services")?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}>Explore services <ChevronRight size={17}/></button>
         </div>
         <div className="hero-composition" aria-hidden="true">
-          <div className="hero-calendar"><div className="hero-calendar-top"><CalendarDays size={21}/><span>YOUR SCHEDULE</span></div><div className="hero-calendar-week">{["M","T","W","T","F","S","S"].map((d,i)=><span key={i}>{d}</span>)}</div><div className="hero-calendar-days">{[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21].map(d=><span key={d} className={d===12?"hero-calendar-selected":""}>{d}</span>)}</div><div className="hero-calendar-bottom"><span className="hero-dot"/> Choose your time</div></div>
+          <div className="hero-calendar"><div className="hero-window-toolbar" aria-hidden="true"><i/><i/><i/><span>SmartSlot / Calendar</span></div><div className="hero-calendar-top"><CalendarDays size={21}/><span>YOUR SCHEDULE</span></div><div className="hero-calendar-week">{["M","T","W","T","F","S","S"].map((d,i)=><span key={i}>{d}</span>)}</div><div className="hero-calendar-days">{[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21].map(d=><span key={d} className={d===12?"hero-calendar-selected":""}>{d}</span>)}</div><div className="hero-calendar-bottom"><span className="hero-dot"/> Choose your time</div></div>
           <div className="hero-location"><MapPin size={21}/><div><strong>Local discovery</strong><small>Within 25 km</small></div></div>
         </div>
       </section>
@@ -236,7 +236,7 @@ export default function Home() {
 
       <motion.div className="business-grid grid gap-3 sm:grid-cols-2" aria-busy={loading}>
         <AnimatePresence initial={false}>{list.map((b) => (
-          <motion.div className="flex-col gap-2" key={b.id} initial={false} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.2}}><Link
+          <motion.div className="flex-col gap-2 business-grid-item" key={b.id} initial={reduce?false:{opacity:0,y:6}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.14}}} transition={{duration:reduce?0:.28,ease:[.22,.8,.24,1]}}><Link
             key={b.id}
             to={`/business/${b.id}`}
             className="card business-tile"

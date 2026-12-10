@@ -358,7 +358,7 @@ export default function ProviderDashboard() {
   return <div className="workspace-page">
     <section className="discovery-panel provider-hero workspace-hero"><span className="eyebrow">Business / Workspace</span><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
     <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">
-      {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
+      {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{type:reduce?"tween":"spring",duration:reduce?0:.38,bounce:.12}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
     </nav>
     <Notifications/>
     <section key={tab} className={["Bookings","Services"].includes(tab)?"":"sync-arrival"}><View/></section>

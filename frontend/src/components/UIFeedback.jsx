@@ -3,16 +3,16 @@ import {Moon,Sun,CheckCircle2,AlertCircle,X,HelpCircle} from "lucide-react";
 import {attachConfirmation} from "../uiFeedback";
 
 const ThemeContext=createContext(null);
-const getMode=()=>{try{return localStorage.getItem("smartslot-theme")==="night"?"night":"emerald"}catch{return "emerald"}};
+const getMode=()=>{try{return localStorage.getItem("smartslot-theme")==="night"?"night":"light"}catch{return "light"}};
 export function ThemeProvider({children}){
  const [mode,setMode]=useState(getMode);
  useLayoutEffect(()=>{document.documentElement.dataset.theme=mode;try{localStorage.setItem("smartslot-theme",mode)}catch{}},[mode]);
- useEffect(()=>{const sync=e=>{if(e.key==="smartslot-theme")setMode(e.newValue==="night"?"night":"emerald")};window.addEventListener("storage",sync);return()=>window.removeEventListener("storage",sync)},[]);
- return <ThemeContext.Provider value={{mode,toggle:()=>setMode(v=>v==="night"?"emerald":"night")}}>{children}</ThemeContext.Provider>;
+ useEffect(()=>{const sync=e=>{if(e.key==="smartslot-theme")setMode(e.newValue==="night"?"night":"light")};window.addEventListener("storage",sync);return()=>window.removeEventListener("storage",sync)},[]);
+ return <ThemeContext.Provider value={{mode,toggle:()=>setMode(v=>v==="night"?"light":"night")}}>{children}</ThemeContext.Provider>;
 }
 export function ThemeToggle(){
  const {mode,toggle}=useContext(ThemeContext),night=mode==="night";
- return <button type="button" className="btn-ghost theme-toggle" aria-pressed={night} aria-label={night?"Switch to Emerald theme":"Enable night mode"} title={night?"Emerald theme":"Night mode"} onClick={toggle}>{night?<Sun size={18}/>:<Moon size={18}/>}</button>;
+ return <button type="button" className="btn-ghost theme-toggle" aria-pressed={night} aria-label={night?"Switch to light mode":"Enable night mode"} title={night?"Light mode":"Night mode"} onClick={toggle}>{night?<Sun size={18}/>:<Moon size={18}/>}</button>;
 }
 export function FeedbackHost(){
  const [request,setRequest]=useState(null),[messages,setMessages]=useState([]);

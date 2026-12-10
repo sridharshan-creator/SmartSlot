@@ -1,8 +1,9 @@
-import React, {useLayoutEffect} from "react";
+import React, {useLayoutEffect,lazy,Suspense} from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "@fontsource-variable/dm-sans";
 import "./index.css";
+import "./native.css";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Navbar from "./components/Navbar";
@@ -11,10 +12,10 @@ import Home from "./pages/Home";
 import BusinessPage from "./pages/BusinessPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import MyBookings from "./pages/MyBookings";
+const MyBookings=lazy(()=>import("./pages/MyBookings"));
 import MyProfile from "./pages/MyProfile";
-import ProviderDashboard from "./pages/ProviderDashboard";
-import AdminDashboard from "./pages/AdminDashboard";
+const ProviderDashboard=lazy(()=>import("./pages/ProviderDashboard"));
+const AdminDashboard=lazy(()=>import("./pages/AdminDashboard"));
 
 function Protected({ role, children }) {
   const { user, loading } = useAuth();
@@ -28,7 +29,7 @@ function PageLayout(){
  const location=useLocation();
  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
  return <><Navbar/><main className="app-shell"><div className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
- <Routes location={location}>
+ <Suspense fallback={<div className="card space-y-3" role="status" aria-label="Loading page"><div className="skeleton h-7 w-1/3"/><div className="skeleton h-20 w-full"/><div className="skeleton h-32 w-full"/></div>}><Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
             <Route path="/login" element={<Login />} />
@@ -38,7 +39,7 @@ function PageLayout(){
             <Route path="/provider" element={<Protected role="provider"><ProviderDashboard /></Protected>} />
             <Route path="/admin" element={<Protected role="admin"><AdminDashboard /></Protected>} />
             <Route path="*" element={<p className="p-8">Page not found.</p>} />
-          </Routes>
+          </Routes></Suspense>
  </div></main></>;
 }
 function App(){

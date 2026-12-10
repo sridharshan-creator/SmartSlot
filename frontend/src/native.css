@@ -1,0 +1,231 @@
+
+/* SmartSlot — native-inspired appearance. Day/night share geometry and motion.
+   The previous Emerald theme remains recoverable in git; this file owns the new palette. */
+:root, :root[data-theme="light"] {
+ color-scheme:light;
+ --accent:#0866ce; --accent-bright:#007aff; --accent-text:#075bb5; --on-accent:#fff;
+ --spatial-canvas:#e9edf3; --spatial-surface:#fafbfd; --spatial-inset:#eef2f7; --spatial-border:#cbd3df;
+ --editorial-ink:#172334; --editorial-muted:#536172; --green-ink:var(--on-accent);
+ --gold:var(--accent); --gold-dark:var(--accent-text);
+ --theme-panel:#f5f8fc; --theme-hero:#e0e8f6; --theme-button-border:#095cb9; --theme-button-hover:#0659b7;
+ --theme-focus:#fff; --theme-focus-ring:#007aff25; --theme-hover:#e1e8f2; --theme-selected:#e1edff; --theme-selected-border:#91b9f0;
+ --theme-nav:#e1e6ee; --theme-nav-border:#c6d0dd; --theme-status:#21844f; --theme-disabled:#e4e8ee;
+ --theme-skeleton-low:#e0e5ed; --theme-skeleton-high:#f5f7fb; --theme-hero-border:#d2dce8;
+ --theme-metric:#e6eefc; --theme-metric-border:#b8cdeb; --theme-success:#17693c; --theme-success-bg:#e2f4e9;
+ --theme-warning-bg:#fff2d9; --theme-warning:#805300; --theme-danger:#a82b32; --theme-danger-bg:#fdebec;
+ --theme-hover-border:#9eafc5; --theme-header:#f8faff; --theme-disabled-ink:#697586;
+ --wallpaper-a:#cdddf6; --wallpaper-b:#e8dff2; --wallpaper-c:#d8e8ed;
+ --nav-selected:#fff; --nav-selected-ink:#075bb5; --nav-selected-edge:#d0d9e6;
+ --glass-strength:60%; --glass-blur:16px;
+ --glass-surface:color-mix(in srgb,var(--spatial-surface) var(--glass-strength),transparent);
+ --glass-panel:color-mix(in srgb,var(--theme-panel) 82%,transparent);
+ --glass-edge:color-mix(in srgb,var(--spatial-border) 65%,white 35%);
+ --glass-sheen:#ffffffa8;
+ --spatial-shadow:0 1px 2px #1e324b08,0 5px 18px #263e6010;
+ --spatial-raised:0 2px 5px #21365412,0 12px 28px #304b7020;
+ --glass-shadow:inset 0 1px 0 var(--glass-sheen),var(--spatial-shadow);
+ --motion:cubic-bezier(.22,.8,.24,1); --arrival-ease:var(--motion);
+ --card-arrival-duration:.36s; --card-hover-duration:.24s;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable","DM Sans Variable","Segoe UI",sans-serif;
+ color:var(--editorial-ink);background:var(--spatial-canvas);
+}
+:root[data-theme="night"] {
+ color-scheme:dark;
+ --accent:#4098ff; --accent-bright:#64acff; --accent-text:#8fc5ff; --on-accent:#071e35;
+ --spatial-canvas:#17191f; --spatial-surface:#252932; --spatial-inset:#1d2129; --spatial-border:#414853;
+ --editorial-ink:#f1f3f7; --editorial-muted:#b1bac8; --green-ink:var(--on-accent);
+ --gold:var(--accent); --gold-dark:var(--accent-text);
+ --theme-panel:#292e39; --theme-hero:#303c51; --theme-button-border:#5ca7ff; --theme-button-hover:#70b3ff;
+ --theme-focus:#262d38; --theme-focus-ring:#4098ff35; --theme-hover:#343b48; --theme-selected:#243e60; --theme-selected-border:#4b81bf;
+ --theme-nav:#1f232c; --theme-nav-border:#444b58; --theme-status:#70ce9a; --theme-disabled:#30353d;
+ --theme-skeleton-low:#282d36; --theme-skeleton-high:#3a414e; --theme-hero-border:#47556a;
+ --theme-metric:#2b394e; --theme-metric-border:#475b79; --theme-success:#94dfb1; --theme-success-bg:#203c30;
+ --theme-warning-bg:#433521; --theme-warning:#f4cf8e; --theme-danger:#ff9a9e; --theme-danger-bg:#402a30;
+ --theme-hover-border:#687b94; --theme-header:#20252e; --theme-disabled-ink:#a1abba;
+ --wallpaper-a:#273952; --wallpaper-b:#362c46; --wallpaper-c:#24353c;
+ --nav-selected:#3b4555; --nav-selected-ink:#dbeaff; --nav-selected-edge:#566477;
+ --glass-edge:#434b59; --glass-sheen:#ffffff0e;
+ --spatial-shadow:0 2px 5px #0002,0 6px 20px #0003;
+ --spatial-raised:0 4px 10px #0003,0 15px 30px #0005;
+ --glass-shadow:inset 0 1px 0 var(--glass-sheen),var(--spatial-shadow);
+}
+body { color:var(--editorial-ink);background:radial-gradient(ellipse at 10% 0%,var(--wallpaper-a),transparent 58%),radial-gradient(ellipse at 100% 16%,var(--wallpaper-b),transparent 54%),radial-gradient(ellipse at 72% 100%,var(--wallpaper-c),transparent 55%),var(--spatial-canvas);background-attachment:scroll;line-height:1.5; }
+h1,h2,h3,.header-brand {font-family:"Chillax",-apple-system,BlinkMacSystemFont,"Segoe UI Variable","DM Sans Variable",sans-serif;}
+h1,h2,h3 {letter-spacing:-.025em;}
+:focus-visible {outline:2px solid var(--accent-bright);outline-offset:3px;}
+:root {scrollbar-color:var(--spatial-border) transparent;}
+.app-shell {max-width:1240px;padding-top:30px;}
+.customer-page {max-width:1100px;}
+.page-title{font-size:clamp(1.85rem,3.4vw,2.6rem);font-weight:650;line-height:1.15;}
+.section-title{font-size:1.16rem;font-weight:650;}
+.eyebrow{font-family:inherit;font-size:11px;letter-spacing:.105em;color:var(--editorial-muted);font-weight:650;}
+/* Content cards have a glass tint, not a live blur on every list row.
+   This avoids dozens of expensive compositor layers on large dashboards. */
+:root :is(.card,.provider-metric,.discovery-panel,.auth-card,.app-sheet,.smart-confirm,.smart-toast),
+:root .profile-page .profile-form,:root .booking-motion-row > .booking-tile {
+ background:var(--spatial-surface);border-color:var(--spatial-border);box-shadow:var(--glass-shadow);border-radius:19px;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+@supports(background:color-mix(in srgb,white,transparent)){
+ :root :is(.card,.provider-metric,.discovery-panel,.auth-card),:root .profile-page .profile-form,:root .booking-motion-row>.booking-tile{background:color-mix(in srgb,var(--spatial-surface) 78%,transparent);border-color:var(--glass-edge);}
+ :root :is(.discovery-panel,.workspace-hero,.discovery-search,.auth-card){background:var(--glass-panel);}
+ :root .metric-bento>:first-child{background:color-mix(in srgb,var(--theme-metric) 86%,transparent);border-color:var(--theme-metric-border);}
+}
+.card,.provider-metric{padding:20px;}
+.booking-tile{padding:22px;gap:16px;}
+.discovery-panel,.workspace-hero{border-radius:25px;}
+.workspace-hero{padding:26px 28px;}
+.auth-card{padding:32px;border-radius:26px;border-top:1px solid var(--glass-edge);}
+.booking-card-information{gap:9px;}
+.booking-service-title{font-size:1.18rem;font-weight:700;}
+.booking-context{color:var(--editorial-ink);}
+.key-detail,.rules-key-facts>div{background:var(--spatial-inset);border-color:var(--spatial-border);border-radius:13px;padding:13px 14px;}
+.key-detail-value,.rules-key-facts strong{font-weight:700;line-height:1.4;}
+.key-detail-label svg{color:var(--accent-text);}
+.key-deadline{background:var(--theme-warning-bg);border-color:var(--theme-warning);color:var(--theme-warning);border-radius:10px;padding:10px 13px;}
+.key-deadline strong{color:var(--theme-warning);}
+.key-emphasis,.calendar-time{color:var(--editorial-ink);}
+.booking-status{font-weight:650;border-color:var(--spatial-border);color:var(--editorial-muted);background:var(--spatial-inset);}
+.booking-status[data-status="pending"],.booking-status[data-status="quoted"]{background:var(--theme-warning-bg);color:var(--theme-warning);border-color:transparent;}
+.booking-status[data-status="confirmed"],.booking-status[data-status="completed"]{background:var(--theme-success-bg);color:var(--theme-success);border-color:transparent;}
+.booking-status[data-status="cancelled"],.booking-status[data-status="rejected"],.booking-status[data-status="expired"],.booking-status[data-status="no_show"]{background:var(--theme-danger-bg);color:var(--theme-danger);border-color:transparent;border-style:solid;}
+/* native segmented control and toolbar */
+:root .app-header,:root .mobile-nav{background:var(--theme-header);border-color:var(--glass-edge);box-shadow:var(--spatial-shadow);}
+@supports(backdrop-filter:blur(1px)){
+ :root .app-header,:root .mobile-nav{background:color-mix(in srgb,var(--theme-header) 75%,transparent);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);}
+ :root :is(.app-sheet,.smart-confirm,.smart-toast){background:color-mix(in srgb,var(--spatial-surface) 93%,transparent);backdrop-filter:blur(18px) saturate(125%);-webkit-backdrop-filter:blur(18px) saturate(125%);}
+}
+.header-inner{max-width:1440px;padding-block:13px;}
+.header-brand{color:var(--editorial-ink);font-weight:650;font-size:19px;}
+.brand-mark{width:36px;height:36px;border-radius:11px;color:var(--on-accent);background:linear-gradient(150deg,var(--accent-bright),var(--accent));border:1px solid var(--theme-button-border);box-shadow:inset 0 1px 0 #ffffff3d,0 3px 7px #007aff26;}
+:root .nav-group,:root .provider-tabs{background:var(--theme-nav);border:1px solid var(--spatial-border);box-shadow:inset 0 1px 2px #0000000a;padding:4px;}
+:root .provider-tabs{gap:2px;}
+.nav-pill{font-size:13px;font-weight:600;color:var(--editorial-muted);min-height:40px;transition:color .18s var(--motion),background-color .18s var(--motion);}
+.nav-pill:hover{color:var(--editorial-ink);}
+:root .nav-indicator,:root .local-nav-bubble{background:var(--nav-selected);border:1px solid var(--nav-selected-edge);box-shadow:0 1px 4px #24344b20,inset 0 1px 0 var(--glass-sheen);}
+:root .nav-pill[aria-current=page],:root .nav-pill[aria-pressed=true],:root .local-nav .nav-pill[data-selected=true]{color:var(--nav-selected-ink);}
+.local-nav-bubble{top:4px;bottom:4px;transition:transform .38s var(--motion),width .38s var(--motion),opacity .14s;}
+.header-avatar{background:var(--theme-selected);border:1px solid var(--theme-selected-border);color:var(--accent-text);}
+.header-clock,.header-status{color:var(--editorial-muted);}
+.header-clock time{font-family:inherit;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
+.header-status .status-dot{background:var(--theme-status);}
+.header-status .status-dot.inactive{background:var(--theme-danger);}
+.theme-toggle{color:var(--editorial-ink);}
+:root .btn{background:var(--accent);color:var(--on-accent);border:1px solid var(--theme-button-border);border-radius:12px;font-weight:650;box-shadow:0 1px 3px #00000012;min-height:42px;}
+:root .btn:hover:not(:disabled){background:var(--theme-button-hover);color:var(--on-accent);border-color:var(--theme-button-border);}
+:root :is(.btn-ghost,.category-chip,.input){background:var(--spatial-inset);border:1px solid var(--spatial-border);color:var(--editorial-ink);box-shadow:none;}
+:root .btn-ghost{border-radius:12px;font-weight:550;}
+:root :is(.theme-toggle,.header-logout){border-radius:999px;}
+:root .input{border-radius:12px;min-height:44px;}
+:root .input:focus{background:var(--theme-focus);border-color:var(--accent);box-shadow:0 0 0 3px var(--theme-focus-ring);}
+:root .input::placeholder{color:var(--editorial-muted);}
+:root :is(.btn-ghost:hover:not(:disabled),.category-chip:hover:not([aria-pressed=true])){background:var(--theme-hover);}
+:root :is(.category-chip[aria-pressed=true],.service-tile[aria-pressed=true],.admin-category[aria-pressed=true]){background:var(--theme-selected);color:var(--editorial-ink);border-color:var(--theme-selected-border);}
+:root .service-tile[aria-pressed=true] :is(.service-price,.text-slate-500,.text-slate-600,.text-indigo-600,.text-indigo-700,.text-indigo-800),:root .admin-category[aria-pressed=true] :is(.text-slate-500,.text-slate-600,.text-indigo-600,.text-indigo-700,.text-indigo-800){color:var(--accent-text);}
+:root :is(.btn,.btn-ghost,.category-chip,.service-tile,.booking-slot-grid button){transition:background-color .18s ease,border-color .18s ease,box-shadow .22s ease,color .18s ease,transform .22s var(--motion);}
+:root :is(.btn,.btn-ghost,.category-chip,.service-tile,.booking-slot-grid button):active:not(:disabled){transform:scale(.975);}
+:root .booking-slot-grid button:not(:disabled):not(.bg-indigo-600){background:var(--spatial-inset);border-color:var(--spatial-border);}
+:root .booking-slot-grid button.bg-indigo-600:not(:disabled){background:var(--accent);color:var(--on-accent);border-color:var(--theme-button-border);}
+:root .booking-slot-grid button:disabled{background:var(--theme-disabled);color:var(--theme-disabled-ink);opacity:.8;}
+/* calmer editorial home */
+.editorial-hero{border:1px solid var(--glass-edge);border-radius:30px;background:linear-gradient(130deg,var(--glass-panel),color-mix(in srgb,var(--theme-hero) 65%,transparent));box-shadow:var(--glass-shadow);padding:clamp(24px,4.7vw,52px);margin-bottom:24px;}
+.editorial-copy h1{font-size:clamp(2.5rem,5.2vw,4.2rem);font-weight:650;line-height:1.05;letter-spacing:-.05em;}
+.editorial-copy h1 span{color:var(--accent-text);}
+.hero-composition{min-height:260px;}
+:root .hero-calendar{width:min(100%,285px);border-radius:20px;background:var(--spatial-surface);border:1px solid var(--glass-edge);transform:rotate(-3deg);box-shadow:0 5px 0 color-mix(in srgb,var(--spatial-border) 65%,transparent),var(--spatial-raised);backdrop-filter:none;-webkit-backdrop-filter:none;}
+.hero-window-toolbar{display:flex;align-items:center;gap:5px;padding-bottom:12px;border-bottom:1px solid var(--spatial-border);margin-bottom:14px;}
+.hero-window-toolbar i{height:8px;width:8px;border-radius:50%;background:#ed716b;}
+.hero-window-toolbar i:nth-child(2){background:#eac45a;}
+.hero-window-toolbar i:nth-child(3){background:#63ba82;}
+.hero-window-toolbar span{font-size:10px;color:var(--editorial-muted);margin-left:6px;}
+.hero-calendar-top{color:var(--editorial-ink);}
+.hero-calendar-selected{background:var(--accent);color:var(--on-accent);}
+.hero-location{background:var(--spatial-surface);color:var(--accent-text);border-color:var(--glass-edge);box-shadow:var(--spatial-raised);border-radius:16px;}
+.business-symbol,.step-heading>span{background:var(--theme-selected);color:var(--accent-text);border-color:var(--theme-selected-border);}
+.business-symbol{width:44px;height:44px;border-radius:13px;font-weight:650;}
+.business-grid .business-tile{padding:22px;min-height:220px;}
+.booking-page .booking-summary{border-top:3px solid var(--accent);}
+.results-heading h2{font-size:1.35rem;}
+.service-price{color:var(--accent-text);}
+.admin-table th{background:var(--spatial-inset);color:var(--editorial-muted);font-weight:650;}
+.admin-table td{border-bottom:1px solid var(--spatial-border);}
+.admin-table tbody tr:hover{background:color-mix(in srgb,var(--theme-selected) 40%,transparent);}
+/* semantic text and fill utilities, including selected controls */
+:root :is(.text-slate-300,.text-slate-400,.text-slate-500,.text-slate-600,.text-slate-700){color:var(--editorial-muted);}
+:root :is(.text-slate-800,.text-slate-900){color:var(--editorial-ink);}
+:root :is(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-blue-700,.text-sky-800){color:var(--accent-text);}
+:root :is(.text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800){color:var(--theme-warning);}
+:root :is(.text-red-500,.text-red-600,.text-red-700,.text-red-800){color:var(--theme-danger);}
+:root :is(.text-green-600,.text-green-700,.text-green-800){color:var(--theme-success);}
+:root :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200){background:var(--spatial-inset);}
+:root :is(.bg-indigo-50,.bg-indigo-100,.bg-blue-100,.bg-sky-100){background:var(--theme-selected);}
+:root :is(.bg-green-50,.bg-green-100){background:var(--theme-success-bg);}
+:root :is(.bg-red-50,.bg-red-100){background:var(--theme-danger-bg);}
+:root :is(.bg-amber-50,.bg-amber-100){background:var(--theme-warning-bg);}
+:root .bg-indigo-600{background:var(--accent);}
+:root .bg-indigo-600.text-white{color:var(--on-accent);}
+:root .text-white{color:var(--editorial-ink);}
+:root .bg-black\/60.text-white{color:white;}
+:root :is(.border-slate-200,.border-white,.border-indigo-200){border-color:var(--spatial-border);}
+:root .bg-black .border-white{border-color:white;}
+:root :is(.border-indigo-500,.border-indigo-600){border-color:var(--accent);}
+:root .ring-indigo-500{--tw-ring-color:var(--accent);}
+.recharts-default-tooltip{background:var(--spatial-surface)!important;color:var(--editorial-ink)!important;}
+.recharts-cartesian-axis-tick text,.recharts-text{fill:var(--editorial-muted);}
+.recharts-cartesian-grid line{stroke:var(--spatial-border);}
+.app-sheet-overlay{background:#111a2a70;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+:root .app-sheet,:root .smart-confirm{border-radius:25px;box-shadow:0 18px 65px #10182735;border-color:var(--glass-edge);}
+.app-sheet img[alt="QR pass"]{background:white;padding:10px;border-radius:10px;max-width:100%;image-rendering:pixelated;}
+.sheet-handle{background:var(--spatial-border);}
+.smart-confirm::backdrop{background:#111a2a70;backdrop-filter:blur(4px);}
+.smart-confirm[open]{animation:confirm-arrive .32s var(--motion) both;}
+:root .smart-toast{border-radius:16px;border-left:3px solid var(--accent);box-shadow:var(--spatial-raised);animation:toast-arrive .28s var(--motion) both;}
+:root .toast-error{border-left-color:var(--theme-danger);}
+.toast-error svg{color:var(--theme-danger);}
+.toast-success svg{color:var(--theme-success);}
+.skeleton{background:linear-gradient(100deg,var(--theme-skeleton-low) 25%,var(--theme-skeleton-high) 50%,var(--theme-skeleton-low) 75%);background-size:220% 100%;}
+/* Shared arrival system: no page transform, no stacked child fades, no animated blur. */
+@keyframes native-arrive{from{opacity:.65;translate:0 5px;}to{opacity:1;translate:0 0;}}
+:root .route-enter{animation:none;}
+:root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card,.sync-arrival,.booking-profile-arrival,.booking-stage,.booking-summary,.page-title):not(.app-sheet){animation:none!important;}
+:root .route-enter :is(.workspace-hero,.workspace-heading,.editorial-hero,.auth-card,.sync-arrival,.booking-profile-arrival,.profile-form):not(:is(.sync-arrival,.booking-profile-arrival) :is(.workspace-hero,.workspace-heading,.editorial-hero,.auth-card,.sync-arrival,.booking-profile-arrival,.profile-form)){animation:native-arrive .36s var(--motion) backwards!important;animation-delay:0s!important;}
+/* BusinessPage wrapper contains a conditional stage; animate only the ready panels. */
+:root .route-enter[data-page="business"]>.booking-profile-arrival{animation:none!important;}
+:root .route-enter[data-page="business"] :is(.workspace-hero,.booking-stage,.booking-summary,.booking-slot-grid>.booking-profile-arrival){animation:native-arrive .32s var(--motion) backwards!important;}
+:root .route-enter[data-page="business"] .booking-stage :is(.booking-summary,.booking-slot-grid>.booking-profile-arrival){animation:none!important;}
+:root .route-enter .business-grid-item .business-tile{animation:none!important;}
+:root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet){transition:translate .24s var(--motion),transform .24s var(--motion),box-shadow .24s var(--motion),border-color .18s,background-color .18s;}
+@media(hover:hover) and (pointer:fine){
+ :root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):not(.app-sheet):hover{translate:0 0;box-shadow:var(--glass-shadow);border-color:var(--glass-edge);}
+ :root .route-enter :is(.business-tile,.service-tile,.admin-category):hover{translate:0 -2px;box-shadow:var(--spatial-raised);border-color:var(--theme-hover-border);}
+ :root .route-enter :is(.service-tile,.admin-category)[aria-pressed=true]:hover{border-color:var(--theme-selected-border);}
+ :root .route-enter :is(.business-tile,.service-tile,.admin-category):focus-within{translate:0 0;}
+}
+@media(max-width:640px){
+ .app-shell{padding:18px 14px calc(110px + env(safe-area-inset-bottom));}
+ .header-inner{padding:10px 14px;}
+ .header-brand{font-size:17px;}
+ .header-brand-group{gap:6px;}
+ .brand-mark{width:33px;height:33px;}
+ .header-account{gap:8px;}
+ .card,.provider-metric,.booking-tile{padding:16px;border-radius:17px;}
+ .workspace-hero{padding:20px;}
+ .auth-card{padding:24px;}
+ .editorial-hero{padding:24px 20px;border-radius:24px;}
+ .hero-composition{display:none;}
+ :root .mobile-nav{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:6px;border-radius:27px;backdrop-filter:blur(14px) saturate(125%);-webkit-backdrop-filter:blur(14px) saturate(125%);}
+ .mobile-nav .nav-pill{min-height:52px;font-size:11px;}
+ .mobile-nav .local-nav-bubble{top:6px;bottom:6px;}
+ .key-detail,.rules-key-facts>div{padding:11px;}
+ :root .app-sheet{border-radius:26px 26px 0 0;}
+ .booking-slot-grid button{min-height:48px;}
+ .provider-tabs .nav-pill,.category-chip{min-height:44px;}
+}
+@media(prefers-reduced-motion:reduce){
+ :root .route-enter :is(.workspace-hero,.workspace-heading,.editorial-hero,.auth-card,.sync-arrival,.booking-profile-arrival,.profile-form,.booking-stage,.booking-summary),:root .smart-confirm[open],:root .smart-toast{animation:none!important;}
+ :root .route-enter :is(.card,.discovery-panel,.provider-metric,.admin-metric,.auth-card):hover{translate:none!important;transform:none!important;}
+ :root :is(.btn,.btn-ghost,.category-chip,.service-tile,.booking-slot-grid button):active{transform:none!important;}
+}
+@media(prefers-reduced-transparency:reduce){
+ :root :is(.card,.discovery-panel,.provider-metric,.auth-card,.app-sheet,.smart-confirm,.smart-toast,.app-header,.mobile-nav,.hero-calendar,.editorial-hero),:root .profile-page .profile-form,:root .booking-motion-row>.booking-tile{background:var(--spatial-surface);backdrop-filter:none;-webkit-backdrop-filter:none;}
+}

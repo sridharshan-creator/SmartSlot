@@ -99,3 +99,6 @@ Use npm test (existing local dependencies) or GitHub Actions verification workfl
 
 ## Information hierarchy refinement
 Highlight actionable appointment dates and times, monetary values, approval/quote/cancellation deadlines, capacity and statuses with shared BookingDetails components. Preserve server-local schedule display, both theme palettes, 60% glass, and existing business rules. Pending quote values are starting estimates rather than confirmed payments.
+
+## Native-inspired design refinement
+Owner requested professional macOS/iOS-inspired styling. Default is now silver/mist light with blue accents; night is graphite/slate with blue accents. Keep Chillax headings and native system-style body typography, capsule navigation, highlighted booking details, original features, reduced-motion and reduced-transparency options. native.css owns the final palette and motion, loaded after index.css. Live backdrop filters are restricted to navigation/overlays; list cards use translucent tint to reduce rendering work. Provider/Admin/MyBookings are lazy-loaded. Previous Emerald/Marigold design is recoverable at commit 46b80cd; browser appearance/performance needs user verification.
