@@ -2,16 +2,16 @@
 
 @theme {
   --font-sans: "Chillax", "DM Sans Variable", "Segoe UI", sans-serif;
-  --color-indigo-50: #f1f5eb;
-  --color-indigo-100: #e3eddc;
-  --color-indigo-200: #c7ddbc;
-  --color-indigo-300: #a8c79a;
-  --color-indigo-400: #7ea66e;
-  --color-indigo-500: #548448;
-  --color-indigo-600: #3b6946;
-  --color-indigo-700: #31583b;
-  --color-indigo-800: #28492f;
-  --color-indigo-900: #203b28;
+  --color-indigo-50: #e0f0e7;
+  --color-indigo-100: #c4e3d1;
+  --color-indigo-200: #a0cfb8;
+  --color-indigo-300: #78b69f;
+  --color-indigo-400: #4f9981;
+  --color-indigo-500: #347e69;
+  --color-indigo-600: #236654;
+  --color-indigo-700: #174a3f;
+  --color-indigo-800: #123f36;
+  --color-indigo-900: #0f3b33;
 }
 :root {
   font-family: "Chillax", "DM Sans Variable", "Segoe UI", sans-serif;
@@ -550,82 +550,82 @@ body { color:var(--editorial-ink); }
 }
 
 
-/* Forest & Mustard: a two-hue color experiment, with no white UI surfaces.
+/* Emerald & Marigold: a two-hue color experiment, with no white UI surfaces.
    Use gold text on green and dark green text on gold for readable contrast. */
 :root {
  color-scheme:dark;
- --accent:#c4a34c;
- --spatial-canvas:#263e2e;
- --spatial-surface:#344d37;
- --spatial-inset:#2c4431;
- --spatial-border:#5e7146;
- --spatial-shadow:0 1px 2px #172a1b35,0 5px 14px #172a1b26;
- --spatial-raised:0 2px 3px #172a1b45,0 10px 22px #172a1b38;
- --editorial-ink:#ebd17d;
- --editorial-muted:#c9bd83;
- --gold:#c4a34c;
- --gold-dark:#9d8033;
- --green-ink:#243b28;
+ --accent:#e0a11b;
+ --spatial-canvas:#0f3b33;
+ --spatial-surface:#174a3f;
+ --spatial-inset:#123f36;
+ --spatial-border:#2d6658;
+ --spatial-shadow:0 1px 2px #061a1635,0 5px 14px #061a1626;
+ --spatial-raised:0 2px 3px #061a1645,0 10px 22px #061a1638;
+ --editorial-ink:#f2c14e;
+ --editorial-muted:#d8b868;
+ --gold:#e0a11b;
+ --gold-dark:#b57f13;
+ --green-ink:#0d2f28;
  color:var(--editorial-ink);
  background:var(--spatial-canvas);
 }
 body { background:var(--spatial-canvas); color:var(--editorial-ink); }
-:focus-visible { outline-color:#e4c56a; }
+:focus-visible { outline-color:#f2c14e; }
 input[type=checkbox],input[type=radio] { accent-color:var(--gold); }
-.discovery-panel,.discovery-search { background:#3a533b; }
-.workspace-hero { background:#3c563c; border-color:var(--spatial-border); }
-.btn,.brand-mark { background:var(--gold); color:var(--green-ink); border-color:#ab8a3b; box-shadow:0 2px 4px #172a1b35; }
-.btn:hover:not(:disabled) { background:#d4b45d; color:var(--green-ink); border-color:#c4a34c; }
+.discovery-panel,.discovery-search { background:#1c5245; }
+.workspace-hero { background:#205648; border-color:var(--spatial-border); }
+.btn,.brand-mark { background:var(--gold); color:var(--green-ink); border-color:#c88d15; box-shadow:0 2px 4px #061a1635; }
+.btn:hover:not(:disabled) { background:#ecb335; color:var(--green-ink); border-color:#e0a11b; }
 .input,.btn-ghost,.category-chip { color:var(--editorial-ink); }
 .input::placeholder { color:var(--editorial-muted); opacity:1; }
-.input:focus { background:#2b422e; border-color:var(--gold); box-shadow:0 0 0 3px #c4a34c30; }
-select option { background:#344d37; color:var(--editorial-ink); }
-.btn-ghost:hover:not(:disabled),.category-chip:hover:not([aria-pressed=true]) { background:#435d3e; }
+.input:focus { background:#103b32; border-color:var(--gold); box-shadow:0 0 0 3px #e0a11b30; }
+select option { background:#174a3f; color:var(--editorial-ink); }
+.btn-ghost:hover:not(:disabled),.category-chip:hover:not([aria-pressed=true]) { background:#245e50; }
 .category-chip[aria-pressed=true],.service-tile[aria-pressed=true],.admin-category[aria-pressed=true] {
- background:#b59743; color:var(--green-ink); border-color:#d0b05b;
+ background:#d09a20; color:var(--green-ink); border-color:#e9b33e;
 }
 :is(.service-tile,.admin-category)[aria-pressed=true] :is(.text-slate-500,.text-slate-600,.text-indigo-600,.text-indigo-700,.text-indigo-800) { color:var(--green-ink); }
-.app-header,.mobile-nav { background:rgba(45,69,48,.95); border-color:var(--spatial-border); box-shadow:0 2px 12px #172a1b35; }
-.nav-group,.provider-tabs { background:#293f2e; border-color:var(--spatial-border); }
+.app-header,.mobile-nav { background:rgba(15,59,51,.95); border-color:var(--spatial-border); box-shadow:0 2px 12px #061a1635; }
+.nav-group,.provider-tabs { background:#10372f; border-color:var(--spatial-border); }
 .nav-pill { color:var(--editorial-muted); }
-.nav-indicator,.local-nav-bubble { background:var(--gold); border-color:#ae8d3d; box-shadow:0 2px 5px #172a1b40; }
+.nav-indicator,.local-nav-bubble { background:var(--gold); border-color:#bc8515; box-shadow:0 2px 5px #061a1640; }
 .nav-pill[aria-current=page],.nav-pill[aria-pressed=true],.local-nav .nav-pill[data-selected=true] { color:var(--green-ink); }
-.header-avatar { background:#b59743; color:var(--green-ink); border-color:#c4a34c; }
+.header-avatar { background:#d09a20; color:var(--green-ink); border-color:#e0a11b; }
 .header-clock,.header-status { color:var(--editorial-muted); border-color:var(--spatial-border); }
-.status-dot { background:#b9c77d; }
-.status-dot.inactive { background:#aa8b43; }
-.app-sheet-overlay { background:#172a1b99; }
-.app-sheet { box-shadow:0 18px 48px #172a1b65; }
-.admin-table th { background:#2b432f; color:var(--editorial-ink); }
+.status-dot { background:#8fc9a8; }
+.status-dot.inactive { background:#bc8515; }
+.app-sheet-overlay { background:#061a1699; }
+.app-sheet { box-shadow:0 18px 48px #061a1665; }
+.admin-table th { background:#123f36; color:var(--editorial-ink); }
 .admin-table tr { border-color:var(--spatial-border); }
 .booking-slot-grid button:not(:disabled):not(.bg-indigo-600) { background:var(--spatial-inset); border-color:var(--spatial-border); }
-.booking-slot-grid button.bg-indigo-600 { background:var(--gold); color:var(--green-ink); border-color:#d0b05b; }
-.booking-slot-grid button:disabled { background:#40543a; color:var(--editorial-muted); opacity:.72; }
-.skeleton { background:linear-gradient(100deg,#2d4530 25%,#49603e 50%,#2d4530 75%); background-size:220% 100%; }
+.booking-slot-grid button.bg-indigo-600 { background:var(--gold); color:var(--green-ink); border-color:#e9b33e; }
+.booking-slot-grid button:disabled { background:#255344; color:var(--editorial-muted); opacity:.72; }
+.skeleton { background:linear-gradient(100deg,#16453a 25%,#28604f 50%,#16453a 75%); background-size:220% 100%; }
 .editorial-hero { border-color:var(--spatial-border); }
 .editorial-copy h1 span { color:var(--gold); }
-.hero-calendar { background:#344d37; border-color:#76834f; box-shadow:0 4px 0 #263e2e,0 20px 35px #172a1b45; }
+.hero-calendar { background:#174a3f; border-color:#387969; box-shadow:0 4px 0 #0f3b33,0 20px 35px #061a1645; }
 .hero-calendar-top,.hero-calendar-week { color:var(--editorial-muted); }
 .hero-calendar-selected { background:var(--gold); color:var(--green-ink); }
 .hero-calendar-bottom { border-color:var(--spatial-border); }
 .hero-dot { background:var(--gold); }
-.hero-location { background:#b59743; color:var(--green-ink); border-color:#d0b05b; box-shadow:0 7px 16px #172a1b45; }
+.hero-location { background:#d09a20; color:var(--green-ink); border-color:#e9b33e; box-shadow:0 7px 16px #061a1645; }
 .results-heading,.workspace-heading { border-color:var(--spatial-border); }
-.business-symbol { background:#b59743; border-color:#d0b05b; color:var(--green-ink); }
-.metric-bento > :first-child { background:#405b3b; border-color:#79874e; }
+.business-symbol { background:#d09a20; border-color:#e9b33e; color:var(--green-ink); }
+.metric-bento > :first-child { background:#205b4c; border-color:#397969; }
 .editorial-auth { border-top-color:var(--gold-dark); }
 .step-heading > span { background:var(--gold); color:var(--green-ink); }
 .booking-page .booking-summary { border-top-color:var(--gold-dark); }
-.sheet-handle { background:#9d8033; }
+.sheet-handle { background:#b57f13; }
 /* Map legacy utility colors to the two-hue theme. Keep explicit status labels
    and disabled states, even though status colors share the gold/green family. */
 :is(.text-slate-300,.text-slate-400,.text-slate-500,.text-slate-600) { color:var(--editorial-muted); }
 .text-slate-800 { color:var(--editorial-ink); }
-:is(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-blue-700,.text-sky-800,.text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800,.text-red-600,.text-red-700) { color:#ebd17d; }
-:is(.text-green-600,.text-green-700,.text-green-800) { color:#d1dca0; }
-:is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-indigo-50,.bg-indigo-100,.bg-blue-100,.bg-sky-100) { background:#2c4431; }
-:is(.bg-green-50,.bg-green-100) { background:#45603a; }
-:is(.bg-red-50,.bg-red-100,.bg-amber-100) { background:#695d2f; }
+:is(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-blue-700,.text-sky-800,.text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800,.text-red-600,.text-red-700) { color:#f2c14e; }
+:is(.text-green-600,.text-green-700,.text-green-800) { color:#a6d9bc; }
+:is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-indigo-50,.bg-indigo-100,.bg-blue-100,.bg-sky-100) { background:#123f36; }
+:is(.bg-green-50,.bg-green-100) { background:#20594a; }
+:is(.bg-red-50,.bg-red-100,.bg-amber-100) { background:#665019; }
 .bg-indigo-600 { background:var(--gold); }
 .text-white { color:var(--editorial-ink); }
 .bg-indigo-600.text-white { color:var(--green-ink); }
@@ -634,10 +634,10 @@ select option { background:#344d37; color:var(--editorial-ink); }
 .ring-indigo-500 { --tw-ring-color:var(--gold); }
 .recharts-cartesian-axis-tick text,.recharts-text { fill:var(--editorial-muted); }
 .recharts-cartesian-grid line,.recharts-cartesian-axis-line,.recharts-cartesian-axis-tick-line { stroke:var(--spatial-border); }
-.recharts-default-tooltip { background:#344d37!important; border-color:var(--spatial-border)!important; }
+.recharts-default-tooltip { background:#174a3f!important; border-color:var(--spatial-border)!important; }
 .recharts-tooltip-item { color:var(--editorial-ink)!important; }
 @media(hover:hover) and (pointer:fine) {
  .route-enter :is(.business-tile,.service-tile,.admin-category,.provider-metric,.admin-metric):hover,
- .route-enter[data-page="my-bookings"] .booking-tile:hover { border-color:#a68a42; }
- .route-enter :is(.service-tile,.admin-category)[aria-pressed=true]:hover { border-color:#d0b05b; }
+ .route-enter[data-page="my-bookings"] .booking-tile:hover { border-color:#c28c1a; }
+ .route-enter :is(.service-tile,.admin-category)[aria-pressed=true]:hover { border-color:#e9b33e; }
 }

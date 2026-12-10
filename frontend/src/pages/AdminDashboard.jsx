@@ -61,7 +61,7 @@ export default function AdminDashboard() {
           <div key={title} className="card h-64">
             <h3 className="mb-2 text-sm font-semibold">{title}</h3>
             <ResponsiveContainer width="100%" height="85%">
-              <BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey={key} fontSize={12} /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#c4a34c" radius={[5,5,0,0]} isAnimationActive={!reduce} animationDuration={820} /></BarChart>
+              <BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey={key} fontSize={12} /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="count" fill="#e0a11b" radius={[5,5,0,0]} isAnimationActive={!reduce} animationDuration={820} /></BarChart>
             </ResponsiveContainer>
           </div>
         ))}
