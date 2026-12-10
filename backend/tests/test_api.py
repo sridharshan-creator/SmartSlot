@@ -112,7 +112,8 @@ def test_independent_service_capacity_and_duplicate_booking(client):
 @pytest.mark.parametrize('actor', ['customer', 'provider'])
 @pytest.mark.parametrize('offset,customer_can_cancel,provider_can_complete', [
     (121, True, False), (120, True, False), (119, False, False),
-    (1, False, False), (0, False, True), (-1, False, True),
+    (1, False, False), (0, False, False), (-1, False, False),
+    (-14, False, False), (-15, False, True), (-16, False, True),
 ])
 def test_booking_time_rules(client, monkeypatch, offset, customer_can_cancel, provider_can_complete, actor):
     from app.routes import bookings, provider
@@ -130,6 +131,8 @@ def test_booking_time_rules(client, monkeypatch, offset, customer_can_cancel, pr
             return fixed_now
     for module in (bookings, provider, models):
         monkeypatch.setattr(module, 'datetime', Clock)
+    if offset <= 0:
+        assert client.post(f'/api/provider/bookings/{bid}/status', headers=auth(ptok), json={'status':'check_in'}).status_code == 200
     row = client.get('/api/bookings', headers=auth(ctok)).get_json()[0]
     assert row['can_customer_cancel'] == customer_can_cancel
     assert row['can_provider_cancel'] == customer_can_cancel

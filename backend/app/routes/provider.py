@@ -63,7 +63,7 @@ def update_business(u):
             setattr(b, field, value)
     if "capacity" in d:
         try:
-            cap = int(d["capacity"])
+            cap = int(str(d["capacity"]))
         except (TypeError, ValueError):
             return err("capacity must be a number")
         if not 1 <= cap <= 50:
@@ -78,7 +78,9 @@ def _service_fields(d, s):
     if not name:
         return "Service name is required"
     try:
-        dur, price = int(d.get("duration_min")), float(d.get("price"))
+        if isinstance(d.get("duration_min"), bool) or isinstance(d.get("price"), bool):
+            raise ValueError()
+        dur, price = int(str(d.get("duration_min"))), float(d.get("price"))
     except (TypeError, ValueError):
         return "duration_min and price must be numbers"
     if not 5 <= dur <= 480 or price < 0:
@@ -203,7 +205,7 @@ def set_availability(u):
     parsed = []
     for r in rules:
         try:
-            wd, st, en = int(r["weekday"]), parse_hhmm(r["start"]), parse_hhmm(r["end"])
+            wd, st, en = int(str(r["weekday"])), parse_hhmm(r["start"]), parse_hhmm(r["end"])
         except (KeyError, ValueError, TypeError):
             return err("Each rule needs weekday (0-6) and start/end as HH:MM")
         if not 0 <= wd <= 6 or st >= en:

@@ -18,6 +18,8 @@ def closures(u):
 def create_closure(u):
     d = request.get_json(silent=True) or {}
     now = datetime.now()
+    if any(key in d and type(d[key]) is not bool for key in ("emergency","preview","confirm_cancel")):
+        return err("Closure options must be true or false")
     emergency = d.get("emergency") is True
     reason = clean(d.get("reason"), 300)
     if not reason:
@@ -32,6 +34,8 @@ def create_closure(u):
     except (ValueError, TypeError, KeyError):
         return err("Invalid closure dates")
     sid = d.get("service_id")
+    if sid is not None and (type(sid) is not int or not 0 < sid <= 2**63-1):
+        return err("Invalid service ID")
     if sid is not None and not Service.query.filter_by(id=sid,business_id=u.business.id).first():
         return err("Service not found", 404)
     q = Booking.query.filter(Booking.business_id == u.business.id, Booking.status.in_(["confirmed","pending","quoted"]), Booking.start_dt >= now, Booking.end_dt > start)
@@ -74,7 +78,7 @@ def notifications(u):
     return jsonify([n.to_dict() for n in Notification.query.filter_by(user_id=u.id).order_by(Notification.id.desc()).limit(100).all()])
 
 @bp.post("/notifications/read")
-@roles_required("customer","provider","admin")
+@roles_required("customer","provider","admin", booking_write=True)
 def read_notifications(u):
     Notification.query.filter_by(user_id=u.id,read=False).update({"read":True})
     db.session.commit()

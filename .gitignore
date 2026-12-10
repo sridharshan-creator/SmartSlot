@@ -33,3 +33,6 @@ Thumbs.db
 
 # Local database backups
 backend/*.db.backup*
+
+# Persistent local signing keys
+backend/.smartslot-secrets

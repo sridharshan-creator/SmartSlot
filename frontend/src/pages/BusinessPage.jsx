@@ -38,6 +38,7 @@ export default function BusinessPage() {
   useEffect(() => {
     setSlot(""); setSlots([]);
     if (!svc || ["event","request"].includes(svc.booking_type)) {setSlotsLoading(false);return;}
+    if(!date || (svc.booking_type==="hourly"&&(!Number.isInteger(hours)||hours<svc.min_hours||hours>svc.max_hours))){setSlotsLoading(false);return;}
     let active=true;
     setSlotsLoading(true);
     api.get(`/services/${svc.id}/slots`, { params: { date, hours } })
@@ -51,6 +52,7 @@ export default function BusinessPage() {
     if (!user) return nav("/login");
     if (user.role !== "customer") return setMsg({ type: "err", text: "Only customer accounts can book." });
     if (eventError) return setMsg({type:"err",text:eventError});
+    if(busy)return;
     setBusy(true);
     try {
       const {data} = await api.post("/bookings", { service_id: svc.id, start: svc.booking_type==="event"?eventStart.replace("T"," "):slot, end:eventEnd.replace("T"," "), hours, notes });
@@ -72,7 +74,7 @@ export default function BusinessPage() {
       <h2 className="mb-3 section-title step-heading"><span>01</span> Choose a service</h2>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
         {biz.services.map((s) => (
-          <button key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {setSvc(s);setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
+          <button key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {if(busy)return;setSvc(s);loadSlots();setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
             className={`card service-tile text-left ${svc?.id === s.id ? "border-indigo-500 ring-1 ring-indigo-500" : ""}`}>
             <div className="flex justify-between gap-2 font-semibold">{s.name}{svc?.id===s.id&&<Check size={18} className="text-indigo-600"/>}</div>
             <div className="text-sm text-slate-500">{s.booking_type==="hourly"?"Hourly":s.booking_type==="event"?"Event package":s.booking_type==="request"?"Custom quote":s.duration_min+" min"} · ₹{s.price}{s.booking_type==="hourly"?"/hr":""}</div>

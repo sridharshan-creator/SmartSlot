@@ -13,7 +13,7 @@ bp = Blueprint("bookings", __name__, url_prefix="/api/bookings")
 @roles_required("customer", booking_write=True)
 def create(u):
     d = request.get_json(silent=True) or {}
-    s = Service.query.get(d.get("service_id")) if isinstance(d.get("service_id"), int) else None
+    s = Service.query.get(d.get("service_id")) if type(d.get("service_id")) is int and 0 < d["service_id"] <= 2**63-1 else None
     if not s or not s.active or not s.business.is_active:
         return err("Service not found", 404)
     now = datetime.now()
@@ -40,9 +40,11 @@ def create(u):
                 return err("Describe the project requirements")
         else:
             end, price = start+timedelta(minutes=s.duration_min), s.price
-    except (ValueError,TypeError):
+    except (ValueError,TypeError,OverflowError):
         return err("Invalid date or time")
     window = current_app.config["BOOKING_WINDOW_DAYS"]
+    if "notes" in d and (not isinstance(d["notes"], str) or len(d["notes"]) > 300):
+        return err("Notes must be text of at most 300 characters")
     if end.date() > date.today()+timedelta(days=window):
         return err(f"Booking end date must be within {window} days")
     special = reopened(s,start,end,now)

@@ -2,7 +2,7 @@ import re
 from functools import wraps
 from datetime import datetime, timedelta
 from flask import jsonify
-from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity, get_jwt
 from .models import User, Booking, Availability
 from .extensions import db
 from .transactions import begin_booking_write, is_busy, BookingBusy
@@ -17,7 +17,11 @@ def err(msg, code=400):
 
 def current_user():
     uid = get_jwt_identity()
-    return User.query.get(int(uid)) if uid else None
+    try:
+        value = int(uid) if uid else 0
+        return db.session.get(User, value) if 0 < value <= 2**63-1 else None
+    except (TypeError, ValueError):
+        return None
 
 
 def roles_required(*roles, booking_write=False):
@@ -32,6 +36,8 @@ def roles_required(*roles, booking_write=False):
                 u = current_user()
                 if not u or not u.is_active:
                     return err("Account disabled or not found", 401)
+                if not u.session_key or get_jwt().get("session_key") != u.session_key:
+                    return err("Session expired, please log in again", 401)
                 if u.role not in roles:
                     return err("Forbidden", 403)
                 if booking_write:

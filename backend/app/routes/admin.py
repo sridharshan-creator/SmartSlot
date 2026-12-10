@@ -38,7 +38,12 @@ def toggle_user(u, uid):
         return err("User not found", 404)
     if x.id == u.id:
         return err("You cannot disable your own account")
-    x.is_active = bool((request.get_json(silent=True) or {}).get("active"))
+    active = (request.get_json(silent=True) or {}).get("active")
+    if type(active) is not bool:
+        return err("Active must be true or false")
+    if x.is_active != active:
+        x.is_active = active
+        x.invalidate_sessions()
     db.session.commit()
     return jsonify(x.to_dict())
 
@@ -55,7 +60,10 @@ def toggle_business(u, bid):
     b = Business.query.get(bid)
     if not b:
         return err("Business not found", 404)
-    b.is_active = bool((request.get_json(silent=True) or {}).get("active"))
+    active = (request.get_json(silent=True) or {}).get("active")
+    if type(active) is not bool:
+        return err("Active must be true or false")
+    b.is_active = active
     db.session.commit()
     return jsonify(b.to_dict())
 

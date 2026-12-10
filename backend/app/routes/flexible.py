@@ -18,6 +18,8 @@ def quote(u,bid):
     d=request.get_json(silent=True) or {}
     now=datetime.now()
     try:
+        if isinstance(d.get("price"), bool):
+            raise ValueError()
         price=float(d["price"])
         if not math.isfinite(price) or price<0:
             raise ValueError()
@@ -44,7 +46,9 @@ def accept_quote(u,bid):
         return err("Booking not found",404)
     if b.status!="quoted" or not b.response_deadline or b.response_deadline<=datetime.now():
         return err("Quote is unavailable",409)
-    accept=(request.get_json(silent=True) or {}).get("accept") is True
+    accept=(request.get_json(silent=True) or {}).get("accept")
+    if type(accept) is not bool:
+        return err("Accept must be true or false")
     if accept and available_seats(b.service,b.start_dt,b.end_dt,exclude=b.id)<=0:
         return err("Service unavailable",409)
     b.status="confirmed" if accept else "rejected"
@@ -86,6 +90,8 @@ def reschedule(u,bid):
         return err(f"Rescheduling requires {b.cancellation_minutes/60:g} hours notice",409)
     d=request.get_json(silent=True) or {}
     action=d.get("action","propose")
+    if action not in ("propose","accept","decline"):
+        return err("Invalid reschedule action")
     if action in ("accept","decline"):
         if u.role!="customer" or not b.proposed_start or not b.proposed_until or b.proposed_until<=now:
             return err("No active proposal",409)
@@ -102,6 +108,8 @@ def reschedule(u,bid):
             return err("Invalid date")
     if start-now<timedelta(minutes=b.cancellation_minutes):
         return err("The new time must also allow the required cancellation notice",409)
+    if start > now + timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
+        return err("New time unavailable",409)
     end=start+(b.end_dt-b.start_dt)
     if reopened(b.service,start,end,now):
         return err("Please make a new booking to use a reopened last-minute time",409)

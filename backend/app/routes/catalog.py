@@ -63,6 +63,8 @@ def list_businesses():
     lon = request.args.get("lon")
     radius = request.args.get("radius", "25")
 
+    if (lat is None) != (lon is None):
+        return err("Both latitude and longitude are required")
     # If customer location is supplied, calculate distances.
     if lat is not None and lon is not None:
         from ..utils import haversine_distance

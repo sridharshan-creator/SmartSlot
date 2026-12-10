@@ -36,16 +36,22 @@ def register():
     pw, role = d.get("password") or "", d.get("role", "customer")
     if not name or not EMAIL_RE.match(email):
         return err("Valid name and email are required")
-    if len(pw) < 8:
-        return err("Password must be at least 8 characters")
+    if not isinstance(pw, str) or not 8 <= len(pw) <= 128:
+        return err("Password must be 8 to 128 characters")
     if role not in ("customer", "provider"):
         return err("Role must be customer or provider")
+    if role == "provider" and not isinstance(d.get("business"), dict):
+        return err("Business details are required for providers")
     if User.query.filter_by(email=email).first():
         return err("Email already registered", 409)
     u = User(name=name, email=email, role=role)
     u.set_password(pw)
     db.session.add(u)
-    db.session.flush()
+    try:
+        db.session.flush()
+    except IntegrityError:
+        db.session.rollback()
+        return err("Email already registered", 409)
     if role == "provider":
         b = d.get("business") or {}
         bname, cat = clean(b.get("name"), 120), canonical_category(b.get("category"))
@@ -54,8 +60,8 @@ def register():
             return err("Business name and a valid listed category are required for providers")
         db.session.add(Business(owner_id=u.id, name=bname, category=cat, city=clean(b.get("city"), 80),
                                 phone=clean(b.get("phone"), 30), description=clean(b.get("description"), 1000)))
+    token = create_access_token(identity=str(u.id), additional_claims={"session_key": u.session_key})
     db.session.commit()
-    token = create_access_token(identity=str(u.id))
     return jsonify(token=token, user=user_payload(u)), 201
 
 
@@ -67,13 +73,14 @@ def login():
     if _throttled(key):
         return err("Too many failed attempts. Try again in a few minutes.", 429)
     u = User.query.filter_by(email=email).first()
-    if not u or not u.check_password(d.get("password") or ""):
+    password = d.get("password")
+    if not u or not isinstance(password, str) or not 8 <= len(password) <= 128 or not u.check_password(password):
         _fails[key].append(time.time())
         return err("Invalid email or password", 401)
     if not u.is_active:
         return err("Account disabled", 403)
     _fails.pop(key, None)
-    return jsonify(token=create_access_token(identity=str(u.id)), user=user_payload(u))
+    return jsonify(token=create_access_token(identity=str(u.id), additional_claims={"session_key": u.session_key}), user=user_payload(u))
 
 
 @bp.get("/me")
@@ -83,7 +90,7 @@ def me(u):
 
 
 @bp.put("/me")
-@roles_required("customer", "provider", "admin")
+@roles_required("customer", "provider", "admin", booking_write=True)
 def update_me(u):
     d = request.get_json(silent=True)
     if not isinstance(d, dict):
@@ -104,7 +111,7 @@ def update_me(u):
             return err("Invalid email")
         email = email.strip().lower()
         if email != u.email:
-            if not isinstance(d.get("current_password"),str) or not u.check_password(d["current_password"]):
+            if not isinstance(d.get("current_password"),str) or not 8<=len(d["current_password"])<=128 or not u.check_password(d["current_password"]):
                 return err("Current password is required to change email",403)
             if User.query.filter(User.email==email,User.id!=u.id).first():
                 return err("Email already registered",409)
@@ -134,7 +141,7 @@ def update_me(u):
 
 
 @bp.post("/me/password")
-@roles_required("customer", "provider", "admin")
+@roles_required("customer", "provider", "admin", booking_write=True)
 def change_password(u):
     d=request.get_json(silent=True)
     if not isinstance(d,dict):
@@ -143,7 +150,7 @@ def change_password(u):
     key=f"password-change:{u.id}"
     if _throttled(key):
         return err("Too many attempts. Try again in a few minutes.",429)
-    if not isinstance(current,str) or not u.check_password(current):
+    if not isinstance(current,str) or not 8<=len(current)<=128 or not u.check_password(current):
         _fails[key].append(time.time())
         return err("Current password is incorrect",403)
     if not isinstance(new,str) or not 8<=len(new)<=128 or new==current:

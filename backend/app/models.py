@@ -7,6 +7,7 @@ ROLES = ("customer", "provider", "admin")
 
 
 class User(db.Model):
+    session_key = db.Column(db.String(32), nullable=False, default=lambda: uuid.uuid4().hex)
     phone = db.Column(db.String(30), nullable=False, default="")
     city = db.Column(db.String(80), nullable=False, default="")
     address = db.Column(db.String(300), nullable=False, default="")
@@ -23,6 +24,10 @@ class User(db.Model):
 
     def set_password(self, pw):
         self.password_hash = generate_password_hash(pw)
+        self.invalidate_sessions()
+
+    def invalidate_sessions(self):
+        self.session_key = uuid.uuid4().hex
 
     def check_password(self, pw):
         return check_password_hash(self.password_hash, pw)

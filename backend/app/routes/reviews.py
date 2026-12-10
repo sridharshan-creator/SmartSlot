@@ -24,7 +24,7 @@ def public_reviews(bid):
 
 @bp.post("/bookings/<int:bid>/review")
 @bp.put("/bookings/<int:bid>/review")
-@roles_required("customer")
+@roles_required("customer", booking_write=True)
 def save_review(u, bid):
     b = db.session.get(Booking, bid)
     if not b or b.customer_id != u.id:
@@ -58,7 +58,7 @@ def save_review(u, bid):
 
 
 @bp.delete("/bookings/<int:bid>/review")
-@roles_required("customer")
+@roles_required("customer", booking_write=True)
 def delete_review(u, bid):
     b = db.session.get(Booking, bid)
     if not b or b.customer_id != u.id or not b.review:
@@ -81,7 +81,7 @@ def admin_reviews(u):
 
 
 @bp.delete("/admin/reviews/<int:rid>")
-@roles_required("admin")
+@roles_required("admin", booking_write=True)
 def moderate_review(u, rid):
     r = db.session.get(Review, rid)
     if not r:
