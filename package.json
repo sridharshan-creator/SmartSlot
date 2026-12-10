@@ -7,7 +7,8 @@
     "dev": "concurrently --kill-others --names BACKEND,FRONTEND --prefix-colors cyan,magenta \"npm run backend\" \"npm run frontend\"",
     "backend": "cd backend && .venv\\Scripts\\python.exe run.py",
     "frontend": "npm --prefix frontend run dev",
-    "seed": ".\\backend\\.venv\\Scripts\\python.exe backend\\seed_demo.py"
+    "seed": ".\\backend\\.venv\\Scripts\\python.exe backend\\seed_demo.py",
+    "test": "python test_project.py"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

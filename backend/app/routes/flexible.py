@@ -33,6 +33,8 @@ def quote(u,bid):
         limit=min(limit,b.start_dt-timedelta(minutes=b.cancellation_minutes))
     if limit<=now:
         return err("Too late to quote",409)
+    if available_seats(b.service,b.start_dt,end,exclude=b.id)<=0:
+        return err("Service unavailable for this quotation",409)
     b.total_price,b.end_dt,b.response_deadline,b.status=round(price,2),end,limit,"quoted"
     notify(b.customer_id,f"Quote ready for appointment #{bid}")
     db.session.commit()

@@ -90,12 +90,14 @@ def replacement_owner(u,bid):
 
 def replacement_valid(b,start,now):
     s=b.service
+    if start > now + timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
+        return False
     end=start+(b.end_dt-b.start_dt)
     if not s.active or not s.business.is_active or s.booking_type!=b.booking_type:
         return False
     if start<=now or end.date()>now.date()+timedelta(days=current_app.config["BOOKING_WINDOW_DAYS"]):
         return False
-    if start<now+timedelta(minutes=max(lead(s),b.cancellation_minutes)):
+    if start<now+timedelta(minutes=max(lead(s),b.cancellation_minutes,s.cancellation_minutes)):
         return False
     if s.booking_type=="fixed" and end-start!=timedelta(minutes=s.duration_min):
         return False
@@ -116,7 +118,7 @@ def replacement_options(u,bid):
     now=datetime.now()
     s=b.service
     duration=b.end_dt-b.start_dt
-    first=max(now+timedelta(minutes=max(lead(s),b.cancellation_minutes)+1),now)
+    first=max(now+timedelta(minutes=max(lead(s),b.cancellation_minutes,s.cancellation_minutes)+1),now)
     first=first.replace(second=0,microsecond=0)
     options=[]
     for offset in range(current_app.config["BOOKING_WINDOW_DAYS"]+1):

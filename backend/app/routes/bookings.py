@@ -14,7 +14,7 @@ bp = Blueprint("bookings", __name__, url_prefix="/api/bookings")
 def create(u):
     d = request.get_json(silent=True) or {}
     s = Service.query.get(d.get("service_id")) if type(d.get("service_id")) is int and 0 < d["service_id"] <= 2**63-1 else None
-    if not s or not s.active or not s.business.is_active:
+    if not s or not s.active or not s.business.is_active or not s.business.owner.is_active:
         return err("Service not found", 404)
     now = datetime.now()
     kind = s.booking_type

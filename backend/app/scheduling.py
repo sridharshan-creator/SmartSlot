@@ -76,6 +76,8 @@ def deadline(service, start, now, last_minute=False):
     return limit if service.booking_type == "request" else min(limit, start - timedelta(minutes=cancellation_notice(service,last_minute)))
 
 def available_seats(service, start, end, exclude=None):
+    if not service.active or not service.business.is_active or not service.business.owner.is_active:
+        return 0
     now = datetime.now()
     q = Booking.query.filter(Booking.business_id == service.business_id,
         or_(Booking.status == "confirmed",
@@ -97,8 +99,16 @@ def available_seats(service, start, end, exclude=None):
             result = min(result, service.business.capacity - len(active))
     return max(0, result)
 
-def validate_period(service, start, end, exclude=None):
+def within_working_hours(service, start, end):
     from .models import Availability
+    if service.booking_type not in ("fixed", "hourly"):
+        return True
+    rules = Availability.query.filter_by(business_id=service.business_id, weekday=start.weekday()).all()
+    return any(datetime.combine(start.date(),r.start_time) <= start and end <= datetime.combine(start.date(),r.end_time)
+               and (start-datetime.combine(start.date(),r.start_time)).total_seconds() % (1800 if service.booking_type=="hourly" else service.duration_min*60)==0 for r in rules)
+
+
+def validate_period(service, start, end, exclude=None):
     now = datetime.now()
     special = reopened(service,start,end,now)
     if start <= now or (start < now + timedelta(minutes=lead(service)) and not special):
@@ -106,11 +116,8 @@ def validate_period(service, start, end, exclude=None):
     due = deadline(service,start,now,special)
     if due and due <= now:
         return False
-    if service.booking_type in ("fixed","hourly"):
-        rules = Availability.query.filter_by(business_id=service.business_id, weekday=start.weekday()).all()
-        if not any(datetime.combine(start.date(),r.start_time) <= start and end <= datetime.combine(start.date(),r.end_time)
-                   and (start-datetime.combine(start.date(),r.start_time)).total_seconds() % (1800 if service.booking_type=="hourly" else service.duration_min*60)==0 for r in rules):
-            return False
+    if not within_working_hours(service,start,end):
+        return False
     return available_seats(service,start,end,exclude)>0
 
 

@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta
 from flask import Blueprint, request, jsonify, current_app
 from sqlalchemy import or_
-from ..models import Business, Service
+from ..models import Business, Service, User
 from ..extensions import db
 from ..categories import CATEGORIES
 from ..utils import err, generate_slots
@@ -16,13 +16,13 @@ def business_categories():
 
 @bp.get("/categories")
 def categories():
-    rows = Business.query.with_entities(Business.category).filter_by(is_active=True).distinct().all()
+    rows = Business.query.join(User, Business.owner_id == User.id).with_entities(Business.category).filter(Business.is_active.is_(True), User.is_active.is_(True)).distinct().all()
     return jsonify(sorted(r[0] for r in rows))
 
 
 @bp.get("/businesses")
 def list_businesses():
-    q = Business.query.filter_by(is_active=True)
+    q = Business.query.join(User, Business.owner_id == User.id).filter(Business.is_active.is_(True), User.is_active.is_(True))
 
     cat = request.args.get("category")
     city = request.args.get("city")
@@ -112,7 +112,7 @@ def list_businesses():
 @bp.get("/businesses/<int:bid>")
 def get_business(bid):
     b = Business.query.get(bid)
-    if not b or not b.is_active:
+    if not b or not b.is_active or not b.owner.is_active:
         return err("Business not found", 404)
     return jsonify(b.to_dict(with_services=True))
 
@@ -120,7 +120,7 @@ def get_business(bid):
 @bp.get("/services/<int:sid>/slots")
 def slots(sid):
     s = Service.query.get(sid)
-    if not s or not s.active or not s.business.is_active:
+    if not s or not s.active or not s.business.is_active or not s.business.owner.is_active:
         return err("Service not found", 404)
     try:
         day = datetime.strptime(request.args.get("date", ""), "%Y-%m-%d").date()
@@ -135,6 +135,6 @@ def slots(sid):
 def reopened_slots(sid):
     from ..scheduling import reopened_intervals
     s=db.session.get(Service,sid)
-    if not s or not s.active or not s.business.is_active:
+    if not s or not s.active or not s.business.is_active or not s.business.owner.is_active:
         return err("Service not found",404)
     return jsonify(reopened_intervals(s))

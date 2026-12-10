@@ -3,7 +3,7 @@ from flask import Blueprint, request, jsonify
 from ..extensions import db
 from ..models import Service, Availability, Booking
 from ..categories import canonical_category
-from ..scheduling import notify, available_seats
+from ..scheduling import notify, available_seats, within_working_hours
 from ..utils import err, clean, roles_required, parse_hhmm
 
 bp = Blueprint("provider", __name__, url_prefix="/api/provider")
@@ -238,7 +238,7 @@ def set_status(u, bid):
             return err("Send a quotation first",409)
         if not b.response_deadline or now >= b.response_deadline:
             return err("Request expired", 409)
-        if status == "confirmed" and available_seats(b.service,b.start_dt,b.end_dt,exclude=b.id)<=0:
+        if status == "confirmed" and (not within_working_hours(b.service,b.start_dt,b.end_dt) or available_seats(b.service,b.start_dt,b.end_dt,exclude=b.id)<=0):
             return err("Service capacity or availability has changed",409)
     elif b.status == "confirmed":
         if status == "check_in":

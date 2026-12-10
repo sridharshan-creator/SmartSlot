@@ -17,7 +17,7 @@ def rows_for(business_id=None):
 @bp.get("/businesses/<int:bid>/reviews")
 def public_reviews(bid):
     b = db.session.get(Business, bid)
-    if not b or not b.is_active:
+    if not b or not b.is_active or not b.owner.is_active:
         return err("Business not found", 404)
     return jsonify(reviews=rows_for(bid), **review_summary(bid))
 

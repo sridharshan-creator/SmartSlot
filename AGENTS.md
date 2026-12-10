@@ -93,3 +93,6 @@ Original Emerald & Marigold remains default. Optional deeper night palette is st
 
 ## Glass refinement
 Owner requested approximately 60% glass treatment in both themes. Main surface tint is 60% opaque with 12px backdrop blur (7px mobile); navigation and overlays use stronger tint for readability. Keep solid controls, QR contrast, existing layout and motion. Avoid stacking backdrop filters. Visual performance and contrast need browser verification.
+
+## Phase 8 verification
+Use npm test (existing local dependencies) or GitHub Actions verification workflow. Consult TESTING.md for manual role, responsive, theme and camera checks. Do not label the phase verified until actual results are recorded. Preserve latest glass refinement. New regression tests cover flexible flows, disabled providers, approval working hours, closure replacement.
