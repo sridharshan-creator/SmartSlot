@@ -6,6 +6,7 @@ import "./index.css";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Navbar from "./components/Navbar";
+import {ThemeProvider,FeedbackHost} from "./components/UIFeedback";
 import Home from "./pages/Home";
 import BusinessPage from "./pages/BusinessPage";
 import Login from "./pages/Login";
@@ -41,7 +42,7 @@ function PageLayout(){
  </div></main></>;
 }
 function App(){
- return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><PageLayout/></MotionConfig></BrowserRouter></AuthProvider>;
+ return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><ThemeProvider><PageLayout/><FeedbackHost/></ThemeProvider></MotionConfig></BrowserRouter></AuthProvider>;
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);

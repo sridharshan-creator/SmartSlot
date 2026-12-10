@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { CalendarCheck, UserRound, House, LayoutDashboard, LogOut, LogIn, UserPlus, CalendarDays, Clock } from "lucide-react";
 import { useAuth } from "../AuthContext";
+import {ThemeToggle} from "./UIFeedback";
 
 function Navigation({items,mobile=false}){
  const location=useLocation(),ref=useRef(null);
@@ -35,7 +36,7 @@ export default function Navbar(){
  const items=[{to:"/",label:"Home",Icon:House},...(user?[{to:home,label:user.role==="customer"?"Bookings":"Dashboard",Icon:user.role==="customer"?CalendarDays:LayoutDashboard},{to:"/profile",label:"Profile",Icon:UserRound}]:[{to:"/login",label:"Log in",Icon:LogIn},{to:"/register",label:"Sign up",Icon:UserPlus}])];
  return <>
  <header className="app-header"><div className={`header-inner ${user?"signed-in":""}`}>
-  <Link to="/" className="header-brand flex items-center gap-2.5 font-bold text-lg tracking-tight"><span className="brand-mark"><CalendarCheck size={20}/></span>SmartSlot</Link>
+  <div className="header-brand-group"><Link to="/" className="header-brand flex items-center gap-2.5 font-bold text-lg tracking-tight"><span className="brand-mark"><CalendarCheck size={20}/></span>SmartSlot</Link><ThemeToggle/></div>
   <Navigation items={items}/>
   {user?<div className="header-account">
    <Link to="/profile" className="header-identity" title={user.name}><span className="header-avatar"><UserRound size={17}/></span><span className="header-user-copy"><strong>{user.name}</strong><span className="header-status"><span className={user.is_active===false?"status-dot inactive":"status-dot"}/>{user.is_active===false?"Inactive":"Active"}</span></span></Link>

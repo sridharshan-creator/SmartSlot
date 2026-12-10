@@ -1,3 +1,4 @@
+import {confirmAction} from "../uiFeedback";
 import { motion, useReducedMotion } from "framer-motion";
 import { Users, Store, CalendarDays, CalendarCheck, LayoutDashboard } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -31,6 +32,7 @@ export default function AdminDashboard() {
   useEffect(load, []);
 
   const toggle = async (kind, id, active) => {
+    if(!(await confirmAction(active?"Enable this account or business?":"Disable this account or business?",{title:active?"Enable access":"Disable access",confirmLabel:active?"Enable":"Disable"})))return;
     try { await api.post(`/admin/${kind}/${id}/active`, { active }); load(); } catch (e) { setError(errMsg(e)); }
   };
 

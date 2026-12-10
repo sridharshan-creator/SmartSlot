@@ -1,3 +1,4 @@
+import {confirmAction} from "../uiFeedback";
 import { useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import api, { errMsg } from "../api";
@@ -27,7 +28,7 @@ export function Closures(){
   const save=async e=>{e.preventDefault();setError("");try{
     const d={...f,service_id:f.service_id?Number(f.service_id):null};
     const r=await api.post("/provider/closures",{...d,preview:true});
-    if(!confirm("Close availability and release "+r.data.affected.length+" upcoming appointments? Customers will be notified and eligible bookings will receive replacement options."))return;
+    if(!(await confirmAction("Close availability and release "+r.data.affected.length+" upcoming appointments? Customers will be notified and eligible bookings will receive replacement options.",{title:"Confirm closure",confirmLabel:"Close availability"})))return;
     await api.post("/provider/closures",{...d,confirm_cancel:true});await load();
   }catch(e){setError(errMsg(e))}};
   return <div className="space-y-3"><form className="card space-y-2" onSubmit={save}>
@@ -40,5 +41,5 @@ export function Closures(){
     <input className="input" placeholder="Reason" required maxLength={300} value={f.reason} onChange={set("reason")}/>
     <button className="btn">Preview and confirm closure</button></form>
     {error&&<p className="text-red-600">{error}</p>}
-    {rows.map(c=><div className="card" key={c.id}><b>{c.emergency?"Emergency":"Planned"} · {c.reason}</b><p>{c.start.replace("T"," ").slice(0,16)} to {c.end?.replace("T"," ").slice(0,16)||"manual reopening"}</p>{(!c.end||new Date(c.end)>new Date())&&<button className="btn-ghost" onClick={()=>api.delete("/provider/closures/"+c.id).then(load).catch(e=>setError(errMsg(e)))}>Reopen / remove closure</button>}</div>)}</div>;
+    {rows.map(c=><div className="card" key={c.id}><b>{c.emergency?"Emergency":"Planned"} · {c.reason}</b><p>{c.start.replace("T"," ").slice(0,16)} to {c.end?.replace("T"," ").slice(0,16)||"manual reopening"}</p>{(!c.end||new Date(c.end)>new Date())&&<button className="btn-ghost" onClick={async()=>{if(await confirmAction("Reopen this availability? Previously cancelled bookings will not be restored automatically.",{title:"Reopen availability",confirmLabel:"Reopen"}))api.delete("/provider/closures/"+c.id).then(load).catch(e=>setError(errMsg(e)))}}>Reopen / remove closure</button>}</div>)}</div>;
 }

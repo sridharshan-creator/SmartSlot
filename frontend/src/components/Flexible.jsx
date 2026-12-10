@@ -1,3 +1,4 @@
+import {confirmAction} from "../uiFeedback";
 import {useState,useEffect} from "react";
 import api,{errMsg} from "../api";
 import QRCheckin from "./QRCheckin";
@@ -17,7 +18,7 @@ export function QuoteForm({booking:b,onChange}){
 }
 export function QuoteDecision({booking:b,onChange}){
  const {error,busy,run}=useAction(onChange);
- return <div className="w-full border-t pt-2"><p>Quotation: ₹{b.total_price} · End/delivery: {b.end}</p><p>Respond by {b.response_deadline?.replace("T"," ").slice(0,16)}</p>{[true,false].map(a=><button key={String(a)} className="btn-ghost" disabled={busy} onClick={()=>run("/bookings/"+b.id+"/quote",{accept:a})}>{a?"Accept quote":"Decline"}</button>)}{error&&<p className="text-red-600">{error}</p>}</div>;
+ return <div className="w-full border-t pt-2"><p>Quotation: ₹{b.total_price} · End/delivery: {b.end}</p><p>Respond by {b.response_deadline?.replace("T"," ").slice(0,16)}</p>{[true,false].map(a=><button key={String(a)} className="btn-ghost" disabled={busy} onClick={async()=>{if(await confirmAction(a?"Accept the quoted price and confirm this booking?":"Decline the quote and release this booking?",{title:a?"Accept quote":"Decline quote",confirmLabel:a?"Accept":"Decline"}))run("/bookings/"+b.id+"/quote",{accept:a})}}>{a?"Accept quote":"Decline"}</button>)}{error&&<p className="text-red-600">{error}</p>}</div>;
 }
 export function Reschedule({booking:b,provider=false,onChange}){
  const [start,setStart]=useState(""),{error,busy,run}=useAction(onChange);

@@ -87,3 +87,6 @@ Keep explanations clear, beginner-friendly and practical. Summarize files change
 
 ## Phase 6 enhancements
 Customer favourites persist in SQLite; rebooking selects the current service and requires new booking confirmation. Provider calendar queries an explicit date range rather than the capped recent-bookings endpoint. CSV and summary reports are role-scoped and use scheduled start date, with completed booking value distinguished from actual payment. Test all new routes and UI before release. Normal workflow is ChatGPT + GitHub, no Codex required.
+
+## Phase 7 UI polish
+Original Emerald & Marigold remains default. Optional deeper night palette is stored per browser; keep Chillax and existing motion. Shared native dialog with themed presentation handles confirmations; transient toasts are distinct from persistent booking notifications and only report action results, not polling. Preserve keyboard accessibility and reduced-motion support. Browser verification remains outstanding.

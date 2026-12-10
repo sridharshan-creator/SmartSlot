@@ -191,7 +191,7 @@ export default function BusinessPage() {
       onClick={book}
       disabled={busy||!selectedSlot.available}
     >
-      {(svc.approval_minutes||(selectedSlot.last_minute&&svc.last_minute_approval)) ? "Request appointment" : "Confirm booking"}
+      {busy?"Submitting…":(svc.approval_minutes||(selectedSlot.last_minute&&svc.last_minute_approval)) ? "Request appointment" : "Confirm booking"}
     </button>
   </div>
 )}

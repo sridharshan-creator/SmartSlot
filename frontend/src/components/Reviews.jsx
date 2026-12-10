@@ -1,3 +1,4 @@
+import {confirmAction} from "../uiFeedback";
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
 
@@ -24,7 +25,7 @@ export function ReviewEditor({ booking, onChange }) {
     catch(e) { setError(errMsg(e)); } finally { setBusy(false); }
   };
   const remove = async () => {
-    if (!confirm("Delete your review?")) return;
+    if (!(await confirmAction("Delete your review?",{title:"Delete review",confirmLabel:"Delete"}))) return;
     setBusy(true); setError("");
     try { await api.delete(url); setOpen(false); await onChange(); }
     catch(e) { setError(errMsg(e)); } finally { setBusy(false); }
@@ -53,7 +54,7 @@ export function ReviewPanel({ endpoint, moderate = false }) {
   const load = () => api.get(endpoint).then(r => {setData(r.data); setError("");}).catch(e => setError(errMsg(e)));
   useEffect(() => { setData(null); load(); }, [endpoint]);
   const remove = async id => {
-    if (!confirm("Remove this review from SmartSlot?")) return;
+    if (!(await confirmAction("Remove this review from SmartSlot?",{title:"Remove review",confirmLabel:"Remove"}))) return;
     try { await api.delete("/admin/reviews/" + id); await load(); } catch(e) {setError(errMsg(e));}
   };
   const rows = Array.isArray(data) ? data : data?.reviews || [];

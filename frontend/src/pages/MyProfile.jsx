@@ -33,7 +33,7 @@ export default function MyProfile(){
    e.preventDefault();setPwError("");
    if(pw.new_password!==pw.confirm){setPwError("Passwords do not match");return}
    setPwBusy(true);
-   try{await api.post("/auth/me/password",{current_password:pw.current_password,new_password:pw.new_password});setPw({current_password:"",new_password:"",confirm:""});alert("Password changed. Sign in again with your new password.");logout();}
+   try{await api.post("/auth/me/password",{current_password:pw.current_password,new_password:pw.new_password});setPw({current_password:"",new_password:"",confirm:""});logout();}
    catch(e){setPwError(errMsg(e))}finally{setPwBusy(false)}
  };
  return <div className="customer-page customer-stack profile-page"><div className="workspace-heading"><span className="eyebrow">Account / Settings</span><h1 className="page-title">My profile</h1></div>

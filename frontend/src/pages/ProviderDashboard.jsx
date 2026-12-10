@@ -1,3 +1,4 @@
+import {confirmAction} from "../uiFeedback";
 import { motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, BriefcaseBusiness, Clock, Store, Star, CalendarOff, CalendarRange } from "lucide-react";
 import { friendlyDuration } from "../components/BookingRules";
@@ -24,6 +25,8 @@ function Bookings() {
     return () => clearInterval(timer);
   }, []);
   const mark = async (id, status) => {
+    const prompts={no_show:"Confirm the customer has not arrived?",cancelled:"Cancel this appointment and notify the customer?",rejected:"Reject this booking request?",completed:"Mark this appointment as completed?"};
+    if(prompts[status]&&!(await confirmAction(prompts[status],{title:"Update appointment",confirmLabel:status==="cancelled"?"Cancel booking":"Confirm"})))return;
     try { await api.post(`/provider/bookings/${id}/status`, { status }); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
   };
   if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading bookings"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-28 w-full"/></div>;
@@ -44,7 +47,7 @@ function Bookings() {
           {b.status === "confirmed" && (
             <div className="flex flex-wrap items-center gap-2">
               <button className="btn-ghost" disabled={!b.can_check_in} onClick={() => mark(b.id,"check_in")}>Check in</button>
-              <button className="btn-ghost text-red-600" disabled={!b.can_no_show} onClick={() => {if(confirm("Confirm customer has not arrived?")) mark(b.id,"no_show");}}>No-show</button>
+              <button className="btn-ghost text-red-600" disabled={!b.can_no_show} onClick={() => mark(b.id,"no_show")}>No-show</button>
               <button className="btn-ghost disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_complete} onClick={() => mark(b.id, "completed")}>Complete</button>
               <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_cancel} onClick={() => mark(b.id, "cancelled")}>Cancel</button>
               {!b.can_provider_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes {friendlyDuration(b.cancellation_minutes??120)} before the appointment.</p>}
@@ -96,7 +99,7 @@ function Services() {
       setF(empty); setEditId(null); setError(""); load();
     } catch (err) { setError(errMsg(err)); }
   };
-  const del = async (id) => { if (confirm("Remove this service?")) { await api.delete(`/provider/services/${id}`); load(); } };
+  const del = async (id) => { if (!(await confirmAction("Remove this service from new bookings? Existing booking history will remain.",{title:"Remove service",confirmLabel:"Remove"})))return;try{await api.delete(`/provider/services/${id}`);load()}catch(e){setError(errMsg(e))} };
 
   if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading services"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-40 w-full"/></div>;
   return (

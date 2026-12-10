@@ -1,3 +1,4 @@
+import {confirmAction} from "../uiFeedback";
 import { friendlyDuration } from "../components/BookingRules";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -33,7 +34,7 @@ export default function MyBookings() {
   useEffect(()=>()=>{if(qrUrl)URL.revokeObjectURL(qrUrl)},[qrUrl]);
   const visible=rows.filter(b=>(filter==="all"||(filter==="active"?["confirmed","pending","quoted"].includes(b.status)||b.replacement_eligible:!["confirmed","pending","quoted"].includes(b.status)&&!b.replacement_eligible))&&(status==="all"||b.status===status)&&[b.id,b.service.name,b.business.name].some(v=>String(v).toLowerCase().includes(query.trim().toLowerCase()))).sort((a,b)=>sort==="oldest"?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
   const cancel = async (id) => {
-    if (!confirm("Cancel this booking?")) return;
+    if (!(await confirmAction("Cancel this booking? Your reserved time will be released.",{title:"Cancel appointment",confirmLabel:"Cancel booking"}))) return;
     try { await api.post(`/bookings/${id}/cancel`); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
   };
   const showQr = async (b) => {
