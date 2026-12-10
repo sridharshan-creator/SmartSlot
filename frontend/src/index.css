@@ -716,3 +716,100 @@ select option { background:var(--spatial-surface); color:var(--editorial-ink); }
  .metric-bento>*{min-width:0;}
 }
 @media(prefers-reduced-motion:reduce){.smart-confirm[open],.smart-toast{animation:none!important;}.smart-confirm::backdrop{backdrop-filter:none;}}
+
+/* 60% frosted-glass treatment — both palettes, no layout/motion changes.
+   Alpha belongs to the surface, never the whole card or its content. */
+:root {
+ --glass-strength:60%;
+ --glass-blur:12px;
+ --glass-surface:color-mix(in srgb,var(--spatial-surface) var(--glass-strength),transparent);
+ --glass-panel:color-mix(in srgb,var(--theme-panel) 68%,transparent);
+ --glass-edge:color-mix(in srgb,var(--spatial-border) 78%,var(--gold) 22%);
+ --glass-sheen:color-mix(in srgb,var(--editorial-ink) 9%,transparent);
+ --glass-shadow:inset 0 1px 0 var(--glass-sheen),0 6px 20px #061a1633;
+}
+body {
+ background:
+  radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--theme-hero) 70%,transparent),transparent 52%),
+  radial-gradient(ellipse at 88% 65%,color-mix(in srgb,var(--gold) 7%,transparent),transparent 48%),
+  var(--spatial-canvas);
+ background-attachment:scroll;
+}
+:root[data-theme="night"] {
+ --glass-sheen:color-mix(in srgb,var(--editorial-ink) 6%,transparent);
+ --glass-shadow:inset 0 1px 0 var(--glass-sheen),0 6px 20px #0005;
+}
+/* Keep useful solid fallbacks in browsers without backdrop-filter. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+ :is(.card,.provider-metric,.discovery-panel,.auth-card,.app-sheet,.smart-confirm,.smart-toast),
+ .profile-page .profile-form,.booking-motion-row > .booking-tile {
+  background:var(--glass-surface);
+  border-color:var(--glass-edge);
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(120%);
+  backdrop-filter:blur(var(--glass-blur)) saturate(120%);
+ }
+ .discovery-panel,.discovery-search,.workspace-hero {
+  background:var(--glass-panel);
+ }
+ .metric-bento > :first-child {
+  background:color-mix(in srgb,var(--theme-metric) 72%,transparent);
+ }
+ .app-header,.mobile-nav {
+  background:color-mix(in srgb,var(--spatial-canvas) 66%,transparent);
+  border-color:var(--glass-edge);
+  -webkit-backdrop-filter:blur(16px) saturate(125%);
+  backdrop-filter:blur(16px) saturate(125%);
+  box-shadow:var(--glass-shadow);
+ }
+ .nav-group,.provider-tabs {
+  background:color-mix(in srgb,var(--theme-nav) 64%,transparent);
+  border-color:var(--glass-edge);
+ }
+ .hero-calendar {
+  background:var(--glass-surface);
+  border-color:var(--glass-edge);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+ }
+ /* Avoid stacking filters inside glass panels. Controls and selected states
+    remain solid to preserve contrast and interaction feedback. */
+ :is(.card,.discovery-panel,.auth-card,.app-sheet) :is(.card,.provider-metric,.discovery-panel) {
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  background:color-mix(in srgb,var(--spatial-surface) 78%,transparent);
+ }
+ .route-enter :is(.service-tile,.admin-category)[aria-pressed=true] {
+  background:var(--theme-selected);
+  border-color:var(--theme-selected-border);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+ }
+ .input,.input:focus,.btn,.brand-mark,.nav-indicator,.local-nav-bubble {
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+ }
+ .app-sheet,.smart-confirm,.smart-toast {
+  background:color-mix(in srgb,var(--spatial-surface) 82%,transparent);
+ }
+ .app-sheet img { opacity:1; }
+ @media(max-width:640px) {
+  :root {--glass-blur:7px;}
+  .app-header,.mobile-nav {
+   -webkit-backdrop-filter:blur(10px) saturate(115%);
+   backdrop-filter:blur(10px) saturate(115%);
+  }
+ }
+ @media(prefers-reduced-motion:reduce) {
+  :root {--glass-blur:6px;}
+ }
+ @media(prefers-reduced-transparency:reduce) {
+  :is(.card,.provider-metric,.discovery-panel,.auth-card,.app-sheet,.smart-confirm,.smart-toast,.app-header,.mobile-nav,.hero-calendar),
+  .profile-page .profile-form,.booking-motion-row > .booking-tile,.nav-group,.provider-tabs,.metric-bento > :first-child {
+   background:var(--spatial-surface);
+   -webkit-backdrop-filter:none;
+   backdrop-filter:none;
+  }
+  .route-enter :is(.service-tile,.admin-category)[aria-pressed=true] {background:var(--theme-selected);}
+ }
+}

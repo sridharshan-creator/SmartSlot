@@ -90,3 +90,6 @@ Customer favourites persist in SQLite; rebooking selects the current service and
 
 ## Phase 7 UI polish
 Original Emerald & Marigold remains default. Optional deeper night palette is stored per browser; keep Chillax and existing motion. Shared native dialog with themed presentation handles confirmations; transient toasts are distinct from persistent booking notifications and only report action results, not polling. Preserve keyboard accessibility and reduced-motion support. Browser verification remains outstanding.
+
+## Glass refinement
+Owner requested approximately 60% glass treatment in both themes. Main surface tint is 60% opaque with 12px backdrop blur (7px mobile); navigation and overlays use stronger tint for readability. Keep solid controls, QR contrast, existing layout and motion. Avoid stacking backdrop filters. Visual performance and contrast need browser verification.
