@@ -5,6 +5,8 @@ import "@fontsource-variable/dm-sans";
 import "./index.css";
 import "./native.css";
 import "./dualtone.css";
+import "./liquid.css";
+import {LiveEffectsProvider,LiveBackdrop} from "./components/LiveEffects";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider, useAuth } from "./AuthContext";
 import Navbar from "./components/Navbar";
@@ -44,7 +46,7 @@ function PageLayout(){
  </div></main></>;
 }
 function App(){
- return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><ThemeProvider><PageLayout/><FeedbackHost/></ThemeProvider></MotionConfig></BrowserRouter></AuthProvider>;
+ return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user"><ThemeProvider><LiveEffectsProvider><LiveBackdrop/><PageLayout/><FeedbackHost/></LiveEffectsProvider></ThemeProvider></MotionConfig></BrowserRouter></AuthProvider>;
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);

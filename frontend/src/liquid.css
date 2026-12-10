@@ -1,0 +1,131 @@
+
+/* Liquid Dual Tone: the approved hex values remain the source tokens.
+   Glass is concentrated on prominent surfaces; long lists use optical glass
+   (tinted gradients and highlights) rather than costly per-card blur. */
+:root,:root[data-theme="light"]{
+ --liquid-light:#cfe7be;--liquid-mid:#70b9a2;--liquid-deep:#075d4d;
+ --liquid-highlight:#e0efd387;--liquid-rim:#d5e5c2a8;--liquid-edge:#315d4960;
+ --liquid-shadow:0 2px 3px #063b2d20,0 9px 20px #063b2d23,0 20px 45px #063b2d12,inset 0 1px 1px #e2f0d4b0,inset 0 -1px 1px #315d4920;
+ --liquid-elevated:0 4px 7px #063b2d20,0 15px 30px #063b2d32,0 28px 55px #063b2d18,inset 0 1px 1px #e8f5d7cc;
+ --liquid-dark-rim:#a7bea25c;--liquid-dark-sheen:#a7bea22d;
+ --liquid-glass:84%;--liquid-solid:94%;--liquid-ease:cubic-bezier(.2,.82,.22,1);
+}
+:root[data-theme="night"]{
+ --liquid-light:#527c65;--liquid-mid:#246652;--liquid-deep:#081e1b;
+ --liquid-highlight:#b3d7bb26;--liquid-rim:#a7bea246;--liquid-edge:#061b15a0;
+ --liquid-shadow:0 2px 3px #0003,0 10px 24px #0004,0 20px 44px #0002,inset 0 1px 1px #c3d8bd38,inset 0 -1px 1px #0004;
+ --liquid-elevated:0 5px 10px #0004,0 16px 34px #0005,inset 0 1px 1px #c3d8bd58;
+ --liquid-dark-rim:#d9ead153;--liquid-dark-sheen:#edf6e03d;
+}
+:root{background:var(--spatial-canvas);}
+body{background:var(--spatial-canvas);}
+#root{isolation:isolate;min-height:100vh;min-height:100dvh;}
+/* Background stays behind every interaction, including scrollable pages. */
+.liquid-backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;background:var(--spatial-canvas);}
+.liquid-parallax{position:absolute;inset:-36px;transition:transform .8s var(--liquid-ease);}
+.liquid-orb{position:absolute;display:block;width:min(78vw,900px);height:min(78vw,900px);border-radius:50%;transform-origin:center;opacity:.72;animation-play-state:paused;}
+.orb-one{left:-22%;top:-45%;background:radial-gradient(ellipse at center,var(--liquid-light) 0%,transparent 67%);animation:liquid-drift-one 22s ease-in-out infinite alternate;}
+.orb-two{right:-24%;top:0%;background:radial-gradient(ellipse at center,var(--liquid-deep) 0%,transparent 69%);animation:liquid-drift-two 27s ease-in-out infinite alternate;}
+.orb-three{left:15%;bottom:-50%;background:radial-gradient(ellipse at center,var(--liquid-mid) 0%,transparent 69%);animation:liquid-drift-three 24s ease-in-out infinite alternate;}
+.liquid-ribbon{position:absolute;inset:-30%;background:radial-gradient(ellipse at 45% 54%,transparent 18%,color-mix(in srgb,var(--liquid-light) 18%,transparent) 32%,transparent 49%);transform:rotate(-18deg);animation:liquid-wave 34s ease-in-out infinite alternate;}
+.cursor-aura{position:absolute;top:-250px;left:-250px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--liquid-light) 50%,transparent),transparent 68%);opacity:0;transition:opacity .55s ease;will-change:transform;}
+@keyframes liquid-drift-one{from{transform:translate3d(-4%,0,0) scale(.94)}to{transform:translate3d(24%,19%,0) scale(1.15)}}
+@keyframes liquid-drift-two{from{transform:translate3d(0,-9%,0) scale(1)}to{transform:translate3d(-22%,14%,0) scale(1.17)}}
+@keyframes liquid-drift-three{from{transform:translate3d(-12%,0,0)}to{transform:translate3d(22%,-22%,0) scale(1.14)}}
+@keyframes liquid-wave{from{transform:translate3d(-4%,0,0) rotate(-18deg)}to{transform:translate3d(6%,5%,0) rotate(-7deg)}}
+:root[data-live-effects="off"] :is(.liquid-orb,.liquid-ribbon){animation-play-state:paused;}
+:root[data-live-effects="on"] :is(.liquid-orb,.liquid-ribbon){animation-play-state:running;}
+/* Optical glass keeps dates, text, inputs and controls at a readable contrast. */
+:root :is(.card,.provider-metric,.discovery-panel,.editorial-hero,.booking-motion-row>.booking-tile,.profile-page .profile-form){
+ background-color:var(--spatial-surface);
+ background-image:linear-gradient(145deg,var(--liquid-highlight),transparent 32%,transparent 73%,color-mix(in srgb,var(--liquid-deep) 9%,transparent));
+ border:1px solid var(--liquid-rim);
+ box-shadow:var(--liquid-shadow);
+}
+:root :is(.key-detail,.rules-key-facts>div,.date-tile,.calendar-event,.month-grid button:not([aria-pressed=true]),.business-symbol){
+ box-shadow:inset 0 1px 1px var(--liquid-highlight),0 1px 2px var(--liquid-edge);
+}
+:root :is(.card,.discovery-panel,.provider-metric,.editorial-hero) :is(.card,.provider-metric,.discovery-panel){box-shadow:0 2px 5px var(--liquid-edge),inset 0 1px 0 var(--liquid-highlight);}
+:root :is(.service-tile,.admin-category)[aria-pressed=true]{background-color:var(--theme-selected);border-color:var(--theme-selected-border);box-shadow:inset 0 0 0 1px var(--theme-selected-border),0 3px 7px var(--liquid-edge);}
+:root .metric-bento>:first-child{background-color:var(--theme-metric);}
+:root :is(.app-header,.mobile-nav,.app-sheet,.smart-confirm,.smart-toast){
+ background-color:var(--spatial-surface);
+ background-image:linear-gradient(130deg,var(--liquid-highlight),transparent 50%);
+ border-color:var(--liquid-rim);box-shadow:var(--liquid-elevated);
+}
+:root .smart-toast.toast-error{border-left-color:var(--theme-danger);}
+:root .smart-toast.toast-success{border-left-color:var(--theme-success);}
+@supports(backdrop-filter:blur(1px)){
+ :root :is(.app-header,.mobile-nav){background-color:color-mix(in srgb,var(--spatial-surface) var(--liquid-glass),transparent);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);}
+ :root :is(.discovery-bento>.editorial-hero,.next-appointment,.account-summary,.workspace-hero){background-color:color-mix(in srgb,var(--spatial-surface) var(--liquid-glass),transparent);backdrop-filter:blur(13px) saturate(120%);-webkit-backdrop-filter:blur(13px) saturate(120%);}
+ :root :is(.app-sheet,.smart-confirm,.smart-toast){background-color:color-mix(in srgb,var(--spatial-surface) var(--liquid-solid),transparent);backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);}
+}
+:root :is(.discovery-accent,.stat-accent,.auth-intro){
+ background-color:var(--accent);background-image:linear-gradient(145deg,var(--liquid-dark-sheen),transparent 44%,transparent 70%,#0002);color:var(--on-accent);border-color:var(--liquid-dark-rim);box-shadow:var(--liquid-shadow);
+}
+:root .auth-workspace .auth-card{box-shadow:none;}
+:root :is(.nav-group,.provider-tabs,.booking-progress){box-shadow:inset 0 2px 5px var(--liquid-edge),inset 0 1px 0 var(--liquid-highlight);}
+:root :is(.nav-indicator,.local-nav-bubble,.booking-progress>div[data-current=true],.month-grid button[aria-pressed=true],.category-chip[aria-pressed=true]){
+ background-color:var(--nav-selected);background-image:linear-gradient(155deg,var(--liquid-dark-sheen),transparent 55%);border-color:var(--nav-selected-edge);box-shadow:0 3px 6px var(--liquid-edge),inset 0 1px 1px var(--liquid-dark-rim);
+}
+:root .btn{
+ background-color:var(--accent);background-image:linear-gradient(145deg,var(--liquid-dark-sheen),transparent 60%);box-shadow:0 3px 6px var(--liquid-edge),inset 0 1px 1px var(--liquid-dark-rim);
+ transition:transform .24s var(--liquid-ease),box-shadow .24s var(--liquid-ease),background-color .2s;
+}
+:root .btn-ghost{box-shadow:inset 0 1px 0 var(--liquid-highlight);transition:transform .24s var(--liquid-ease),background-color .2s,box-shadow .24s var(--liquid-ease);}
+:root .input{box-shadow:inset 0 1px 3px var(--liquid-edge);transition:background-color .18s,box-shadow .18s,border-color .18s;}
+:root .input:focus{box-shadow:0 0 0 3px var(--theme-focus-ring),inset 0 1px 2px var(--liquid-edge);}
+:root :is(button,a,input,textarea,select):focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
+:root :is(.btn,.btn-ghost,.category-chip,.month-grid button):not(:disabled):active{scale:.98;}
+:root .header-appearance{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+:root .header-appearance .theme-toggle{width:36px;min-width:36px;min-height:36px;padding:7px;}
+.effects-toggle:disabled{opacity:.55;}
+/* Transform only interactive leaf tiles, not layout ancestors, forms or dialogs. */
+@media(hover:hover) and (pointer:fine){
+ :root .route-enter :is(.business-tile,.service-tile,.admin-category,.category-gallery .category-chip){transform-origin:center;transition:transform .3s var(--liquid-ease),translate .3s var(--liquid-ease),box-shadow .3s var(--liquid-ease),border-color .2s,background-color .2s;}
+ :root[data-live-effects="on"] .route-enter :is(.business-tile,.service-tile,.admin-category,.category-gallery .category-chip).liquid-tilting:not(:focus-within):not(:active){
+  transform:perspective(950px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));translate:0 -3px;
+  background-image:radial-gradient(ellipse at var(--reflect-x,50%) var(--reflect-y,50%),var(--liquid-highlight),transparent 68%),linear-gradient(145deg,var(--liquid-highlight),transparent 55%);
+  box-shadow:var(--liquid-elevated);
+ }
+ :root .route-enter :is(.card,.discovery-panel,.provider-metric):not(.liquid-tilting):hover{box-shadow:var(--liquid-shadow);}
+ :root .btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 12px var(--liquid-edge),inset 0 1px 1px var(--liquid-dark-rim);}
+ :root .btn:not(:disabled):active{transform:translateY(0);}
+}
+/* A soft rise for major sections. Existing route/tab/modal spring transitions
+   remain in place, with no staggered entrances for individual form controls. */
+@keyframes liquid-enter{from{opacity:.48;translate:0 9px;scale:.992}to{opacity:1;translate:0 0;scale:1}}
+@keyframes liquid-glass-breathe{0%,100%{box-shadow:var(--liquid-shadow)}50%{box-shadow:var(--liquid-elevated)}}
+:root[data-live-effects="on"] .route-enter :is(.discovery-bento,.appointment-bento,.auth-workspace){animation:liquid-enter .52s var(--liquid-ease) backwards;}
+:root[data-live-effects="on"] .route-enter .workspace-hero{animation:liquid-enter .46s var(--liquid-ease) backwards!important;}
+:root[data-live-effects="on"] .route-enter .next-appointment{animation:liquid-glass-breathe 8s ease-in-out infinite;}
+:root .app-sheet img[alt="QR pass"]{background:#fff;box-shadow:none;}
+:root .smart-confirm::backdrop,:root .app-sheet-overlay{background:#09271f90;}
+@media(max-width:1200px){
+ .header-brand-group{gap:8px;}
+}
+@media(max-width:720px){
+ :root{--liquid-glass:92%;--liquid-solid:97%;}
+ .liquid-orb{width:130vw;height:130vw;opacity:.55;}
+ .orb-one{top:-25%;left:-55%;}.orb-two{right:-48%;top:20%;}.orb-three{bottom:-30%;left:0;}
+ :root .header-appearance{gap:4px;}
+ :root .header-appearance .theme-toggle{width:34px;min-width:34px;min-height:36px;}
+ @supports(backdrop-filter:blur(1px)){
+  :root :is(.app-header,.mobile-nav){backdrop-filter:blur(12px) saturate(120%);-webkit-backdrop-filter:blur(12px) saturate(120%);}
+  :root :is(.discovery-bento>.editorial-hero,.next-appointment,.account-summary,.workspace-hero){backdrop-filter:none;-webkit-backdrop-filter:none;background-color:var(--spatial-surface);}
+ }
+}
+@media(hover:none),(pointer:coarse){.cursor-aura{display:none;}.liquid-parallax{transition:none;}}
+@media(prefers-reduced-transparency:reduce){
+ .liquid-backdrop{display:none;}
+ :root :is(.card,.provider-metric,.discovery-panel,.editorial-hero,.app-header,.mobile-nav,.app-sheet,.smart-confirm,.smart-toast){background-color:var(--spatial-surface);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+ :root :is(.discovery-accent,.stat-accent,.auth-intro){background-color:var(--accent);}
+ :root :is(.service-tile,.admin-category)[aria-pressed=true]{background-color:var(--theme-selected);}
+}
+@media(prefers-reduced-motion:reduce){
+ .liquid-orb,.liquid-ribbon,.liquid-parallax,.cursor-aura{animation:none!important;transition:none!important;}
+ .cursor-aura{display:none;}
+ :root .route-enter :is(.discovery-bento,.appointment-bento,.auth-workspace,.workspace-hero,.next-appointment){animation:none!important;}
+ :root :is(.btn,.btn-ghost,.category-chip,.month-grid button):active{scale:none;transform:none;}
+ :root .route-enter .liquid-tilting{transform:none!important;translate:none!important;}
+}

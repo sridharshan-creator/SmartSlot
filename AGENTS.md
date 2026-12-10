@@ -108,3 +108,6 @@ Day: exact canvas #179b81, card #a7bea2, accent #000000. Night is derived from t
 
 ## Spacing refinement
 Keep the approved Dual Tone colours and design. Use a shared 4px-based spacing rhythm, consistent responsive page gutters/panel padding, named section stacks, measured header clearance, clean booking actions and filter panel, aligned discovery cards, and wider calendar events. No backend or data changes. Browser verification is still needed.
+
+## Premium liquid-glass layer
+liquid.css follows dualtone.css; keep the approved daytime #179b81 / #a7bea2 / #000000 and derived night mode, with responsive spacing. LiveEffects.jsx provides decorative CSS ambient motion, pointer glow and bounded perspective tilt via a delegated requestAnimationFrame listener, no React state per pointer move. Pause control persists locally, respects reduced motion, pauses when hidden, and disables tilt on touch. Use true blur only on prominent surfaces, optical glass on lists, solid readable input/QR surfaces. Never transform a layout ancestor containing fixed overlays. Visual/performance testing on actual devices remains required. No database, backend or dependency changes.
