@@ -1,6 +1,7 @@
 import {confirmAction} from "../uiFeedback";
 import { motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, BriefcaseBusiness, Clock, Store, Star, CalendarOff, CalendarRange } from "lucide-react";
+import {BookingDetails,Detail,Deadline,StatusLabel,money,dateTimeLabel} from "../components/BookingDetails";
 import { friendlyDuration } from "../components/BookingRules";
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
@@ -38,8 +39,12 @@ function Bookings() {
       <div className="scroll-strip" aria-label="Booking filters">{[["all","All"],["confirmed","Confirmed"],["pending","Pending"],["quoted","Quoted"],["completed","Completed"],["cancelled","Cancelled"],["no_show","No-show"]].map(([k,label])=><button key={k} className="category-chip" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{label}</button>)}</div>
       {rows.filter(b=>filter==="all"||b.status===filter).map((b) => (
         <div key={b.id} className="card provider-row booking-tile">
-          <div>
-            <div className="flex flex-wrap items-center gap-2"><b>{b.service.name}</b><span className={`rounded-full px-2 py-1 text-xs ${b.status==="confirmed"?"bg-green-100 text-green-800":b.status==="pending"||b.status==="quoted"?"bg-amber-100 text-amber-800":"bg-indigo-100 text-indigo-800"}`}>{b.status.replaceAll("_"," ")}</span></div><p className="text-sm">{b.customer.name} · {b.customer.email}</p><div className="text-sm text-slate-500">{b.start} – {b.end}{b.notes && ` · "${b.notes}"`}</div>
+          <div className="booking-card-information">
+            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="booking-service-title">{b.service.name}</h2><StatusLabel status={b.status}/></div>
+            <p className="booking-context">{b.customer.name} <span className="text-sm text-slate-500 font-normal">· {b.customer.email}</span></p>
+            <p className="text-xs text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"}</p>
+            <BookingDetails booking={b}/>
+            {b.status==="confirmed"&&b.booking_type!=="request"&&!b.can_provider_complete&&b.completion_available_at&&<Deadline label="Completion eligible from (check-in required)" value={b.completion_available_at}/>}
           </div>
           {b.status === "pending" && ["event","request"].includes(b.booking_type) && <QuoteForm booking={b} onChange={load}/>}
           {b.status === "pending" && <div className="flex gap-2">{!["event","request"].includes(b.booking_type)&&<button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button>}<button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
@@ -76,7 +81,7 @@ function TimeFields({label,value,onChange,max=10080,min=0,help}){
         <input className="input mt-1 w-full" type="number" min={0} max={Math.min(59,max-hours*60)} step={1} required value={minutes} onChange={e=>{const m=e.target.valueAsNumber;if(Number.isInteger(m)&&m>=0&&m<=59&&hours*60+m<=max)onChange(hours*60+m);}}/>
       </label>
     </div>
-    <p className={total<min?"text-xs text-red-600":"text-xs text-slate-500"}>{total<min?"Minimum: "+friendlyDuration(min):total===0?"0 hours, 0 minutes":friendlyDuration(total)}</p>
+    <p className={total<min?"text-xs text-red-600":"text-xs text-slate-500"}><strong className="key-emphasis">{total<min?"Minimum: "+friendlyDuration(min):total===0?"0 hours, 0 minutes":friendlyDuration(total)}</strong></p>
   </fieldset>;
 }
 
@@ -131,7 +136,7 @@ function Services() {
       <div className="space-y-2">
         {rows.map((s) => (
           <div key={s.id} className="card provider-row">
-            <div><b>{s.name}</b><div className="text-sm text-slate-500">{s.booking_type==="event"||s.booking_type==="hourly"?s.min_hours+"–"+s.max_hours+" hours":s.booking_type==="request"?s.turnaround_days+" days estimated delivery":friendlyDuration(s.duration_min)} · ₹{s.price}{s.booking_type==="hourly"?"/hour":""} · {s.capacity} {s.booking_type==="request"?"projects":"places"}</div></div>
+            <div className="booking-card-information"><h3 className="booking-service-title">{s.name}</h3><div className="key-details"><Detail label={["event","request"].includes(s.booking_type)?"Starting price":"Price"}>{money(s.price)}{s.booking_type==="hourly"?"/hour":""}</Detail><Detail label="Duration / delivery">{s.booking_type==="event"||s.booking_type==="hourly"?s.min_hours+"–"+s.max_hours+" hours":s.booking_type==="request"?s.turnaround_days+" days":friendlyDuration(s.duration_min)}</Detail><Detail label="Capacity">{s.capacity} {s.booking_type==="request"?"projects":"places"}</Detail><Detail label="Advance notice">{friendlyDuration(s.effective_lead_minutes??s.lead_minutes)}</Detail><Detail label="Response">{(s.effective_approval_minutes??s.approval_minutes)?friendlyDuration(s.effective_approval_minutes??s.approval_minutes):"Instant"}</Detail>{s.booking_type!=="request"&&<Detail label="Cancellation notice">{friendlyDuration(s.cancellation_minutes??120)}</Detail>}</div></div>
             <div className="flex gap-2">
               <button className="btn-ghost" onClick={() => { setEditId(s.id); setF(s); }}>Edit</button>
               <button className="btn-ghost text-red-600" onClick={() => del(s.id)}>Remove</button>

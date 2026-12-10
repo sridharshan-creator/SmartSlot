@@ -1,4 +1,5 @@
 import {confirmAction} from "../uiFeedback";
+import {BookingDetails,ScheduleDetails,StatusLabel} from "../components/BookingDetails";
 import { friendlyDuration } from "../components/BookingRules";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -63,17 +64,12 @@ export default function MyBookings() {
         {!loading&&<div key={filter} className="booking-profile-arrival space-y-3">
         {visible.map((b) => (
           <div key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
-            <div>
-              <div className="font-semibold">{b.service.name} <span className="font-normal text-slate-500">at {b.business.name}</span></div>
-              <div className="text-sm text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"} · ₹{b.total_price ?? b.service.price}</div>
-              <div className="text-sm">Start: {b.start} · {b.booking_type==="request"?"Delivery":"End"}: {b.end}</div>
-              {b.notes&&<p className="text-sm">Requirements: {b.notes}</p>}
-              {b.checked_in_at&&<p className="text-xs text-green-700">Checked in: {b.checked_in_at.replace("T"," ").slice(0,16)}</p>}
-              {b.status==="confirmed"&&b.cancellation_deadline&&<p className="text-xs text-slate-500">Cancel or change your booking by {b.cancellation_deadline.replace("T"," ").slice(0,16)} ({friendlyDuration(b.cancellation_minutes??120)} before start).</p>}
-              {b.last_minute&&<p className="text-xs text-indigo-700">Reopened booking · 2-hour cancellation notice</p>}
-              {b.status_reason && <p className="text-sm">{b.status_reason}</p>}
-              {b.status === "pending" && <p className="text-sm">Awaiting approval until {b.response_deadline?.replace("T"," ").slice(0,16)}</p>}
-              <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]||"bg-slate-100 text-slate-600"}`}>{b.status.replaceAll("_"," ")}</span>
+            <div className="booking-card-information">
+              <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="booking-service-title">{b.service.name}</h2><StatusLabel status={b.status}/></div>
+              <p className="booking-context">{b.business.name}</p>
+              <p className="text-xs text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"}</p>
+              <BookingDetails booking={b}/>
+              {b.last_minute&&<p className="key-deadline"><strong>Reopened booking</strong><span>2-hour cancellation notice</span></p>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {["completed","cancelled","expired","rejected","no_show"].includes(b.status)&&<Link className="btn-ghost" to={"/business/"+b.business.id+"?service="+b.service.id}><RotateCcw size={14}/> Book again</Link>}
@@ -98,7 +94,7 @@ export default function MyBookings() {
           <motion.div role="dialog" aria-modal="true" aria-label="Booking QR pass" className="app-sheet text-center" initial={reduce?false:{y:64,scale:.985,opacity:.45}} animate={{y:0,scale:1,opacity:1}} exit={reduce?{opacity:1}:{y:42,scale:.99,opacity:0}} transition={reduce?{duration:0}:{duration:.78,ease:[.25,.48,.22,1]}} onClick={(e) => e.stopPropagation()}><div className="sheet-handle"/><h2 className="section-title mb-3">Your booking pass</h2>
             <p className="text-xs break-all">Check-in code: SMARTSLOT:{qr.b.code}</p>
             <img src={qr.url} alt="QR pass" className="mx-auto w-56" />
-            <p className="mt-2 text-sm">{qr.b.service.name} · {qr.b.start}</p>
+            <h3 className="booking-service-title mt-3">{qr.b.service.name}</h3><ScheduleDetails start={qr.b.start} end={qr.b.end}/>
             <button className="btn mt-3" onClick={() => setQr(null)}>Close</button>
           </motion.div>
         </motion.div>

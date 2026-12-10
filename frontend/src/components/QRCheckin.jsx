@@ -1,3 +1,4 @@
+import {ScheduleDetails} from "./BookingDetails";
 import {useState,useRef,useEffect} from "react";
 import {Camera,ScanLine,ImagePlus,X} from "lucide-react";
 import jsQR from "jsqr";
@@ -68,6 +69,6 @@ export default function QRCheckin({onChange}){
      <button className="btn-ghost" disabled={busy}>{busy?"Verifying…":"Verify check-in"}</button>
    </form>
    {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
-   {result&&<div role="status" className="rounded-lg bg-green-50 p-3 text-green-800"><b>Customer checked in successfully</b><p className="text-sm">{result.customer.name} · {result.service.name}</p><p className="text-xs">Booking #{result.id} · {result.start} – {result.end}</p></div>}
+   {result&&<div role="status" className="rounded-lg bg-green-50 p-3 text-green-800"><b>Customer checked in successfully</b><p className="text-sm">{result.customer.name} · {result.service.name}</p><p className="text-xs">Booking #{result.id}</p><ScheduleDetails start={result.start} end={result.end}/></div>}
  </section>;
 }

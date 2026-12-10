@@ -96,3 +96,6 @@ Owner requested approximately 60% glass treatment in both themes. Main surface t
 
 ## Phase 8 verification
 Use npm test (existing local dependencies) or GitHub Actions verification workflow. Consult TESTING.md for manual role, responsive, theme and camera checks. Do not label the phase verified until actual results are recorded. Preserve latest glass refinement. New regression tests cover flexible flows, disabled providers, approval working hours, closure replacement.
+
+## Information hierarchy refinement
+Highlight actionable appointment dates and times, monetary values, approval/quote/cancellation deadlines, capacity and statuses with shared BookingDetails components. Preserve server-local schedule display, both theme palettes, 60% glass, and existing business rules. Pending quote values are starting estimates rather than confirmed payments.

@@ -2,6 +2,7 @@ import {confirmAction} from "../uiFeedback";
 import { useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import api, { errMsg } from "../api";
+import {Detail,dateTimeLabel} from "./BookingDetails";
 export function Notifications(){
   const [rows,setRows]=useState([]),[open,setOpen]=useState(false),[error,setError]=useState(""),[filter,setFilter]=useState("all"),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
   const load=()=>api.get("/notifications").then(r=>{setRows(r.data);setError("")}).catch(e=>setError(errMsg(e))).finally(()=>setLoading(false));
@@ -41,5 +42,5 @@ export function Closures(){
     <input className="input" placeholder="Reason" required maxLength={300} value={f.reason} onChange={set("reason")}/>
     <button className="btn">Preview and confirm closure</button></form>
     {error&&<p className="text-red-600">{error}</p>}
-    {rows.map(c=><div className="card" key={c.id}><b>{c.emergency?"Emergency":"Planned"} · {c.reason}</b><p>{c.start.replace("T"," ").slice(0,16)} to {c.end?.replace("T"," ").slice(0,16)||"manual reopening"}</p>{(!c.end||new Date(c.end)>new Date())&&<button className="btn-ghost" onClick={async()=>{if(await confirmAction("Reopen this availability? Previously cancelled bookings will not be restored automatically.",{title:"Reopen availability",confirmLabel:"Reopen"}))api.delete("/provider/closures/"+c.id).then(load).catch(e=>setError(errMsg(e)))}}>Reopen / remove closure</button>}</div>)}</div>;
+    {rows.map(c=><div className="card" key={c.id}><b>{c.emergency?"Emergency":"Planned"} · {c.reason}</b><div className="key-details my-2"><Detail label="Closure starts">{dateTimeLabel(c.start)}</Detail><Detail label="Reopens">{c.end?dateTimeLabel(c.end):"Manual reopening"}</Detail><Detail label="Scope">{c.service_id?(services.find(s=>s.id===c.service_id)?.name||"Service #"+c.service_id):"Entire business"}</Detail></div>{(!c.end||new Date(c.end)>new Date())&&<button className="btn-ghost" onClick={async()=>{if(await confirmAction("Reopen this availability? Previously cancelled bookings will not be restored automatically.",{title:"Reopen availability",confirmLabel:"Reopen"}))api.delete("/provider/closures/"+c.id).then(load).catch(e=>setError(errMsg(e)))}}>Reopen / remove closure</button>}</div>)}</div>;
 }
