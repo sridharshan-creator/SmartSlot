@@ -1,3 +1,4 @@
+import {AuthIntro} from "../components/WorkspaceDesign";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useState } from "react";
@@ -28,7 +29,7 @@ export default function Register() {
   };
 
   return (
-    <form onSubmit={submit} className="card auth-card editorial-auth space-y-4">
+    <div className="auth-workspace"><AuthIntro/><form onSubmit={submit} className="card auth-card editorial-auth space-y-4">
       <h1 className="page-title">Create your account</h1><p className="text-sm text-slate-500">Choose how you want to use SmartSlot.</p>
       <div className="nav-group">
         {["customer", "provider"].map((r) => (
@@ -52,6 +53,6 @@ export default function Register() {
       )}</AnimatePresence>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button className="btn w-full" disabled={busy||(f.role === "provider" && (!categories.length || !b.category))}>{busy?"Creating account…":"Create account"}</button><p className="text-sm text-slate-500">Already registered? <Link className="text-indigo-600 font-semibold" to="/login">Sign in</Link></p>
-    </form>
+    </form></div>
   );
 }

@@ -1,3 +1,4 @@
+import {BookingBento,DateTile} from "../components/WorkspaceDesign";
 import {confirmAction} from "../uiFeedback";
 import {BookingDetails,ScheduleDetails,StatusLabel} from "../components/BookingDetails";
 import { friendlyDuration } from "../components/BookingRules";
@@ -55,7 +56,7 @@ export default function MyBookings() {
     <div className="customer-page">
       <div className="workspace-heading booking-profile-arrival"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>
       <Notifications />
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">{[["Total",rows.length],["Active",rows.filter(b=>["confirmed","pending","quoted"].includes(b.status)).length],["Completed",rows.filter(b=>b.status==="completed").length]].map(([k,v])=><div key={k} className="card"><p className="text-sm text-slate-500">{k}</p><b className="text-2xl">{v}</b></div>)}</div>
+      <BookingBento rows={rows} onView={id=>{setFilter("all");setStatus("all");setQuery("");requestAnimationFrame(()=>document.getElementById("booking-"+id)?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}))}}/>
       <div className="mb-4"><button className="btn-ghost" type="button" aria-expanded={showReports} onClick={()=>setShowReports(v=>!v)}>Export booking history</button>{showReports&&<Reports role="customer"/>}</div>
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{type:"spring",duration:.38,bounce:.12}}/>}{label}</button>)}</div>
@@ -63,11 +64,9 @@ export default function MyBookings() {
       <div className="space-y-3" aria-busy={loading}>
         {!loading&&<div key={filter} className="booking-profile-arrival space-y-3">
         {visible.map((b) => (
-          <div key={b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
+          <div key={b.id} id={"booking-"+b.id} className="booking-motion-row"><div className="card booking-tile flex flex-wrap items-center justify-between">
             <div className="booking-card-information">
-              <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="booking-service-title">{b.service.name}</h2><StatusLabel status={b.status}/></div>
-              <p className="booking-context">{b.business.name}</p>
-              <p className="text-xs text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"}</p>
+              <div className="booking-title-layout"><DateTile value={b.booking_type==="request"?b.end:b.start}/><div className="booking-title-copy"><h2 className="booking-service-title">{b.service.name}</h2><p className="booking-context">{b.business.name}</p><p className="text-xs text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"}</p></div><StatusLabel status={b.status}/></div>
               <BookingDetails booking={b}/>
               {b.last_minute&&<p className="key-deadline"><strong>Reopened booking</strong><span>2-hour cancellation notice</span></p>}
             </div>

@@ -1,3 +1,4 @@
+import {DateCalendar} from "../components/WorkspaceDesign";
 import { ChevronLeft, Check, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -74,11 +75,12 @@ export default function BusinessPage() {
       <p className="text-slate-500">{biz.category} · {biz.city} {biz.phone && `· ${biz.phone}`}</p>
       <p className="my-3">{biz.description}</p>
       <RatingSummary data={biz} />{user?.role==="customer"&&<div className="mt-3"><FavouriteButton business={biz} favourites={favourites}/>{favourites.error&&<p role="alert">{favourites.error}</p>}</div>}</section>
-      <ReviewPanel key={id} endpoint={`/businesses/${id}/reviews`} />
+      <details className="card review-disclosure mb-4"><summary>Customer reviews</summary><ReviewPanel key={id} endpoint={`/businesses/${id}/reviews`} /></details>
+      <div className="booking-progress" aria-label="Booking steps">{["Service","Schedule / requirements","Confirm / request"].map((label,i)=><div key={label} data-current={i===(svc?(slot||eventStart||svc.booking_type==="request"?2:1):0)}><span>{i+1}</span>{label}</div>)}</div><div className="booking-workbench"><section className="service-picker">
 
       {requestedService&&<p className="mb-3 text-sm text-slate-500">Book again using the current price, availability and booking rules. Choose a new date and time or submit a fresh request.</p>}
       <h2 className="mb-3 section-title step-heading"><span>01</span> Choose a service</h2>
-      <div className="mb-4 grid gap-2 sm:grid-cols-2">
+      <div className="service-list mb-4 grid gap-2">
         {biz.services.map((s) => (
           <button key={s.id} aria-pressed={svc?.id===s.id} onClick={() => {if(busy)return;setSvc(s);loadSlots();setSpecialSelection(false);setHours(s.min_hours||1);setEventStart("");setEventEnd("");setNotes("");setDate(earliestStart(s).slice(0,10));setSlot("");setSlots([]);setSlotsLoading(!["event","request"].includes(s.booking_type));setMsg({type:"",text:""});}}
             className={`card service-tile text-left ${svc?.id === s.id ? "border-indigo-500 ring-1 ring-indigo-500" : ""}`}>
@@ -89,7 +91,7 @@ export default function BusinessPage() {
         ))}
       </div>
 
-      {svc&&<div key={svc.id} className="booking-stage booking-profile-arrival"><BookingRules service={svc} business={biz}/>
+      </section><section className="schedule-workspace">{!svc&&<div className="card booking-empty"><h2 className="section-title">Choose your service</h2><p>Select a service to see its booking rules and available dates.</p></div>}{svc&&<div key={svc.id} className="booking-stage booking-profile-arrival"><BookingRules service={svc} business={biz}/>
       {svc?.last_minute_enabled&&reopenedTimes.length>0&&<section className="card mb-4 space-y-2"><h2 className="font-semibold">{svc.last_minute_label?"Last-minute availability":"Recently available times"}</h2><p className="text-sm">These times are available again after a cancellation. Reopened bookings can be cancelled at least 2 hours before the start.</p>{reopenedTimes.map(t=><button type="button" key={t.start+t.end} className="btn-ghost block text-left" onClick={()=>{setSpecialSelection(true);if(svc.booking_type==="event"){setEventStart(t.start.replace(" ","T"));setEventEnd(t.end.replace(" ","T"));}else{if(svc.booking_type==="hourly")setHours(Math.round((new Date(t.end.replace(" ","T"))-new Date(t.start.replace(" ","T")))/3600000));setDate(t.start.slice(0,10));}}}><strong>{dateTimeLabel(t.start)}</strong> – {dateTimeLabel(t.end)}</button>)}</section>}
       {svc && ["event","request"].includes(svc.booking_type) && <div className="card space-y-3">
         <h2 className="font-semibold">{svc.booking_type==="event"?"Event request":"Project request"}</h2>
@@ -109,7 +111,7 @@ export default function BusinessPage() {
         <>
           <h2 className="mb-3 section-title step-heading"><span>02</span> Pick a date and time</h2>
           {svc.booking_type==="hourly"&&<label className="block mb-2">How many hours do you need?<input className="input" type="number" min={svc.min_hours} max={svc.max_hours} value={hours} onChange={e=>{setSlot("");setSlots([]);setSlotsLoading(true);setHours(Number(e.target.value))}}/></label>}
-          <label className="block font-semibold mb-1">Appointment date</label><input aria-label="Appointment date" type="date" className="input mb-3 max-w-xs" min={svc.last_minute_enabled?today():earliestStart(svc).slice(0,10)} value={date} onChange={(e) => {setSlot("");setSlots([]);setSlotsLoading(true);setDate(e.target.value)}} />
+          <div className="card schedule-picker mb-4"><h3 className="section-title mb-3">Appointment date</h3><DateCalendar value={date} min={svc.last_minute_enabled?today():earliestStart(svc).slice(0,10)} max={addMinutes(today()+"T00:00",(svc.booking_window_days??60)*1440).slice(0,10)} onChange={v=>{setSlot("");setSlots([]);setSlotsLoading(true);setDate(v)}}/><label className="block text-xs mt-3">Or enter a date<input aria-label="Appointment date" type="date" className="input" min={svc.last_minute_enabled?today():earliestStart(svc).slice(0,10)} value={date} onChange={(e) => {setSlot("");setSlots([]);setSlotsLoading(true);setDate(e.target.value)}} /></label></div><h3 className="section-title mb-2">Available times</h3>
           
 <div className="booking-slot-grid mb-4 flex flex-wrap gap-2" aria-busy={slotsLoading}>
   {slotsLoading&&<div className="flex flex-wrap gap-2" role="status" aria-label="Loading appointment times">{[0,1,2,3].map(i=><div key={i} className="skeleton h-12 w-24"/>)}</div>}
@@ -140,7 +142,7 @@ export default function BusinessPage() {
 
          
 {slot && selectedSlot && (
-  <div className="card booking-summary booking-profile-arrival max-w-lg space-y-2">
+  <div className="card booking-summary booking-profile-arrival space-y-2">
     <h3 className="mb-3 text-lg font-semibold">
       Booking Summary
     </h3>
@@ -200,7 +202,7 @@ export default function BusinessPage() {
           )}
         </>
       )}
-      </div>}
+      </div>}</section></div>
     </div>
   );
 }

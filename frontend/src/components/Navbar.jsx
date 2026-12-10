@@ -35,7 +35,7 @@ export default function Navbar(){
  const home={customer:"/my-bookings",provider:"/provider",admin:"/admin"}[user?.role];
  const items=[{to:"/",label:"Home",Icon:House},...(user?[{to:home,label:user.role==="customer"?"Bookings":"Dashboard",Icon:user.role==="customer"?CalendarDays:LayoutDashboard},{to:"/profile",label:"Profile",Icon:UserRound}]:[{to:"/login",label:"Log in",Icon:LogIn},{to:"/register",label:"Sign up",Icon:UserPlus}])];
  return <>
- <header className="app-header"><div className={`header-inner ${user?"signed-in":""}`}>
+ <header className="app-header floating-toolbar"><div className={`header-inner ${user?"signed-in":""}`}>
   <div className="header-brand-group"><Link to="/" className="header-brand flex items-center gap-2.5 font-bold text-lg tracking-tight"><span className="brand-mark"><CalendarCheck size={20}/></span>SmartSlot</Link><ThemeToggle/></div>
   <Navigation items={items}/>
   {user?<div className="header-account">

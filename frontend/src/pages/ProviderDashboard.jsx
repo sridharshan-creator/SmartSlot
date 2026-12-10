@@ -1,3 +1,4 @@
+import {ProviderOverview,DateTile} from "../components/WorkspaceDesign";
 import {confirmAction,toast} from "../uiFeedback";
 import { motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, BriefcaseBusiness, Clock, Store, Star, CalendarOff, CalendarRange } from "lucide-react";
@@ -12,7 +13,7 @@ import { Closures, Notifications } from "../components/Scheduling";
 import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures", "Calendar", "Reports"];
+const tabs = ["Overview","Bookings", "Services", "Hours", "Profile", "Reviews", "Closures", "Calendar", "Reports"];
 
 function Bookings() {
   const [rows, setRows] = useState([]);
@@ -45,9 +46,7 @@ function Bookings() {
       {rows.filter(b=>filter==="all"||b.status===filter).map((b) => (
         <div key={b.id} className="card provider-row booking-tile">
           <div className="booking-card-information">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="booking-service-title">{b.service.name}</h2><StatusLabel status={b.status}/></div>
-            <p className="booking-context">{b.customer.name} <span className="text-sm text-slate-500 font-normal">· {b.customer.email}</span></p>
-            <p className="text-xs text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"}</p>
+            <div className="booking-title-layout"><DateTile value={b.booking_type==="request"?b.end:b.start}/><div className="booking-title-copy"><h2 className="booking-service-title">{b.service.name}</h2><p className="booking-context">{b.customer.name} <span className="text-sm text-slate-500 font-normal">· {b.customer.email}</span></p><p className="text-xs text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"}</p></div><StatusLabel status={b.status}/></div>
             <BookingDetails booking={b}/>
           </div>
           {b.status === "pending" && ["event","request"].includes(b.booking_type) && <QuoteForm booking={b} onChange={load}/>}
@@ -355,15 +354,15 @@ function Profile() {
 }
 function ProviderReviews() { return <ReviewPanel endpoint="/provider/reviews" />; }
 export default function ProviderDashboard() {
-  const [tab,setTab]=useState("Bookings"),reduce=useReducedMotion();
+  const [tab,setTab]=useState("Overview"),reduce=useReducedMotion();
   const View={Bookings,Services,Hours,Profile,Reviews:ProviderReviews,Closures,Calendar:CalendarView,Reports:()=> <Reports role="provider"/>}[tab];
-  const icons={Bookings:CalendarDays,Services:BriefcaseBusiness,Hours:Clock,Profile:Store,Reviews:Star,Closures:CalendarOff,Calendar:CalendarRange,Reports:BriefcaseBusiness};
+  const icons={Overview:Store,Bookings:CalendarDays,Services:BriefcaseBusiness,Hours:Clock,Profile:Store,Reviews:Star,Closures:CalendarOff,Calendar:CalendarRange,Reports:BriefcaseBusiness};
   return <div className="workspace-page">
     <section className="discovery-panel provider-hero workspace-hero"><span className="eyebrow">Business / Workspace</span><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
     <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">
       {tabs.map(t=>{const Icon=icons[t];return <button key={t} type="button" className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="provider-tab" transition={{type:reduce?"tween":"spring",duration:reduce?0:.38,bounce:.12}}/>}<Icon size={17} strokeWidth={1.8}/>{t}</button>})}
     </nav>
     <Notifications/>
-    <section key={tab} className={["Bookings","Services"].includes(tab)?"":"sync-arrival"}><View/></section>
+    <section key={tab} className={["Bookings","Services"].includes(tab)?"":"sync-arrival"}>{tab==="Overview"?<ProviderOverview onNavigate={setTab}/>:<View/>}</section>
   </div>;
 }

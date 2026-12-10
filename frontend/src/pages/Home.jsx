@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Search, MapPin, ChevronRight, CalendarDays } from "lucide-react";
+import { Search, MapPin, ChevronRight, CalendarDays, HeartPulse, Scissors, Dumbbell, Camera, Wrench, GraduationCap, Car, Store } from "lucide-react";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
 import { RatingSummary } from "../components/Reviews";
 import {useFavourites,FavouriteButton,SavedBusinesses} from "../components/Enhancements";
 
+const categoryIcons={Clinic:HeartPulse,Salon:Scissors,Fitness:Dumbbell,Photography:Camera,Repair:Wrench,Tutor:GraduationCap,Automobile:Car};
 export default function Home() {
   const {user}=useAuth();
   const favourites=useFavourites(user);
@@ -112,17 +113,9 @@ export default function Home() {
 
   return (
     <div className="customer-page discovery-workspace">
-      <section className="editorial-hero">
-        <div className="editorial-copy">
-          <span className="eyebrow">SmartSlot / Local services</span>
-          <h1>Make time for<br/><span>what matters.</span></h1>
-          <p>Find local services and book appointments that fit your day.</p>
-          <button type="button" className="btn" onClick={()=>document.getElementById("discover-services")?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}>Explore services <ChevronRight size={17}/></button>
-        </div>
-        <div className="hero-composition" aria-hidden="true">
-          <div className="hero-calendar"><div className="hero-window-toolbar" aria-hidden="true"><i/><i/><i/><span>SmartSlot / Calendar</span></div><div className="hero-calendar-top"><CalendarDays size={21}/><span>YOUR SCHEDULE</span></div><div className="hero-calendar-week">{["M","T","W","T","F","S","S"].map((d,i)=><span key={i}>{d}</span>)}</div><div className="hero-calendar-days">{[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21].map(d=><span key={d} className={d===12?"hero-calendar-selected":""}>{d}</span>)}</div><div className="hero-calendar-bottom"><span className="hero-dot"/> Choose your time</div></div>
-          <div className="hero-location"><MapPin size={21}/><div><strong>Local discovery</strong><small>Within 25 km</small></div></div>
-        </div>
+      <section className="discovery-bento">
+        <div className="editorial-hero"><div className="editorial-copy"><span className="eyebrow">Discover · Book · Experience</span><h1>Your day,<br/><span>beautifully planned.</span></h1><p>Local services. Effortless appointments.</p><div className="hero-search search-field"><Search size={19}/><input aria-label="Search businesses" className="input" placeholder="Find a service or business" value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")document.getElementById("discover-services")?.scrollIntoView({behavior:reduce?"auto":"smooth"})}}/></div><button className="btn" type="button" onClick={()=>document.getElementById("discover-services")?.scrollIntoView({behavior:reduce?"auto":"smooth"})}>Explore services <ChevronRight size={17}/></button></div></div>
+        <div className="discovery-side"><div className="card discovery-side-card"><MapPin size={26}/><span className="eyebrow">Local discovery</span><strong>Within 25 km</strong><button className="btn-ghost" type="button" onClick={findNearby}>Find nearby <ChevronRight size={16}/></button></div><div className="card discovery-side-card discovery-accent"><CalendarDays size={26}/><span className="eyebrow">Your schedule</span><strong>Make time.</strong>{user?.role==="customer"?<Link className="btn-ghost" to="/my-bookings">My appointments <ChevronRight size={16}/></Link>:<Link className="btn-ghost" to={user?"/profile":"/register"}>{user?"My account":"Get started"} <ChevronRight size={16}/></Link>}</div></div>
       </section>
 
       {/* Location search */}
@@ -181,20 +174,7 @@ export default function Home() {
       {user?.role==="customer"&&<div className="mb-4 space-y-2"><button type="button" className="btn-ghost" aria-expanded={showSaved} onClick={()=>setShowSaved(v=>!v)}>Saved businesses ({favourites.rows.length})</button>{showSaved&&<SavedBusinesses favourites={favourites}/>}</div>}
       {/* Search and category filters */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <div className="search-field flex-1">
-          <Search
-            size={16}
-            className="absolute left-3 top-3 text-slate-400"
-          />
-
-          <input
-            className="input" aria-label="Search businesses"
-            placeholder="Search businesses..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
-
+        <h2 className="section-title flex-1">Explore categories</h2>
         <select
           className="input sm:w-48" aria-label="Category"
           value={cat}
@@ -210,7 +190,7 @@ export default function Home() {
         </select>
       </div>
 
-      <div className="scroll-strip mb-3" aria-label="Browse categories">{["",...cats].map(c=><button key={c||"all"} type="button" className="category-chip" aria-pressed={cat===c} onClick={()=>setCat(c)}>{c||"All services"}</button>)}</div>
+      <div className="category-gallery" aria-label="Browse categories">{["",...cats].map(c=>{const Icon=categoryIcons[c]||Store;return <button key={c||"all"} type="button" className="category-chip" aria-pressed={cat===c} onClick={()=>setCat(c)}><Icon size={21}/><span>{c||"All services"}</span></button>})}</div>
       <label className="mb-3 flex items-center gap-2 text-sm">Sort by
         <select className="input max-w-xs" value={sort} onChange={e => setSort(e.target.value)}>
           <option value="default">{location ? "Nearest first" : "Name"}</option>
@@ -234,14 +214,14 @@ export default function Home() {
 
       {loading && !list.length && <div className="grid gap-3 sm:grid-cols-2" role="status" aria-label="Finding services">{[0,1,2,3].map(i=><div key={i} className="card space-y-3"><div className="skeleton h-5 w-2/3"/><div className="skeleton h-4 w-1/3"/><div className="skeleton h-12 w-full"/></div>)}</div>}
 
-      <motion.div className="business-grid grid gap-3 sm:grid-cols-2" aria-busy={loading}>
+      <motion.div className="business-grid directory-grid" aria-busy={loading}>
         <AnimatePresence initial={false}>{list.map((b) => (
           <motion.div className="flex-col gap-2 business-grid-item" key={b.id} initial={reduce?false:{opacity:0,y:6}} animate={{opacity:1,y:0}} exit={{opacity:0,transition:{duration:reduce?0:.14}}} transition={{duration:reduce?0:.28,ease:[.22,.8,.24,1]}}><Link
             key={b.id}
             to={`/business/${b.id}`}
             className="card business-tile"
           >
-            <div className="business-symbol" aria-hidden="true">{b.name.slice(0,1).toUpperCase()}</div>
+            <div className="business-symbol" aria-hidden="true">{(()=>{const Icon=categoryIcons[b.category]||Store;return <Icon size={24}/>})()}</div>
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-lg font-semibold">
                 {b.name}
