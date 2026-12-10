@@ -73,9 +73,9 @@ def qr_checkin(u):
     if b.checked_in_at:
         return err("This customer has already checked in",409)
     if now<b.start_dt:
-        return err(f"Check-in opens at {b.start_dt:%d %b %Y, %I:%M %p}",409)
+        return jsonify(error=f"Check-in opens at {b.start_dt:%d %b %Y, %I:%M %p}. Please wait until the appointment begins.", toast_only=True),409
     if now>=b.end_dt:
-        return err("The scheduled booking time has ended",409)
+        return jsonify(error="The scheduled appointment has ended.", toast_only=True),409
     b.checked_in_at=now
     notify(b.customer_id,f"Checked in successfully for appointment #{b.id}")
     db.session.commit()

@@ -15,7 +15,7 @@ export default function QRCheckin({onChange}){
    if(!/^(SMARTSLOT:)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)){setError("This is not a valid SmartSlot booking pass.");return}
    locked.current=true;stop();setBusy(true);setError("");setResult(null);
    try{const {data}=await api.post("/provider/check-in",{code:value});if(mounted.current){setResult(data);setCode("");}await onChange?.();}
-   catch(e){if(mounted.current)setError(errMsg(e))}
+   catch(e){if(mounted.current)setError(e.response?.data?.toast_only?"":errMsg(e))}
    finally{locked.current=false;if(mounted.current)setBusy(false)}
  };
  const startCamera=async()=>{

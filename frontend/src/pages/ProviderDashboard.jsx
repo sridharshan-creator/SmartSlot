@@ -1,7 +1,7 @@
-import {confirmAction} from "../uiFeedback";
+import {confirmAction,toast} from "../uiFeedback";
 import { motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, BriefcaseBusiness, Clock, Store, Star, CalendarOff, CalendarRange } from "lucide-react";
-import {BookingDetails,Detail,Deadline,StatusLabel,money,dateTimeLabel} from "../components/BookingDetails";
+import {BookingDetails,Detail,StatusLabel,money,dateTimeLabel} from "../components/BookingDetails";
 import { friendlyDuration } from "../components/BookingRules";
 import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
@@ -26,9 +26,14 @@ function Bookings() {
     return () => clearInterval(timer);
   }, []);
   const mark = async (id, status) => {
+    const booking=rows.find(b=>b.id===id);
+    if(status==="completed"&&booking&&!booking.can_provider_complete){
+      toast(!booking.checked_in_at?"Check in the customer before completing the appointment.":`Completion opens at ${dateTimeLabel(booking.completion_available_at)}, after half the scheduled duration has passed.`,"error");
+      load();return;
+    }
     const prompts={no_show:"Confirm the customer has not arrived?",cancelled:"Cancel this appointment and notify the customer?",rejected:"Reject this booking request?",completed:"Mark this appointment as completed?"};
     if(prompts[status]&&!(await confirmAction(prompts[status],{title:"Update appointment",confirmLabel:status==="cancelled"?"Cancel booking":"Confirm"})))return;
-    try { await api.post(`/provider/bookings/${id}/status`, { status }); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
+    try { await api.post(`/provider/bookings/${id}/status`, { status }); setError(""); load(); } catch (e) { setError(e.response?.data?.toast_only?"":errMsg(e)); load(); }
   };
   if(!ready)return <div className="card space-y-3" role="status" aria-label="Loading bookings"><div className="skeleton h-8 w-1/2"/><div className="skeleton h-28 w-full"/></div>;
   return (
@@ -44,19 +49,17 @@ function Bookings() {
             <p className="booking-context">{b.customer.name} <span className="text-sm text-slate-500 font-normal">· {b.customer.email}</span></p>
             <p className="text-xs text-slate-500">Booking #{b.id} · {b.booking_type||"fixed"}</p>
             <BookingDetails booking={b}/>
-            {b.status==="confirmed"&&b.booking_type!=="request"&&!b.can_provider_complete&&b.completion_available_at&&<Deadline label="Completion eligible from (check-in required)" value={b.completion_available_at}/>}
           </div>
           {b.status === "pending" && ["event","request"].includes(b.booking_type) && <QuoteForm booking={b} onChange={load}/>}
           {b.status === "pending" && <div className="flex gap-2">{!["event","request"].includes(b.booking_type)&&<button className="btn" onClick={() => mark(b.id,"confirmed")}>Accept</button>}<button className="btn-ghost" onClick={() => mark(b.id,"rejected")}>Reject</button></div>}
           {b.status === "confirmed" && b.booking_type!=="request" && <Reschedule booking={b} provider onChange={load}/>}
           {b.status === "confirmed" && (
             <div className="flex flex-wrap items-center gap-2">
-              <button className="btn-ghost" disabled={!b.can_check_in} onClick={() => mark(b.id,"check_in")}>Check in</button>
+              {b.booking_type!=="request"&&<button className="btn-ghost" disabled={!!b.checked_in_at} onClick={() => mark(b.id,"check_in")}>{b.checked_in_at?"Checked in":"Check in"}</button>}
               <button className="btn-ghost text-red-600" disabled={!b.can_no_show} onClick={() => mark(b.id,"no_show")}>No-show</button>
-              <button className="btn-ghost disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_complete} onClick={() => mark(b.id, "completed")}>Complete</button>
+              <button className="btn-ghost" onClick={() => mark(b.id, "completed")}>Complete</button>
               <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_provider_cancel} onClick={() => mark(b.id, "cancelled")}>Cancel</button>
               {!b.can_provider_cancel && <p className="w-full text-xs text-slate-500">Cancellation closes {friendlyDuration(b.cancellation_minutes??120)} before the appointment.</p>}
-              {!b.can_provider_complete && <p className="w-full text-xs text-slate-500">{!b.checked_in_at?"Check in the customer before completing the appointment.":b.completion_available_at?"You can complete this appointment from "+new Date(b.completion_available_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"medium"})+". At least half the scheduled time must pass.":"Completion is not available yet."}</p>}
               {b.can_provider_complete&&b.booking_type!=="request"&&<p className="w-full text-xs text-slate-500">Mark complete when the service is finished. The original time remains reserved until "+b.end+".</p>}
             </div>
           )}

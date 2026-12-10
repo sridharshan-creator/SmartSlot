@@ -20,7 +20,7 @@ function mutationMessage(config,data){
   if(/\/replacement$/.test(url))return "Replacement choice saved.";
   if(/\/reschedule$/.test(url))return "Rescheduling choice saved.";
   if(/\/quote$/.test(url))return "Quote updated.";
-  if(/\/status$/.test(url))return "Appointment updated.";
+  if(/\/status$/.test(url)){try{if(JSON.parse(config.data||"{}").status==="check_in")return "Check-in successful."}catch{}return "Appointment updated.";}
   if(url==="/provider/check-in")return "Check-in successful.";
   if(/\/review(s)?(\/\d+)?$/.test(url))return method==="delete"?"Review removed.":"Review saved.";
   if(url.startsWith("/favourites/"))return method==="delete"?"Removed from saved businesses.":"Business saved.";

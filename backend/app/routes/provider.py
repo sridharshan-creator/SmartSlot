@@ -242,8 +242,12 @@ def set_status(u, bid):
             return err("Service capacity or availability has changed",409)
     elif b.status == "confirmed":
         if status == "check_in":
-            if b.booking_type == "request" or b.checked_in_at or not b.start_dt <= now < b.end_dt:
-                return err("Check-in is only available during the appointment", 409)
+            if b.booking_type == "request" or b.checked_in_at:
+                return err("Check-in is not available for this booking", 409)
+            if now < b.start_dt:
+                return jsonify(error=f"Check-in opens at {b.start_dt:%d %b %Y, %I:%M %p}. Please wait until the appointment begins.", toast_only=True), 409
+            if now >= b.end_dt:
+                return jsonify(error="The scheduled appointment has ended.", toast_only=True), 409
             b.checked_in_at = now
             db.session.commit()
             return jsonify(b.to_dict())
@@ -255,8 +259,8 @@ def set_status(u, bid):
         elif status == "completed":
             if not b.can_complete(now):
                 if not b.checked_in_at:
-                    return err("Check in the customer first", 409)
-                return err(f"You can complete this booking from {b.completion_available_at:%d %b %Y, %I:%M:%S %p}, after half the scheduled duration has passed", 409)
+                    return jsonify(error="Check in the customer first.", toast_only=True), 409
+                return jsonify(error=f"Completion opens at {b.completion_available_at:%d %b %Y, %I:%M:%S %p}, after half the scheduled duration has passed.", toast_only=True), 409
         elif status == "cancelled":
             if b.start_dt - now < timedelta(minutes=b.cancellation_minutes):
                 return err(f"Normal cancellation requires {b.cancellation_minutes/60:g} hours notice", 409)

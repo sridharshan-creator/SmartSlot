@@ -150,3 +150,29 @@ def test_booking_time_rules(client, monkeypatch, offset, customer_can_cancel, pr
         if provider_can_complete:
             assert client.post(url, headers=auth(ptok), json={'status':'completed'}).status_code == 200
     assert client.post(url, headers=auth(ptok), json={'status':'cancelled'}).status_code == 409
+
+
+@pytest.mark.parametrize("method", ["manual", "qr"])
+def test_early_checkin_returns_toast_with_start_time(client, monkeypatch, method):
+    from app.routes import provider, flexible
+    from app.models import Booking
+    ptok,svc=setup_provider(client)
+    ctok=reg(client,name="Customer",email="checkin@x.com",password="longenough").get_json()["token"]
+    start=tomorrow()+" 09:00"
+    response=client.post("/api/bookings",headers=auth(ctok),json={"service_id":svc["id"],"start":start})
+    assert response.status_code==201
+    b=response.get_json()
+    when=datetime.strptime(start,"%Y-%m-%d %H:%M")
+    class Clock(datetime):
+        @classmethod
+        def now(cls,tz=None):
+            return when-timedelta(minutes=1)
+    monkeypatch.setattr(provider,"datetime",Clock)
+    monkeypatch.setattr(flexible,"datetime",Clock)
+    url,payload=(f"/api/provider/bookings/{b['id']}/status",{"status":"check_in"}) if method=="manual" else ("/api/provider/check-in",{"code":b["code"]})
+    r=client.post(url,headers=auth(ptok),json=payload)
+    assert r.status_code==409
+    assert r.get_json()["toast_only"] is True
+    assert when.strftime("%d %b %Y, %I:%M %p") in r.get_json()["error"]
+    with client.application.app_context():
+        assert db.session.get(Booking,b["id"]).checked_in_at is None
