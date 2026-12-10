@@ -1,0 +1,86 @@
+# SmartSlot — agent instructions
+
+## Purpose and working agreement
+SmartSlot is a B.Sc. Computer Science major project: a multi-service appointment booking platform for customers, providers and administrators. Prioritize a reliable, understandable, demonstrable application over unnecessary complexity. Address the project owner as Mikey when appropriate.
+
+These instructions document established project decisions, not a substitute for inspecting source code. If implementation differs from the intended behavior, identify the discrepancy and test before changing it. Do not claim that untested features work. Update this file when the owner explicitly changes a lasting requirement.
+
+## Repository and local workflow
+- Repository: sridharshan-creator/SmartSlot, branch main.
+- Windows development; usual workspace E:\Projects\smartslot\smartslot. Use the actual open workspace rather than assuming this path.
+- Root `npm run dev` runs setup.py (creates backend/.venv, installs dependencies when needed, upgrades schema and seeds missing fictional accounts) and launches Flask on port 5000 and Vite on port 5173. Stop running processes before migrations or reset.
+- Sync local and remote work carefully: inspect git status, current branch, and incoming changes first. Use a fast-forward pull when appropriate; never overwrite uncommitted user changes, force-push, or reset hard. If conflicts or divergence occur, explain them and preserve both sets of work.
+- Implement approved requests in local files, run relevant checks, summarize changes and limitations. When Mikey asks to commit, push the latest approved task changes to main after checking the diff and authentication/permissions. Do not include unrelated user changes. No destructive history rewrites; roll back via a new revert commit.
+- ChatGPT's GitHub workflow and local Codex are separate sessions; synchronize the repository before switching between them. This file is shared project guidance, not a transcript or live connection.
+- Never commit local databases, backups, virtual environments, node_modules, secrets, real customer records or generated build artifacts. Respect .gitignore. Do not reset the database without explicit permission.
+
+## Architecture and source map
+- React 19, Vite, Tailwind CSS v4, React Router, Axios, Lucide icons, Framer Motion, Recharts, jsQR.
+- Flask, Flask-SQLAlchemy, Flask-JWT-Extended, SQLite, qrcode/Pillow, ReportLab, pytest.
+- backend/app/__init__.py: application factory, API registration, non-destructive SQLite schema upgrades.
+- backend/app/models.py: users, businesses, services, availability, bookings, reviews, closures, notifications.
+- backend/app/scheduling.py and utils.py: booking time, lead time, capacity, eligibility, expiration and role helpers.
+- backend/app/routes/: auth, catalog, bookings, provider, admin, reviews, scheduling, flexible.
+- backend/app/automation.py and backend/run.py: local automation worker; request-time expiration remains a fallback.
+- backend/seed_data.json and seed_demo.py: canonical fictional data. backend/reset_data.py is an explicit destructive reset tool that creates a backup; never run automatically.
+- frontend/src/main.jsx, AuthContext.jsx, api.js: routing, auth and API access.
+- frontend/src/pages/: Home, BusinessPage, MyBookings, MyProfile, Login, Register, ProviderDashboard, AdminDashboard.
+- frontend/src/components/: BookingRules, ClosureReplacement, Flexible, QRCheckin, Reviews, Scheduling, Navbar, CategorySelect.
+- frontend/src/index.css: global UI and motion rules. It contains several historical override blocks; inspect cascade/specificity before editing, and consolidate cautiously.
+- backend/smartslot.db is local to each computer, not synchronized through GitHub.
+- Times currently use naive server-local datetimes. Do not silently introduce timezone conversion; multi-region timezone support is future work.
+
+## Product requirements and booking rules
+### Roles
+- Customer: discover businesses, filter/search, choose services and slots, book/cancel/reschedule, view history and QR pass/PDF, review completed bookings, edit profile and optional saved location.
+- Provider: manage business, services, weekly availability, bookings, approvals, quotes, check-ins, completion/no-show, closures, calendar and reviews.
+- Admin: separate provider and customer views, provider service details, activation/deactivation, categories, platform analytics and review moderation.
+- Discovery: opt-in geolocation or saved coordinates; 25 km radius; category, name and rating/recommendation sorting. Recommendations use positive reviews adjusted for review count; unrated providers appear last.
+- Reviews must belong to the authenticated customer and completed booking, one per booking.
+
+### Scheduling
+- Four service types: fixed duration, hourly, event (quote), custom/project request (quote and delivery date). Hourly prices snapshot the booked duration; event timing and quotation rules differ from fixed slots.
+- Capacity is per service. Photography additionally has shared business-team capacity. Customers may book overlapping different services; prevent duplicate overlapping reservations of the same service. Completed timed bookings still consume reserved capacity until their original end.
+- Salon advance booking minimum is 120 minutes; other lead times are configurable. Provider form uses hours/minutes inputs. Explain rules to customers in friendly sentences.
+- Pending and quoted requests reserve capacity until deadline. Timed response deadlines must not exceed the cancellation cutoff; event/project default approval time is 24 hours when unset.
+- Cancellation policy is per service and snapshotted on the booking. Default is 120 minutes; seeded wedding/corporate event services use 48 hours. Ordinary confirmed cancellation/rescheduling must respect the snapshot. Pending/quoted cancellation is supported.
+- Optional last-minute reopened availability: customer-cancelled intervals for the same service, within special lead-time rules, with a disclosed two-hour cancellation notice. Manual approval/quote rules still apply as configured. Do not treat all arbitrary slots as reopened.
+- Planned closure requires 24 hours' notice; emergency closure can begin immediately with mandatory reason. Affected future bookings are cancelled and customers notified. Eligible timed bookings offer self-service replacement; preserve original history and link replacement. No automatic reactivation or manual provider rescheduling of every affected customer.
+- QR check-in: provider's own confirmed timed booking, between start and end, once only; camera on secure context or localhost, image upload/manual code alternatives. Do not recolor QR images in a way that compromises scanning.
+- Timed completion requires check-in and at least 50% of scheduled duration elapsed. No-show is provider-marked only after midpoint without check-in. Project requests are handled separately.
+
+### Automation
+- Local serving process scans every 30 seconds, with request-time expiration fallback.
+- Confirmed upcoming timed bookings: customer and provider reminders within 24 hours and 1 hour; skip obsolete day reminder if first scan is within an hour.
+- Pending approvals: provider reminder within one hour of response deadline. Outstanding quotes: customer reminder within one hour.
+- Persist reminder claims to prevent repeats; rescheduling to a changed start allows reminders for the new time. Notifications and claims commit together. Test concurrent scans and changed dates.
+- Expired requests release capacity and notify both parties. Notification UI supports All/Unread, mark all read, timestamps and polling every 10 seconds.
+- In-app only; not SMS/email/OS push. Worker runs only while backend is running; current launcher starts it in the Werkzeug serving child. Production worker deployment remains future work.
+
+## Current UI direction — preserve unless explicitly changed
+The owner approved the Creative SaaS hybrid layout (commit 3d2ef62): portfolio-inspired Home hero, practical booking screens, bento analytics, compact professional dashboards. Avoid redesigning working pages just to implement a backend feature.
+- Latest theme at time of writing: emerald + marigold (0b66790), dark emerald canvas #0F3B33, cards #174A3F, marigold #E0A11B, golden text #F2C14E. No white/cream main surfaces. Use dark green text on gold. Verify contrast and preserve explicit error/status labels and QR scan contrast.
+- Chillax is the preferred font, loaded via Fontshare in frontend/index.html with local DM Sans fallback. External font loading must be verified; do not claim Chillax rendered offline.
+- Minimal glass, restrained spatial depth, no flashy gradients, cursor tilt or excess decoration. Maintain horizontal curved navigation with local moving bubble, username/account status, stable-width local device clock and logout.
+- Main card/group entrance 820 ms; hover transition 580 ms; navigation bubble 460 ms; no per-card stagger. Booking pages should feel like Profile. Respect prefers-reduced-motion. Avoid remounting on polling, competing nested animation layers and expensive backdrop blur.
+- Keep mobile layouts responsive, accessible labels, keyboard focus, readable status and error messages. Booking forms should be clear for first-time users.
+
+## Verification and next development phase
+Previously committed features have not been comprehensively runtime-tested. Existing tests are in backend/tests; extend them with deterministic fixtures using temporary SQLite databases. Do not use actual user data.
+Run from repository root (Windows PowerShell):
+- `Push-Location backend; .\.venv\Scripts\python.exe -m pytest -q; Pop-Location`
+- `npm --prefix frontend run build`
+- `npm run dev` for interactive smoke tests (stop when finished).
+Report exact commands/results and any blockers; never say tests passed if not run.
+
+Priority order:
+1. Security/reliability: serialize all capacity-changing booking writers with an appropriate transaction strategy; test parallel last-seat requests, shared photography capacity, approval/quote acceptance, replacements, reschedule and closure conflicts. SQLite write serialization alone does not guarantee atomic read/check/write. Verify status transitions with expiration worker races.
+2. Session security: revoke/invalidate old JWTs on password changes, deactivation and reset as appropriate; verify role/ownership checks; secure deployment secrets and configuration. Never expose password hashes or real credentials.
+3. Automation tests: idempotent reminders, expiration without requests, late startup, rescheduling, worker lifecycle, errors and concurrency. Avoid starting worker in seed/test processes.
+4. UI polish only as requested: accessible confirmation dialogs/toasts, responsive screens, synchronized booking motion, readable statuses. Do not change the approved theme or typography without approval.
+5. End-to-end tests for all roles and all service types; document actual results. Then deployment, architecture diagrams, project report, presentation and viva preparation.
+
+Known limitations to investigate rather than assume fixed: request/project cancellation and completion semantics, closures of in-progress work, global booking concurrency, repeated reschedules to previously reminded times, possible same-service reselection slot refresh issue, production worker support, legacy README seed credentials and concurrency claims (check canonical seed data and source before documenting), browser performance and contrast. Preserve current behavior until an intentional fix is approved.
+
+## Communication
+Keep explanations clear, beginner-friendly and practical. Summarize files changed, behavioral changes, test results, unresolved issues and commit hash. Prefer the existing two-command launch workflow after remote commits. Ask only when necessary; do not silently invent requirements or claim access to another session's private chat history.
