@@ -84,3 +84,6 @@ Known limitations to investigate rather than assume fixed: request/project cance
 
 ## Communication
 Keep explanations clear, beginner-friendly and practical. Summarize files changed, behavioral changes, test results, unresolved issues and commit hash. Prefer the existing two-command launch workflow after remote commits. Ask only when necessary; do not silently invent requirements or claim access to another session's private chat history.
+
+## Phase 6 enhancements
+Customer favourites persist in SQLite; rebooking selects the current service and requires new booking confirmation. Provider calendar queries an explicit date range rather than the capped recent-bookings endpoint. CSV and summary reports are role-scoped and use scheduled start date, with completed booking value distinguished from actual payment. Test all new routes and UI before release. Normal workflow is ChatGPT + GitHub, no Codex required.

@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import time
 from app import create_app
 from app.extensions import db
-from app.models import User, Business, Service, Availability, Booking, Review, Closure, Notification
+from app.models import User, Business, Service, Availability, Booking, Review, Closure, Notification, Favourite
 
 DATA = json.loads(Path(__file__).with_name("seed_data.json").read_text(encoding="utf-8"))
 
@@ -24,7 +24,7 @@ def user(name,email,role,password):
 def seed(reset=False):
     if reset:
         # All dependent records removed before their parent rows, in one transaction.
-        for model in (Review, Booking, Closure, Availability, Service, Business, Notification):
+        for model in (Favourite, Review, Booking, Closure, Availability, Service, Business, Notification):
             db.session.query(model).delete(synchronize_session=False)
         User.query.filter(User.role.in_(["customer","provider"])).delete(synchronize_session=False)
         db.session.flush()

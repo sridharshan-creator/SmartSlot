@@ -223,3 +223,10 @@ class Notification(db.Model):
     read = db.Column(db.Boolean, default=False, nullable=False)
     def to_dict(self):
         return dict(id=self.id, message=self.message, created_at=self.created_at.isoformat(), read=self.read)
+
+
+class Favourite(db.Model):
+    customer_id = db.Column(db.Integer, db.ForeignKey("user.id"), primary_key=True)
+    business_id = db.Column(db.Integer, db.ForeignKey("business.id"), primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    business = db.relationship("Business")

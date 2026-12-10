@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import api, { errMsg } from "../api";
 import { ReviewPanel } from "../components/Reviews";
 import { CalendarView, QuoteForm, Reschedule, CodeCheckin } from "../components/Flexible";
+import {Reports} from "../components/Enhancements";
 import { Closures, Notifications } from "../components/Scheduling";
 import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures", "Calendar"];
+const tabs = ["Bookings", "Services", "Hours", "Profile", "Reviews", "Closures", "Calendar", "Reports"];
 
 function Bookings() {
   const [rows, setRows] = useState([]);
@@ -344,8 +345,8 @@ function Profile() {
 function ProviderReviews() { return <ReviewPanel endpoint="/provider/reviews" />; }
 export default function ProviderDashboard() {
   const [tab,setTab]=useState("Bookings"),reduce=useReducedMotion();
-  const View={Bookings,Services,Hours,Profile,Reviews:ProviderReviews,Closures,Calendar:CalendarView}[tab];
-  const icons={Bookings:CalendarDays,Services:BriefcaseBusiness,Hours:Clock,Profile:Store,Reviews:Star,Closures:CalendarOff,Calendar:CalendarRange};
+  const View={Bookings,Services,Hours,Profile,Reviews:ProviderReviews,Closures,Calendar:CalendarView,Reports:()=> <Reports role="provider"/>}[tab];
+  const icons={Bookings:CalendarDays,Services:BriefcaseBusiness,Hours:Clock,Profile:Store,Reviews:Star,Closures:CalendarOff,Calendar:CalendarRange,Reports:BriefcaseBusiness};
   return <div className="workspace-page">
     <section className="discovery-panel provider-hero workspace-hero"><span className="eyebrow">Business / Workspace</span><h1 className="page-title">Provider dashboard</h1><p className="mt-2 text-sm text-slate-600">Manage your appointments, services and business availability.</p></section>
     <nav className="provider-tabs mb-4" aria-label="Provider dashboard sections">

@@ -3,6 +3,7 @@ import { Users, Store, CalendarDays, CalendarCheck, LayoutDashboard } from "luci
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import api, { errMsg } from "../api";
+import {Reports} from "../components/Enhancements";
 import { SchedulingAnalytics } from "../components/Flexible";
 import { ReviewPanel } from "../components/Reviews";
 import CategorySelect, { useBusinessCategories } from "../components/CategorySelect";
@@ -50,8 +51,8 @@ export default function AdminDashboard() {
     <div className="workspace-page space-y-6">
       <section className="discovery-panel workspace-hero"><span className="eyebrow">Management / Overview</span><h1 className="page-title">Admin dashboard</h1><p className="mt-2 text-sm text-slate-600">Monitor platform activity and manage providers and customers.</p></section>
       {error && <p className="text-red-600">{error}</p>}
-      <nav className="provider-tabs" aria-label="Admin dashboard sections">{["Overview","Providers","Customers"].map(t=><button key={t} className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="admin-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}{t==="Overview"?<LayoutDashboard size={17}/>:t==="Providers"?<Store size={17}/>:<Users size={17}/>} {t}{t==="Providers"?" ("+biz.length+")":t==="Customers"?" ("+users.filter(u=>u.role==="customer").length+")":""}</button>)}</nav>
-      <div key={tab} className="space-y-5 sync-arrival">{tab==="Overview"&&<><div className="metric-bento grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <nav className="provider-tabs" aria-label="Admin dashboard sections">{["Overview","Providers","Customers","Reports"].map(t=><button key={t} className="nav-pill" aria-pressed={tab===t} onClick={()=>setTab(t)}>{tab===t&&<motion.span className="nav-indicator" layoutId="admin-tab" transition={{duration:reduce?0:.46,ease:[.22,.75,.18,1]}}/>}{t==="Overview"?<LayoutDashboard size={17}/>:t==="Providers"?<Store size={17}/>:<Users size={17}/>} {t}{t==="Providers"?" ("+biz.length+")":t==="Customers"?" ("+users.filter(u=>u.role==="customer").length+")":""}</button>)}</nav>
+      <div key={tab} className="space-y-5 sync-arrival">{tab==="Reports"&&<Reports role="admin"/>}{tab==="Overview"&&<><div className="metric-bento grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Customers", users.filter(u=>u.role==="customer").length,Users], ["Providers", stats.businesses,Store], ["Bookings", stats.bookings,CalendarDays], ["Upcoming/active", stats.confirmed,CalendarCheck]].map(([k, v,Icon]) => (
           <div key={k} className="card admin-metric"><div className="flex items-center justify-between gap-2 text-sm text-slate-600">{k}<Icon size={20} className="text-indigo-600"/></div><div className="text-3xl font-bold text-indigo-800 tabular-nums">{v}</div></div>
         ))}

@@ -5,9 +5,12 @@ import { Search, MapPin, ChevronRight, CalendarDays } from "lucide-react";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
 import { RatingSummary } from "../components/Reviews";
+import {useFavourites,FavouriteButton,SavedBusinesses} from "../components/Enhancements";
 
 export default function Home() {
   const {user}=useAuth();
+  const favourites=useFavourites(user);
+  const [showSaved,setShowSaved]=useState(false);
   const reduce=useReducedMotion();
   const [list, setList] = useState([]);
   const [cats, setCats] = useState([]);
@@ -175,6 +178,7 @@ export default function Home() {
         )}
       </div>
 
+      {user?.role==="customer"&&<div className="mb-4 space-y-2"><button type="button" className="btn-ghost" aria-expanded={showSaved} onClick={()=>setShowSaved(v=>!v)}>Saved businesses ({favourites.rows.length})</button>{showSaved&&<SavedBusinesses favourites={favourites}/>}</div>}
       {/* Search and category filters */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <div className="search-field flex-1">
@@ -216,6 +220,7 @@ export default function Home() {
         </select>
       </label>
       {sort === "recommended" && <p className="mb-3 text-xs text-slate-500">Ranked by positive feedback with review-count adjustment. Unrated providers appear last.</p>}
+      {favourites.error&&<p role="alert" className="text-sm">{favourites.error}</p>}
       {/* Results */}
       <div className="results-heading mb-3 flex items-center justify-between">
         <h2 className="font-semibold">
@@ -231,7 +236,7 @@ export default function Home() {
 
       <motion.div className="business-grid grid gap-3 sm:grid-cols-2" aria-busy={loading}>
         <AnimatePresence initial={false}>{list.map((b) => (
-          <motion.div  key={b.id} initial={false} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.2}}><Link
+          <motion.div className="flex-col gap-2" key={b.id} initial={false} exit={{opacity:0,transition:{duration:reduce?0:.2}}} transition={{duration:reduce?0:.2}}><Link
             key={b.id}
             to={`/business/${b.id}`}
             className="card business-tile"
@@ -270,7 +275,7 @@ export default function Home() {
             <p className="mt-auto flex items-center justify-between text-sm font-semibold text-indigo-600">
               View services <ChevronRight size={17}/>
             </p>
-          </Link></motion.div>
+          </Link>{user?.role==="customer"&&<FavouriteButton business={b} favourites={favourites}/>}</motion.div>
         ))}</AnimatePresence>
       </motion.div>
 

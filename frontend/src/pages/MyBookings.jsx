@@ -1,7 +1,9 @@
 import { friendlyDuration } from "../components/BookingRules";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { QrCode, FileText } from "lucide-react";
+import { QrCode, FileText, RotateCcw } from "lucide-react";
+import {Link} from "react-router-dom";
+import {Reports} from "../components/Enhancements";
 import api, { errMsg } from "../api";
 import { ReviewEditor } from "../components/Reviews";
 import { QuoteDecision, Reschedule } from "../components/Flexible";
@@ -14,6 +16,7 @@ export default function MyBookings() {
   const [rows, setRows] = useState([]);
   const [loading,setLoading]=useState(true);
   const [filter,setFilter]=useState("all");
+  const [query,setQuery]=useState(""),[status,setStatus]=useState("all"),[sort,setSort]=useState("newest"),[showReports,setShowReports]=useState(false);
   const reduce=useReducedMotion();
   const [qr, setQr] = useState(null);
   const [qrUrl,setQrUrl]=useState(null);
@@ -28,7 +31,7 @@ export default function MyBookings() {
 
   useEffect(()=>{if(!qr)return;const close=e=>{if(e.key==="Escape")setQr(null)};window.addEventListener("keydown",close);return()=>{window.removeEventListener("keydown",close)}},[qr]);
   useEffect(()=>()=>{if(qrUrl)URL.revokeObjectURL(qrUrl)},[qrUrl]);
-  const visible=rows.filter(b=>filter==="all"||(filter==="active"?["confirmed","pending","quoted"].includes(b.status)||b.replacement_eligible:!["confirmed","pending","quoted"].includes(b.status)&&!b.replacement_eligible));
+  const visible=rows.filter(b=>(filter==="all"||(filter==="active"?["confirmed","pending","quoted"].includes(b.status)||b.replacement_eligible:!["confirmed","pending","quoted"].includes(b.status)&&!b.replacement_eligible))&&(status==="all"||b.status===status)&&[b.id,b.service.name,b.business.name].some(v=>String(v).toLowerCase().includes(query.trim().toLowerCase()))).sort((a,b)=>sort==="oldest"?a.start.localeCompare(b.start):b.start.localeCompare(a.start));
   const cancel = async (id) => {
     if (!confirm("Cancel this booking?")) return;
     try { await api.post(`/bookings/${id}/cancel`); setError(""); load(); } catch (e) { setError(errMsg(e)); load(); }
@@ -50,8 +53,11 @@ export default function MyBookings() {
     <div className="customer-page">
       <div className="workspace-heading booking-profile-arrival"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>
       <Notifications />
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">{[["Total",rows.length],["Active",rows.filter(b=>["confirmed","pending","quoted"].includes(b.status)).length],["Completed",rows.filter(b=>b.status==="completed").length]].map(([k,v])=><div key={k} className="card"><p className="text-sm text-slate-500">{k}</p><b className="text-2xl">{v}</b></div>)}</div>
+      <div className="mb-4"><button className="btn-ghost" type="button" aria-expanded={showReports} onClick={()=>setShowReports(v=>!v)}>Export booking history</button>{showReports&&<Reports role="customer"/>}</div>
       {error && <p className="mb-2 text-red-600">{error}</p>}
       <div className="nav-group mb-4 w-fit" aria-label="Booking filter">{[["all","All"],["active","Active"],["history","History"]].map(([k,label])=><button key={k} className="nav-pill" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{filter===k&&<motion.span className="nav-indicator" layoutId="booking-filter" transition={reduce?{duration:0}:{duration:.46,ease:[.22,.75,.18,1]}}/>}{label}</button>)}</div>
+      <div className="grid gap-2 sm:grid-cols-3 mb-4"><input className="input" aria-label="Search bookings" placeholder="Business, service or booking ID" value={query} onChange={e=>setQuery(e.target.value)}/><select className="input" aria-label="Booking status" value={status} onChange={e=>setStatus(e.target.value)}>{["all","confirmed","pending","quoted","completed","cancelled","rejected","expired","no_show"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select><select className="input" aria-label="Sort bookings" value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Latest scheduled first</option><option value="oldest">Earliest scheduled first</option></select></div>
       <div className="space-y-3" aria-busy={loading}>
         {!loading&&<div key={filter} className="booking-profile-arrival space-y-3">
         {visible.map((b) => (
@@ -69,6 +75,7 @@ export default function MyBookings() {
               <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs ${badge[b.status]||"bg-slate-100 text-slate-600"}`}>{b.status.replaceAll("_"," ")}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {["completed","cancelled","expired","rejected","no_show"].includes(b.status)&&<Link className="btn-ghost" to={"/business/"+b.business.id+"?service="+b.service.id}><RotateCcw size={14}/> Book again</Link>}
               {b.status === "confirmed" && b.booking_type!=="request" && <button className="btn-ghost" onClick={() => showQr(b)}><QrCode size={14} /> QR pass</button>}
               {["confirmed","completed"].includes(b.status) && <button className="btn-ghost" onClick={() => pdf(b)}><FileText size={14} /> PDF</button>}
               {["confirmed","pending","quoted"].includes(b.status) && <button className="btn-ghost text-red-600 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!b.can_customer_cancel} onClick={() => cancel(b.id)}>Cancel</button>}

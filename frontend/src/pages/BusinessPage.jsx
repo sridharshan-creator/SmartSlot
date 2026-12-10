@@ -1,6 +1,7 @@
 import { ChevronLeft, Check, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import {useFavourites,FavouriteButton} from "../components/Enhancements";
 import api, { errMsg } from "../api";
 import { useAuth } from "../AuthContext";
 import { BookingRules, durationLabel, friendlyDuration, localDateTime, earliestStart } from "../components/BookingRules";
@@ -11,6 +12,9 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 export default function BusinessPage() {
   const { id } = useParams();
   const { user } = useAuth();
+  const favourites=useFavourites(user);
+  const [searchParams]=useSearchParams();
+  const requestedService=searchParams.get("service");
   const nav = useNavigate();
   const [biz, setBiz] = useState(null);
   const [svc, setSvc] = useState(null);
@@ -31,7 +35,7 @@ export default function BusinessPage() {
   const [busy,setBusy]=useState(false);
   const eventError = svc?.booking_type==="event" && eventStart && eventEnd ? (eventMinutes < svc.min_hours*60 ? `Please choose an event lasting at least ${friendlyDuration(svc.min_hours*60)}.` : eventMinutes > svc.max_hours*60 ? `Please choose an event lasting no more than ${friendlyDuration(svc.max_hours*60)}.` : "") : "";
 
-  useEffect(() => { api.get(`/businesses/${id}`).then((r) => setBiz(r.data)).catch((e) => setMsg({ type: "err", text: errMsg(e) })); }, [id]);
+  useEffect(() => { let active=true;api.get(`/businesses/${id}`).then(r=>{if(!active)return;setBiz(r.data);if(requestedService){const s=r.data.services.find(x=>String(x.id)===requestedService);if(s){setSvc(s);setHours(s.min_hours||1);setDate(earliestStart(s).slice(0,10));}else setMsg({type:"err",text:"That service is no longer available. Please choose another service."});}}).catch(e=>{if(active)setMsg({type:"err",text:errMsg(e)})});return()=>{active=false}; }, [id,requestedService]);
 
   useEffect(()=>{let active=true;setReopenedTimes([]);if(svc?.last_minute_enabled)api.get(`/services/${svc.id}/reopened`).then(r=>{if(active)setReopenedTimes(r.data)}).catch(()=>{});return()=>{active=false}},[svc,msg.type]);
   const loadSlots = () => setSlotRefresh(v=>v+1);
@@ -68,9 +72,10 @@ export default function BusinessPage() {
       <section className="discovery-panel workspace-hero mb-5"><span className="eyebrow">Discover / {biz.category}</span><h1 className="page-title">{biz.name}</h1>
       <p className="text-slate-500">{biz.category} · {biz.city} {biz.phone && `· ${biz.phone}`}</p>
       <p className="my-3">{biz.description}</p>
-      <RatingSummary data={biz} /></section>
+      <RatingSummary data={biz} />{user?.role==="customer"&&<div className="mt-3"><FavouriteButton business={biz} favourites={favourites}/>{favourites.error&&<p role="alert">{favourites.error}</p>}</div>}</section>
       <ReviewPanel key={id} endpoint={`/businesses/${id}/reviews`} />
 
+      {requestedService&&<p className="mb-3 text-sm text-slate-500">Book again using the current price, availability and booking rules. Choose a new date and time or submit a fresh request.</p>}
       <h2 className="mb-3 section-title step-heading"><span>01</span> Choose a service</h2>
       <div className="mb-4 grid gap-2 sm:grid-cols-2">
         {biz.services.map((s) => (
