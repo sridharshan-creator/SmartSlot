@@ -1,3 +1,4 @@
+import {ErrorPage} from "../components/ErrorPage";
 import LoadingScreen from "../components/LoadingScreen";
 import {DateCalendar} from "../components/WorkspaceDesign";
 import { ChevronLeft, Check, MapPin } from "lucide-react";
@@ -20,6 +21,7 @@ export default function BusinessPage() {
   const requestedService=searchParams.get("service");
   const nav = useNavigate();
   const [biz, setBiz] = useState(null);
+  const [businessError,setBusinessError]=useState(null);
   const [svc, setSvc] = useState(null);
   const [date, setDate] = useState(today());
   const [slots, setSlots] = useState([]);
@@ -38,7 +40,7 @@ export default function BusinessPage() {
   const [busy,setBusy]=useState(false);
   const eventError = svc?.booking_type==="event" && eventStart && eventEnd ? (eventMinutes < svc.min_hours*60 ? `Please choose an event lasting at least ${friendlyDuration(svc.min_hours*60)}.` : eventMinutes > svc.max_hours*60 ? `Please choose an event lasting no more than ${friendlyDuration(svc.max_hours*60)}.` : "") : "";
 
-  useEffect(() => { let active=true;api.get(`/businesses/${id}`).then(r=>{if(!active)return;setBiz(r.data);if(requestedService){const s=r.data.services.find(x=>String(x.id)===requestedService);if(s){setSvc(s);setHours(s.min_hours||1);setDate(earliestStart(s).slice(0,10));}else setMsg({type:"err",text:"That service is no longer available. Please choose another service."});}}).catch(e=>{if(active)setMsg({type:"err",text:errMsg(e)})});return()=>{active=false}; }, [id,requestedService]);
+  useEffect(() => { let active=true;setBusinessError(null);api.get(`/businesses/${id}`).then(r=>{if(!active)return;setBiz(r.data);if(requestedService){const s=r.data.services.find(x=>String(x.id)===requestedService);if(s){setSvc(s);setHours(s.min_hours||1);setDate(earliestStart(s).slice(0,10));}else setMsg({type:"err",text:"That service is no longer available. Please choose another service."});}}).catch(e=>{if(active){setBusinessError(e.response?.status||503);setMsg({type:"err",text:errMsg(e)})}});return()=>{active=false}; }, [id,requestedService]);
 
   useEffect(()=>{let active=true;setReopenedTimes([]);if(svc?.last_minute_enabled)api.get(`/services/${svc.id}/reopened`).then(r=>{if(active)setReopenedTimes(r.data)}).catch(()=>{});return()=>{active=false}},[svc,msg.type]);
   const loadSlots = () => setSlotRefresh(v=>v+1);
@@ -68,7 +70,7 @@ export default function BusinessPage() {
     } catch (e) { setMsg({ type: "err", text: errMsg(e) }); loadSlots(); } finally {setBusy(false);}
   };
 
-  if (!biz) return msg.text?<p role="alert">{msg.text}</p>:<LoadingScreen message="Loading business details"/>;
+  if (!biz) return businessError?<ErrorPage code={businessError===404?404:businessError>=500?503:500} detail={businessError===404?"This business may have been removed or is no longer available.":undefined}/>:<LoadingScreen message="Preparing your slots"/>;
   return (
     <div className="customer-page booking-page booking-profile-arrival">
       <button className="btn-ghost mb-4" onClick={()=>nav("/")}><ChevronLeft size={16}/> All businesses</button>
@@ -115,7 +117,7 @@ export default function BusinessPage() {
           <div className="card schedule-picker mb-4"><h3 className="section-title mb-3">Appointment date</h3><DateCalendar value={date} min={svc.last_minute_enabled?today():earliestStart(svc).slice(0,10)} max={addMinutes(today()+"T00:00",(svc.booking_window_days??60)*1440).slice(0,10)} onChange={v=>{setSlot("");setSlots([]);setSlotsLoading(true);setDate(v)}}/><label className="block text-xs mt-3">Or enter a date<input aria-label="Appointment date" type="date" className="input" min={svc.last_minute_enabled?today():earliestStart(svc).slice(0,10)} value={date} onChange={(e) => {setSlot("");setSlots([]);setSlotsLoading(true);setDate(e.target.value)}} /></label></div><h3 className="section-title mb-2">Available times</h3>
           
 <div className="booking-slot-grid mb-4 flex flex-wrap gap-2" aria-busy={slotsLoading}>
-  {slotsLoading&&<div className="flex flex-wrap gap-2" role="status" aria-label="Loading appointment times">{[0,1,2,3].map(i=><div key={i} className="skeleton h-12 w-24"/>)}</div>}
+  {slotsLoading&&<LoadingScreen compact message="Preparing your slots"/>}
   {!slotsLoading&&<div key={svc.id+":"+date+":"+hours+":"+slotRefresh} className="booking-profile-arrival flex flex-wrap gap-2 w-full">{slots.map((s) => (
     <button
       key={s.start}

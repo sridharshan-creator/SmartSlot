@@ -8,6 +8,8 @@ import "./dualtone.css";
 import "./liquid.css";
 import {LiveEffectsProvider,LiveBackdrop} from "./components/LiveEffects";
 import LoadingScreen from "./components/LoadingScreen";
+import {ErrorPage,ServiceAvailability,PageErrorBoundary} from "./components/ErrorPage";
+import "./status.css";
 import {useScrollReveal} from "./components/ScrollReveal";
 import "./motion.css";
 import { MotionConfig } from "framer-motion";
@@ -39,7 +41,7 @@ function PageLayout(){
  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
  if(loading)return <LoadingScreen full message="Restoring your session"/>;
  return <><Navbar/><main className="app-shell"><div ref={routeRef} className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
- <Suspense fallback={<LoadingScreen message="Preparing your workspace"/>}><Routes location={location}>
+ <PageErrorBoundary key={location.pathname}><Suspense fallback={<LoadingScreen message={location.pathname==="/"? "Preparing your slots":"Preparing your appointments"}/>}><Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
             <Route path="/login" element={<Login />} />
@@ -48,12 +50,12 @@ function PageLayout(){
             <Route path="/my-bookings" element={<Protected role="customer"><MyBookings /></Protected>} />
             <Route path="/provider" element={<Protected role="provider"><ProviderDashboard /></Protected>} />
             <Route path="/admin" element={<Protected role="admin"><AdminDashboard /></Protected>} />
-            <Route path="*" element={<p className="p-8">Page not found.</p>} />
-          </Routes></Suspense>
+            <Route path="*" element={<ErrorPage code={404}/>}/>
+          </Routes></Suspense></PageErrorBoundary>
  </div></main></>;
 }
 function App(){
- return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user" transition={{duration:.8,ease:[.22,.75,.18,1]}}><ThemeProvider><LiveEffectsProvider><LiveBackdrop/><PageLayout/><FeedbackHost/></LiveEffectsProvider></ThemeProvider></MotionConfig></BrowserRouter></AuthProvider>;
+ return <AuthProvider><BrowserRouter><MotionConfig reducedMotion="user" transition={{duration:.8,ease:[.22,.75,.18,1]}}><ThemeProvider><LiveEffectsProvider><LiveBackdrop/><PageLayout/><FeedbackHost/><ServiceAvailability/></LiveEffectsProvider></ThemeProvider></MotionConfig></BrowserRouter></AuthProvider>;
 }
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);

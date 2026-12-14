@@ -1,0 +1,31 @@
+
+/* Status pages share the existing Dual Tone and Liquid Glass design tokens. */
+:root .status-page{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,64px);min-height:440px;width:100%;max-width:920px;margin:clamp(16px,6vh,60px) auto;padding:clamp(24px,5vw,56px);border-radius:30px;overflow:hidden;isolation:isolate;animation:status-reveal .9s var(--motion) both;}
+.status-art{height:300px;position:relative;display:grid;place-items:center;isolation:isolate;}
+.status-orbit{width:238px;height:238px;position:absolute;border:1px solid var(--liquid-rim);border-top:2px solid var(--accent);border-radius:50%;animation:status-spin 28s linear infinite;}
+.status-orbit.inner{width:196px;height:196px;border-top-color:transparent;border-bottom:2px solid var(--liquid-highlight);animation-direction:reverse;animation-duration:21s;}
+.status-emblem{position:absolute;top:60px;display:grid;place-items:center;width:94px;height:94px;background:linear-gradient(145deg,var(--liquid-dark-sheen),transparent 70%),var(--accent);color:var(--on-accent);border-radius:28px;border:1px solid var(--liquid-dark-rim);box-shadow:var(--liquid-elevated);animation:status-float 5s ease-in-out infinite;}
+.status-code{position:absolute;top:145px;font-size:clamp(64px,10vw,104px);font-weight:750;letter-spacing:-.09em;line-height:1;color:var(--editorial-ink);text-shadow:0 3px 0 var(--liquid-rim);}
+.status-satellite{position:absolute;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:var(--spatial-inset);color:var(--editorial-ink);box-shadow:var(--liquid-shadow);border:1px solid var(--liquid-rim);animation:status-float 6s ease-in-out infinite;}
+.status-calendar{top:30px;right:8%}.status-clock{bottom:30px;left:8%;animation-delay:-3s}
+.status-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;}
+.status-copy .eyebrow{margin:0;}
+.status-copy h1{font-size:clamp(1.9rem,4vw,3.2rem);font-weight:700;letter-spacing:-.045em;line-height:1.08;}
+.status-copy p{line-height:1.65;color:var(--editorial-muted);}
+.status-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+.status-note{font-size:12px;}
+.service-unavailable-dialog{padding:0;border:0;background:transparent;max-width:none;width:min(960px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:auto;color:var(--editorial-ink);}
+.service-unavailable-dialog .status-page{margin:0;}
+.service-unavailable-dialog::backdrop{background:#09271fa0;backdrop-filter:blur(14px);}
+.status-retrying{animation:status-spin 1.8s linear infinite;}
+.smart-loading-compact{min-height:180px;padding:14px;flex:1 1 100%;}
+.smart-loading-compact .smart-loading-orbit{transform:scale(.67);height:100px;margin:0;}
+.smart-loading-compact .smart-loading-content{gap:6px;}
+.smart-loading-compact .loading-track{width:120px;}
+:root[data-live-effects="off"] :is(.status-orbit,.status-emblem,.status-satellite,.loading-satellite,.loading-message-icon){animation-play-state:paused;}
+@keyframes status-reveal{from{opacity:.55;translate:0 10px;}to{opacity:1;translate:0 0;}}
+@keyframes status-spin{to{transform:rotate(360deg)}}
+@keyframes status-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:720px){:root .status-page{grid-template-columns:1fr;min-height:0;gap:8px;padding:24px;text-align:center;}.status-art{height:255px;}.status-copy{align-items:center;}.status-actions{justify-content:center;}.status-code{top:130px;}.status-emblem{top:44px;}.status-orbit{width:210px;height:210px;}.status-orbit.inner{width:174px;height:174px;}.status-calendar{right:15%;top:20px;}.status-clock{left:15%;bottom:18px;}}
+@media(prefers-reduced-motion:reduce){:root .status-page,.status-orbit,.status-emblem,.status-satellite,.status-retrying,.loading-satellite,.loading-message-icon{animation:none!important;}}
+@media(prefers-reduced-transparency:reduce){.service-unavailable-dialog::backdrop{backdrop-filter:none;}}

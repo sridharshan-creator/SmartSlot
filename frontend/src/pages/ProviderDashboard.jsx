@@ -37,7 +37,7 @@ function Bookings() {
     if(prompts[status]&&!(await confirmAction(prompts[status],{title:"Update appointment",confirmLabel:status==="cancelled"?"Cancel booking":"Confirm"})))return;
     try { await api.post(`/provider/bookings/${id}/status`, { status }); setError(""); load(); } catch (e) { setError(e.response?.data?.toast_only?"":errMsg(e)); load(); }
   };
-  if(!ready)return <LoadingScreen message="Loading appointments"/>;
+  if(!ready)return <LoadingScreen message="Preparing your appointments"/>;
   return (
     <div className="provider-booking-list sync-arrival">
       <CodeCheckin onChange={load}/>

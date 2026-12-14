@@ -53,7 +53,7 @@ export default function MyBookings() {
     } catch (e) { setError(errMsg(e)); }
   };
 
-  if(loading)return <LoadingScreen message="Loading your appointments"/>;
+  if(loading)return <LoadingScreen message="Preparing your appointments"/>;
   return (
     <div className="customer-page appointments-page">
       <div className="workspace-heading booking-profile-arrival"><span className="eyebrow">Appointments / Overview</span><h1 className="page-title mb-2">My bookings</h1><p className="text-sm text-slate-500">Manage upcoming appointments and review your booking history.</p></div>

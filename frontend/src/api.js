@@ -4,6 +4,7 @@ import {toast} from "./uiFeedback";
 const api = axios.create({ baseURL: "/api" });
 
 api.interceptors.request.use((cfg) => {
+  if((cfg.method||"get").toLowerCase()==="get"&&!cfg.timeout)cfg.timeout=15000;
   const t = localStorage.getItem("token");
   if (t) cfg.headers.Authorization = `Bearer ${t}`;
   return cfg;
@@ -36,6 +37,10 @@ api.interceptors.response.use(response=>{
   if(message)toast(message);
   return response;
 },error=>{
+  // A failed operation is never retried automatically. Confirm broader service failure separately.
+  if(!axios.isCancel(error)&&error.config&&(!error.response||[500,502,503,504].includes(error.response.status))&&error.response?.headers?.["retry-after"]!=="1"){
+    window.dispatchEvent(new Event("smartslot-service-check"));
+  }
   const sent=error.config?.headers?.Authorization;
   const current=localStorage.getItem("token");
   if(error.response?.status===401 && current && sent==="Bearer "+current && !["/auth/login","/auth/register"].includes(error.config?.url)){
