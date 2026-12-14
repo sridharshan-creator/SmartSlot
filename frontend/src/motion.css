@@ -25,3 +25,7 @@
  :root :is(.btn,.btn-ghost,.category-chip,.month-grid button,.booking-slot-grid button):active{scale:none;transform:none;}
  :root .skeleton{animation:none!important;}
 }
+
+/* Scroll reveals are driven by one observer pair in ScrollReveal.jsx.
+   Content remains visible even if JavaScript animation support is absent. */
+:root{--scroll-reveal-duration:.9s;}

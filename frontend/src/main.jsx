@@ -1,4 +1,4 @@
-import React, {useLayoutEffect,lazy,Suspense} from "react";
+import React, {useLayoutEffect,useRef,lazy,Suspense} from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "@fontsource-variable/dm-sans";
@@ -8,6 +8,7 @@ import "./dualtone.css";
 import "./liquid.css";
 import {LiveEffectsProvider,LiveBackdrop} from "./components/LiveEffects";
 import LoadingScreen from "./components/LoadingScreen";
+import {useScrollReveal} from "./components/ScrollReveal";
 import "./motion.css";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider, useAuth } from "./AuthContext";
@@ -33,9 +34,11 @@ function Protected({ role, children }) {
 function PageLayout(){
  const location=useLocation();
  const {loading}=useAuth();
+ const routeRef=useRef(null);
+ useScrollReveal(routeRef,location.pathname,loading);
  useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:"instant"})},[location.pathname]);
  if(loading)return <LoadingScreen full message="Restoring your session"/>;
- return <><Navbar/><main className="app-shell"><div className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
+ return <><Navbar/><main className="app-shell"><div ref={routeRef} className="route-enter" data-page={location.pathname.startsWith("/business/")?"business":location.pathname.slice(1)||"home"} key={location.pathname}>
  <Suspense fallback={<LoadingScreen message="Preparing your workspace"/>}><Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/business/:id" element={<BusinessPage />} />
