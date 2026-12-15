@@ -16,7 +16,7 @@
 .status-note{font-size:12px;}
 .service-unavailable-dialog{padding:0;border:0;background:transparent;max-width:none;width:min(960px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:auto;color:var(--editorial-ink);}
 .service-unavailable-dialog .status-page{margin:0;}
-.service-unavailable-dialog::backdrop{background:#09271fa0;backdrop-filter:blur(14px);}
+.service-unavailable-dialog::backdrop{background:#080808C0;backdrop-filter:blur(14px);}
 .status-retrying{animation:status-spin 1.8s linear infinite;}
 .smart-loading-compact{min-height:180px;padding:14px;flex:1 1 100%;}
 .smart-loading-compact .smart-loading-orbit{transform:scale(.67);height:100px;margin:0;}
@@ -29,3 +29,5 @@
 @media(max-width:720px){:root .status-page{grid-template-columns:1fr;min-height:0;gap:8px;padding:24px;text-align:center;}.status-art{height:255px;}.status-copy{align-items:center;}.status-actions{justify-content:center;}.status-code{top:130px;}.status-emblem{top:44px;}.status-orbit{width:210px;height:210px;}.status-orbit.inner{width:174px;height:174px;}.status-calendar{right:15%;top:20px;}.status-clock{left:15%;bottom:18px;}}
 @media(prefers-reduced-motion:reduce){:root .status-page,.status-orbit,.status-emblem,.status-satellite,.status-retrying,.loading-satellite,.loading-message-icon{animation:none!important;}}
 @media(prefers-reduced-transparency:reduce){.service-unavailable-dialog::backdrop{backdrop-filter:none;}}
+
+:root .status-code{color:var(--accent-text);}

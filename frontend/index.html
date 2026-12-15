@@ -8,15 +8,15 @@
     <style>
 
 /* Available before the JavaScript bundle is downloaded, and reused by React. */
-.smart-loading{--load-bg:var(--spatial-canvas,#179b81);--load-panel:var(--spatial-surface,#a7bea2);--load-ink:var(--outer-ink,#071b14);--load-accent:var(--accent,#000);--load-on:var(--on-accent,#a7bea2);box-sizing:border-box;position:relative;display:grid;place-items:center;min-height:340px;width:100%;padding:32px 16px;text-align:center;color:var(--load-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate}
-html[data-theme="night"] .smart-loading{--load-bg:var(--spatial-canvas,#0d3d34);--load-panel:var(--spatial-surface,#294b40);--load-ink:var(--outer-ink,#e1ecdb);--load-accent:var(--accent,#a7bea2);--load-on:var(--on-accent,#000)}
-.smart-loading-full{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 15% 8%,color-mix(in srgb,var(--load-panel) 42%,transparent),transparent 60%),radial-gradient(ellipse at 85% 90%,#063b2d50,transparent 55%),var(--load-bg)}
+.smart-loading{--load-bg:var(--spatial-canvas,#151515);--load-panel:var(--spatial-surface,#252525);--load-ink:var(--outer-ink,#F7F5EC);--load-accent:var(--accent,#FFD21F);--load-on:var(--on-accent,#111111);box-sizing:border-box;position:relative;display:grid;place-items:center;min-height:340px;width:100%;padding:32px 16px;text-align:center;color:var(--load-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;isolation:isolate}
+html[data-theme="night"] .smart-loading{--load-bg:var(--spatial-canvas,#080808);--load-panel:var(--spatial-surface,#191919);--load-ink:var(--outer-ink,#F1EFE6);--load-accent:var(--accent,#EFC344);--load-on:var(--on-accent,#101010)}
+.smart-loading-full{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 15% 8%,color-mix(in srgb,var(--load-panel) 42%,transparent),transparent 60%),radial-gradient(ellipse at 85% 90%,#69541435,transparent 55%),var(--load-bg)}
 .smart-loading-content{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%;animation:loading-reveal .85s cubic-bezier(.22,.75,.18,1) both}
 .smart-loading-orbit{position:relative;width:138px;height:138px;display:grid;place-items:center;margin-bottom:8px;perspective:700px}
 .loading-ring{position:absolute;inset:0;border:1px solid color-mix(in srgb,var(--load-ink) 20%,transparent);border-radius:50%;pointer-events:none}
 .ring-outer{border-top:2px solid var(--load-accent);border-right:2px solid transparent;animation:loading-orbit 3.2s linear infinite}
 .ring-inner{inset:10px;border-bottom:2px solid color-mix(in srgb,var(--load-panel) 80%,var(--load-ink));border-left-color:transparent;animation:loading-orbit 4.8s linear infinite reverse}
-.loading-brand{width:84px;height:84px;border-radius:25px;background:linear-gradient(145deg,#a7bea23d,transparent 60%),var(--load-accent);color:var(--load-on);border:1px solid #a7bea280;box-shadow:0 14px 30px #063b2d40,inset 0 1px 1px #dce9d280;display:grid;place-items:center;animation:loading-float 3.6s ease-in-out infinite}
+.loading-brand{width:84px;height:84px;border-radius:25px;background:linear-gradient(145deg,#FFF5C340,transparent 60%),var(--load-accent);color:var(--load-on);border:1px solid #FFE99180;box-shadow:0 14px 30px #00000060,inset 0 1px 1px #FFF5C380;display:grid;place-items:center;animation:loading-float 3.6s ease-in-out infinite}
 .loading-brand svg{width:37px;height:37px}
 .loading-wordmark{font-size:32px;font-weight:750;letter-spacing:-.055em;line-height:1.1}
 .smart-loading-content p{margin:0;font-size:13px;font-weight:550;opacity:.85}
@@ -28,9 +28,9 @@ html[data-theme="night"] .smart-loading{--load-bg:var(--spatial-canvas,#0d3d34);
 @keyframes loading-sweep{from{transform:translateX(-105%)}to{transform:translateX(340%)}}
 @media(prefers-reduced-motion:reduce){.smart-loading-content,.loading-ring,.loading-brand,.loading-track span{animation:none!important}.loading-track span{transform:translateX(70%)}}
 @media(max-width:640px){.smart-loading:not(.smart-loading-full){min-height:280px}.smart-loading-orbit{transform:scale(.88);margin-bottom:0}}
-html,body{margin:0}html{background:#179b81}html[data-theme="night"]{background:#0d3d34}
+html,body{margin:0}html{background:#151515}html[data-theme="night"]{background:#080808}
 
-.loading-satellite{position:absolute;display:grid;place-items:center;width:33px;height:33px;border-radius:12px;border:1px solid #a7bea2a0;background:var(--load-panel);color:var(--load-ink);box-shadow:0 4px 14px #063b2d30,inset 0 1px 1px #e3edd080;animation:loading-satellite-float 4.4s ease-in-out infinite}
+.loading-satellite{position:absolute;display:grid;place-items:center;width:33px;height:33px;border-radius:12px;border:1px solid #C4A34260;background:var(--load-panel);color:var(--load-ink);box-shadow:0 4px 14px #00000060,inset 0 1px 1px #FFE3A040;animation:loading-satellite-float 4.4s ease-in-out infinite}
 .loading-satellite svg{width:17px;height:17px}.satellite-calendar{top:2px;right:0}.satellite-clock{bottom:0;left:0;animation-delay:-2.2s}
 .loading-message{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.loading-message-icon{animation:loading-orbit 2.2s linear infinite;flex-shrink:0}
 @keyframes loading-satellite-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}

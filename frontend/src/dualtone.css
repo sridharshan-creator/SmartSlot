@@ -1,33 +1,34 @@
-
-/* Approved Dual Tone: exact daytime canvas, panel and accent.
-   Night uses tonal variants for comfortable contrast. All UI is tinted. */
+/* SmartSlot Black & Yellow. Graphite day, deeper black night.
+   Yellow is reserved for interactive emphasis; semantic statuses keep their hues. */
 :root,:root[data-theme="light"]{
- --spatial-canvas:#179b81;--spatial-surface:#a7bea2;--accent:#000000;--on-accent:#a7bea2;--accent-text:#101810;--accent-bright:#000000;
- --editorial-ink:#101810;--editorial-muted:#344637;--outer-ink:#071b14;--outer-muted:#12372d;
- --spatial-inset:#92ae90;--spatial-border:#799777;--theme-panel:#a7bea2;--theme-hero:#a7bea2;--theme-header:#a7bea2;
- --theme-button-border:#000000;--theme-button-hover:#25382d;--theme-focus:#b9cdb4;--theme-focus-ring:#00000030;--theme-hover:#9bb59a;
- --theme-selected:#bed3b6;--theme-selected-border:#1c3929;--theme-nav:#91ad90;--theme-nav-border:#789675;--theme-status:#12603a;
- --theme-disabled:#91a68d;--theme-disabled-ink:#415243;--theme-skeleton-low:#91ac8d;--theme-skeleton-high:#c2d2b8;
- --theme-hero-border:#799777;--theme-metric:#92ae90;--theme-metric-border:#789675;--theme-hover-border:#355c46;
- --theme-success:#12532e;--theme-success-bg:#c4dcb9;--theme-warning:#614407;--theme-warning-bg:#e2d5a4;--theme-danger:#8b222e;--theme-danger-bg:#e3b9ae;
- --wallpaper-a:#179b81;--wallpaper-b:#179b81;--wallpaper-c:#179b81;--nav-selected:#000000;--nav-selected-ink:#c7d9bf;--nav-selected-edge:#000000;
- --glass-edge:#779878;--glass-panel:#a7bea2;--glass-sheen:#d4e4c74d;--glass-strength:60%;--glass-blur:14px;
+ color-scheme:dark;
+ --spatial-canvas:#151515;--spatial-surface:#252525;--accent:#FFD21F;--on-accent:#111111;--accent-text:#FFD21F;--accent-bright:#FFE56D;
+ --editorial-ink:#F7F5EC;--editorial-muted:#C3C0B4;--outer-ink:#F7F5EC;--outer-muted:#C3C0B4;
+ --spatial-inset:#1B1B1B;--spatial-border:#4C4835;--theme-panel:#252525;--theme-hero:#292820;--theme-header:#252525;
+ --theme-button-border:#E9BC16;--theme-button-hover:#FFE36A;--theme-focus:#302C1C;--theme-focus-ring:#FFD21F40;--theme-hover:#393425;
+ --theme-selected:#39321A;--theme-selected-border:#D9B720;--theme-nav:#1B1B1B;--theme-nav-border:#4C4835;--theme-status:#8EDBA2;
+ --theme-disabled:#30302C;--theme-disabled-ink:#A5A397;--theme-skeleton-low:#272722;--theme-skeleton-high:#45412D;
+ --theme-hero-border:#4C4835;--theme-metric:#2D2A20;--theme-metric-border:#5D5330;--theme-hover-border:#C6A52B;
+ --theme-success:#A1E6AD;--theme-success-bg:#20392A;--theme-warning:#FFE078;--theme-warning-bg:#493B16;--theme-danger:#FFB0AB;--theme-danger-bg:#48282B;
+ --wallpaper-a:#151515;--wallpaper-b:#151515;--wallpaper-c:#151515;--nav-selected:#FFD21F;--nav-selected-ink:#111111;--nav-selected-edge:#E9BC16;
+ --glass-edge:#5A5033;--glass-panel:#252525;--glass-sheen:#FFE28A20;--glass-strength:60%;--glass-blur:14px;
  --gold:var(--accent);--gold-dark:var(--accent-text);--green-ink:var(--on-accent);
- --spatial-shadow:0 2px 4px #073a2d15,0 10px 24px #073a2d1e;--spatial-raised:0 4px 8px #073a2d24,0 15px 30px #073a2d30;
+ --spatial-shadow:0 2px 4px #0004,0 10px 24px #0005;--spatial-raised:0 4px 8px #0005,0 15px 30px #0006;
  --glass-shadow:inset 0 1px 0 var(--glass-sheen),var(--spatial-shadow);
 }
 :root[data-theme="night"]{
- --spatial-canvas:#0d3d34;--spatial-surface:#294b40;--accent:#a7bea2;--on-accent:#000000;--accent-text:#c3d8bd;--accent-bright:#c3d8bd;
- --editorial-ink:#e1ecdb;--editorial-muted:#b3c9b5;--outer-ink:#e1ecdb;--outer-muted:#b4d0bb;
- --spatial-inset:#203d34;--spatial-border:#426957;--theme-panel:#294b40;--theme-hero:#294b40;--theme-header:#294b40;
- --theme-button-border:#b7cdb0;--theme-button-hover:#c3d8bd;--theme-focus:#355849;--theme-focus-ring:#a7bea240;--theme-hover:#365b4b;
- --theme-selected:#395e4e;--theme-selected-border:#a7bea2;--theme-nav:#203d34;--theme-nav-border:#426957;--theme-status:#b0d6a8;
- --theme-disabled:#304b40;--theme-disabled-ink:#a1b7a2;--theme-skeleton-low:#29473a;--theme-skeleton-high:#486857;
- --theme-hero-border:#426957;--theme-metric:#355849;--theme-metric-border:#426957;--theme-hover-border:#a7bea2;
- --theme-success:#b5e0a7;--theme-success-bg:#284d37;--theme-warning:#f0d49b;--theme-warning-bg:#52472c;--theme-danger:#ffc2b8;--theme-danger-bg:#583b38;
- --wallpaper-a:#0d3d34;--wallpaper-b:#0d3d34;--wallpaper-c:#0d3d34;--nav-selected:#a7bea2;--nav-selected-ink:#000000;--nav-selected-edge:#b7cdb0;
- --glass-edge:#426957;--glass-panel:#294b40;--glass-sheen:#c3d8bd12;
- --spatial-shadow:0 2px 4px #0002,0 10px 24px #0003;--spatial-raised:0 4px 8px #0003,0 15px 30px #0004;
+ color-scheme:dark;
+ --spatial-canvas:#080808;--spatial-surface:#191919;--accent:#EFC344;--on-accent:#101010;--accent-text:#F7D774;--accent-bright:#F7D774;
+ --editorial-ink:#F1EFE6;--editorial-muted:#B8B4A8;--outer-ink:#F1EFE6;--outer-muted:#B8B4A8;
+ --spatial-inset:#101010;--spatial-border:#3C3727;--theme-panel:#191919;--theme-hero:#1F1D17;--theme-header:#191919;
+ --theme-button-border:#CDA334;--theme-button-hover:#F7D774;--theme-focus:#272317;--theme-focus-ring:#EFC34440;--theme-hover:#282419;
+ --theme-selected:#302817;--theme-selected-border:#CDA334;--theme-nav:#101010;--theme-nav-border:#3C3727;--theme-status:#95DDA6;
+ --theme-disabled:#252521;--theme-disabled-ink:#A19D91;--theme-skeleton-low:#1E1D19;--theme-skeleton-high:#353024;
+ --theme-hero-border:#3C3727;--theme-metric:#252116;--theme-metric-border:#493D23;--theme-hover-border:#CDA334;
+ --theme-success:#A1E6AD;--theme-success-bg:#1D3224;--theme-warning:#F7D774;--theme-warning-bg:#3B3015;--theme-danger:#FFB0AB;--theme-danger-bg:#3D2225;
+ --wallpaper-a:#080808;--wallpaper-b:#080808;--wallpaper-c:#080808;--nav-selected:#EFC344;--nav-selected-ink:#101010;--nav-selected-edge:#CDA334;
+ --glass-edge:#463C26;--glass-panel:#191919;--glass-sheen:#F7D77415;
+ --spatial-shadow:0 2px 4px #0005,0 10px 24px #0006;--spatial-raised:0 4px 8px #0006,0 15px 30px #0007;
 }
 body{background:var(--spatial-canvas);color:var(--outer-ink);}
 :root :is(.card,.provider-metric,.discovery-panel,.auth-card,.app-sheet,.smart-confirm,.smart-toast,.editorial-hero,.profile-page .profile-form,.booking-motion-row>.booking-tile){background:var(--spatial-surface);color:var(--editorial-ink);border-color:var(--glass-edge);border-radius:23px;}
@@ -349,3 +350,26 @@ html{scroll-padding-top:var(--header-clearance);}
  .booking-filter-grid{grid-template-columns:1fr;}
  .booking-filter-grid>input{grid-column:auto;}
 }
+
+/* Accent panels use dark text even though surrounding cards use light ink. */
+:root :is(.discovery-accent,.stat-accent,.auth-intro){color:var(--on-accent);}
+:root :is(.discovery-accent,.stat-accent,.auth-intro) :is(.eyebrow,.stat-label,.text-slate-500,.text-slate-600,.text-slate-700,.text-indigo-600,.text-indigo-700){color:var(--on-accent);}
+:root .discovery-accent .btn-ghost:hover:not(:disabled){background:var(--on-accent);color:var(--accent);opacity:.9;}
+:root .booking-progress>div[data-current=true]>span{border-color:color-mix(in srgb,var(--on-accent) 40%,transparent);}
+:root :is(.category-chip[aria-pressed=true],.month-grid button[aria-pressed=true]){color:var(--on-accent);}
+:root .category-chip[aria-pressed=true] svg{color:var(--on-accent);}
+:root .recharts-cartesian-axis-tick-value{fill:var(--editorial-muted);}
+:root .recharts-cartesian-grid line{stroke:var(--spatial-border);}
+:root .recharts-default-tooltip{background:var(--spatial-surface)!important;border-color:var(--spatial-border)!important;color:var(--editorial-ink)!important;}
+:root .recharts-tooltip-label{color:var(--editorial-ink);}
+:root :is(.border-slate-200,.border-slate-300,.border-gray-200,.border-gray-300){border-color:var(--spatial-border);}
+:root :is(.bg-green-50,.bg-green-100){background:var(--theme-success-bg);color:var(--theme-success);}
+:root :is(.text-green-700,.text-green-800,.text-green-600){color:var(--theme-success);}
+:root :is(.bg-amber-50,.bg-amber-100,.bg-yellow-50,.bg-yellow-100){background:var(--theme-warning-bg);color:var(--theme-warning);}
+:root :is(.text-amber-600,.text-amber-700,.text-amber-800,.text-yellow-600,.text-yellow-700,.text-yellow-800){color:var(--theme-warning);}
+:root :is(.bg-red-50,.bg-red-100){background:var(--theme-danger-bg);color:var(--theme-danger);}
+:root :is(.text-red-600,.text-red-700,.text-red-800){color:var(--theme-danger);}
+:root :is(.text-gray-500,.text-gray-600,.text-gray-700){color:var(--editorial-muted);}
+:root :is(.text-gray-800,.text-gray-900){color:var(--editorial-ink);}
+:root .hero-calendar-week{color:var(--editorial-muted);}
+:root .hero-calendar{box-shadow:0 4px 0 var(--spatial-canvas),var(--spatial-raised);}

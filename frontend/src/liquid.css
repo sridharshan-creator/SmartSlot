@@ -1,21 +1,18 @@
-
-/* Liquid Dual Tone: the approved hex values remain the source tokens.
-   Glass is concentrated on prominent surfaces; long lists use optical glass
-   (tinted gradients and highlights) rather than costly per-card blur. */
+/* Black & Yellow liquid glass. Warm reflections on graphite surfaces. */
 :root,:root[data-theme="light"]{
- --liquid-light:#cfe7be;--liquid-mid:#70b9a2;--liquid-deep:#075d4d;
- --liquid-highlight:#e0efd387;--liquid-rim:#d5e5c2a8;--liquid-edge:#315d4960;
- --liquid-shadow:0 2px 3px #063b2d20,0 9px 20px #063b2d23,0 20px 45px #063b2d12,inset 0 1px 1px #e2f0d4b0,inset 0 -1px 1px #315d4920;
- --liquid-elevated:0 4px 7px #063b2d20,0 15px 30px #063b2d32,0 28px 55px #063b2d18,inset 0 1px 1px #e8f5d7cc;
- --liquid-dark-rim:#a7bea25c;--liquid-dark-sheen:#a7bea22d;
+ --liquid-light:#695414;--liquid-mid:#42350F;--liquid-deep:#0B0B0B;
+ --liquid-highlight:#FFE18A17;--liquid-rim:#C4A34245;--liquid-edge:#00000070;
+ --liquid-shadow:0 2px 3px #0004,0 9px 20px #0005,0 20px 45px #0003,inset 0 1px 1px #FFE3A026,inset 0 -1px 1px #0004;
+ --liquid-elevated:0 4px 7px #0005,0 15px 30px #0006,0 28px 55px #0004,inset 0 1px 1px #FFE3A040;
+ --liquid-dark-rim:#FFE99180;--liquid-dark-sheen:#FFF5C340;
  --liquid-glass:84%;--liquid-solid:94%;--liquid-ease:cubic-bezier(.2,.82,.22,1);
 }
 :root[data-theme="night"]{
- --liquid-light:#527c65;--liquid-mid:#246652;--liquid-deep:#081e1b;
- --liquid-highlight:#b3d7bb26;--liquid-rim:#a7bea246;--liquid-edge:#061b15a0;
- --liquid-shadow:0 2px 3px #0003,0 10px 24px #0004,0 20px 44px #0002,inset 0 1px 1px #c3d8bd38,inset 0 -1px 1px #0004;
- --liquid-elevated:0 5px 10px #0004,0 16px 34px #0005,inset 0 1px 1px #c3d8bd58;
- --liquid-dark-rim:#d9ead153;--liquid-dark-sheen:#edf6e03d;
+ --liquid-light:#47380E;--liquid-mid:#2F250D;--liquid-deep:#050505;
+ --liquid-highlight:#F7D77410;--liquid-rim:#C9A34C33;--liquid-edge:#00000090;
+ --liquid-shadow:0 2px 3px #0005,0 10px 24px #0006,0 20px 44px #0004,inset 0 1px 1px #F7D7741F,inset 0 -1px 1px #0005;
+ --liquid-elevated:0 5px 10px #0006,0 16px 34px #0007,inset 0 1px 1px #F7D77430;
+ --liquid-dark-rim:#F7D77470;--liquid-dark-sheen:#FFF5C333;
 }
 :root{background:var(--spatial-canvas);}
 body{background:var(--spatial-canvas);}
@@ -100,7 +97,7 @@ body{background:var(--spatial-canvas);}
 :root[data-live-effects="on"] .route-enter .workspace-hero{animation:liquid-enter .9s var(--liquid-ease) backwards!important;}
 :root[data-live-effects="on"] .route-enter .next-appointment{animation:liquid-glass-breathe 12s ease-in-out infinite;}
 :root .app-sheet img[alt="QR pass"]{background:#fff;box-shadow:none;}
-:root .smart-confirm::backdrop,:root .app-sheet-overlay{background:#09271f90;}
+:root .smart-confirm::backdrop,:root .app-sheet-overlay{background:#080808B0;}
 @media(max-width:1200px){
  .header-brand-group{gap:8px;}
 }
